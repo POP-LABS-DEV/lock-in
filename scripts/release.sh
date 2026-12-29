@@ -77,19 +77,16 @@ Generated Ed25519 release signing keypair:
   Public key hex:                   $pub
 
 Next one-time setup steps:
-  1. Create private GitHub repo: Chris-Alexander-Pop/lock-in-releases
-  2. Create a fine-grained PAT scoped ONLY to lock-in-releases (Contents: Read-only)
-  3. Add to .env:
-       LOCKIN_UPDATE_REPO=Chris-Alexander-Pop/lock-in-releases
-       LOCKIN_UPDATE_TOKEN=github_pat_...
+  1. Default releases repo is POP-LABS-DEV/lock-in (public; no read PAT needed).
+     Override LOCKIN_UPDATE_REPO (and optional LOCKIN_UPDATE_TOKEN) only for a private mirror.
+  2. Add to .env:
+       LOCKIN_UPDATE_REPO=POP-LABS-DEV/lock-in
        LOCKIN_RELEASE_SIGNING_KEY_FILE=$key_path
-  4. For 'just release cloud', add these GitHub Actions secrets to POP-LABS-DEV/lock-in:
-       - LOCKIN_UPDATE_REPO (or repo var)
-       - LOCKIN_UPDATE_TOKEN (Contents: Read-only on lock-in-releases)
-       - LOCKIN_RELEASES_PUSH_TOKEN (Contents: Read & Write on lock-in-releases)
+  3. For 'just release cloud', add these GitHub Actions secrets to POP-LABS-DEV/lock-in:
        - LOCKIN_RELEASE_SIGNING_KEY (contents of $key_path)
        - LOCKIN_KEYSTORE_BASE64, LOCKIN_KEYSTORE_PASSWORD, LOCKIN_KEY_ALIAS, LOCKIN_KEY_PASSWORD
        - LOCKIN_CRX_PEM_BASE64 (optional, for stable Chromium extension ID)
+       - LOCKIN_UPDATE_REPO / LOCKIN_UPDATE_TOKEN / LOCKIN_RELEASES_PUSH_TOKEN (optional, private mirror only)
 EOF
 }
 
@@ -124,9 +121,9 @@ cmd_local() {
   require_clean_git
   resolve_version_args
 
-  local repo="${LOCKIN_UPDATE_REPO:-}"
+  local repo="${LOCKIN_UPDATE_REPO:-POP-LABS-DEV/lock-in}"
   if [[ -z "$repo" || "$repo" != */* ]]; then
-    echo "release local: LOCKIN_UPDATE_REPO must be in OWNER/REPO format (e.g. Chris-Alexander-Pop/lock-in-releases), got '$repo'" >&2
+    echo "release local: LOCKIN_UPDATE_REPO must be in OWNER/REPO format (e.g. POP-LABS-DEV/lock-in), got '$repo'" >&2
     exit 1
   fi
   if [[ -z "${LOCKIN_UPDATE_TOKEN:-}" ]]; then
@@ -243,7 +240,7 @@ cmd_cloud() {
   require_clean_git
   resolve_version_args
 
-  local repo="${LOCKIN_UPDATE_REPO:-}"
+  local repo="${LOCKIN_UPDATE_REPO:-POP-LABS-DEV/lock-in}"
   local pubkey
   pubkey="$(read_pubkey)"
   if [[ -z "$pubkey" ]]; then

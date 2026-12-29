@@ -166,7 +166,7 @@ jobs:
           LOCKIN_KEYSTORE_PASSWORD: ${{ secrets.LOCKIN_KEYSTORE_PASSWORD }}
           LOCKIN_KEY_ALIAS: ${{ secrets.LOCKIN_KEY_ALIAS }}
           LOCKIN_KEY_PASSWORD: ${{ secrets.LOCKIN_KEY_PASSWORD }}
-          LOCKIN_UPDATE_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || 'Chris-Alexander-Pop/lock-in-releases' }}
+          LOCKIN_UPDATE_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || github.repository }}
           LOCKIN_UPDATE_TOKEN: ${{ secrets.LOCKIN_UPDATE_TOKEN }}
         run: |
           just app release
@@ -226,7 +226,7 @@ jobs:
 
       - name: Build Arch Linux package via makepkg
         env:
-          LOCKIN_UPDATE_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || 'Chris-Alexander-Pop/lock-in-releases' }}
+          LOCKIN_UPDATE_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || github.repository }}
           LOCKIN_UPDATE_TOKEN: ${{ secrets.LOCKIN_UPDATE_TOKEN }}
         run: |
           su -w LOCKIN_UPDATE_REPO,LOCKIN_UPDATE_TOKEN,GITHUB_WORKSPACE - builder -c '
@@ -303,7 +303,7 @@ jobs:
 
       - name: Build Debian/Ubuntu .deb package
         env:
-          LOCKIN_UPDATE_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || 'Chris-Alexander-Pop/lock-in-releases' }}
+          LOCKIN_UPDATE_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || github.repository }}
           LOCKIN_UPDATE_TOKEN: ${{ secrets.LOCKIN_UPDATE_TOKEN }}
         run: |
           (cd app && flutter pub get)
@@ -367,7 +367,7 @@ jobs:
 
       - name: Build Fedora .rpm package
         env:
-          LOCKIN_UPDATE_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || 'Chris-Alexander-Pop/lock-in-releases' }}
+          LOCKIN_UPDATE_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || github.repository }}
           LOCKIN_UPDATE_TOKEN: ${{ secrets.LOCKIN_UPDATE_TOKEN }}
         run: |
           (cd app && flutter pub get)
@@ -384,7 +384,7 @@ jobs:
     needs: [verify-tag, build-android, build-linux-arch, build-linux-deb, build-linux-rpm]
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -447,10 +447,10 @@ jobs:
             --linux-rpm "${rpms[0]}" \
             --key-env LOCKIN_RELEASE_SIGNING_KEY
 
-      - name: Publish GitHub Release to lock-in-releases
+      - name: Publish GitHub Release
         env:
-          GH_TOKEN: ${{ secrets.LOCKIN_RELEASES_PUSH_TOKEN }}
-          TARGET_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || 'Chris-Alexander-Pop/lock-in-releases' }}
+          GH_TOKEN: ${{ secrets.LOCKIN_RELEASES_PUSH_TOKEN || github.token }}
+          TARGET_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || github.repository }}
           TAG: ${{ needs.verify-tag.outputs.tag }}
           RELEASE_NOTES: ${{ needs.verify-tag.outputs.notes }}
           IS_DRAFT: ${{ needs.verify-tag.outputs.draft }}
