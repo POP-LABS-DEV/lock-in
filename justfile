@@ -426,6 +426,9 @@ app-check:
     . "{{ root }}/scripts/dev.sh"
     dart_sources | xargs dart format --output=none --set-exit-if-changed
     flutter_test_all
+    if [[ ! -x "{{ root }}/app/apps/lockin/android/gradlew" ]]; then
+        (cd "{{ root }}/app/apps/lockin" && flutter build apk --config-only --flavor prod)
+    fi
     (cd "{{ root }}/app/apps/lockin/android" && ./gradlew --console=plain :app:compileProdDebugKotlin :wear:compileDebugKotlin)
     (cd "{{ root }}/app/apps/lockin/android" && ./gradlew --console=plain :app:testProdDebugUnitTest :lockin_enforcer:testDebugUnitTest)
 
