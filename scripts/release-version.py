@@ -376,7 +376,7 @@ dependencies = [
         )
         (root / "crates/lockin-linux/packaging").mkdir(parents=True)
         (root / "crates/lockin-linux/packaging/PKGBUILD").write_text(
-            "pkgname=lockin-v2\npkgver=2.0.0\npkgrel=2\n", encoding="utf-8"
+            "pkgname=lockin\npkgver=2.0.0\npkgrel=2\n", encoding="utf-8"
         )
         (root / "Cargo.toml").write_text(
             '[workspace]\nmembers = []\n\n[workspace.package]\nversion = "2.0.0"\nedition = "2024"\n',

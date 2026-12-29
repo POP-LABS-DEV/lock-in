@@ -598,14 +598,14 @@ linux-install:
         exit 0
     fi
     root="{{ root }}"
-    if [[ ! -x "$root/target/debug/lockind-v2" || ! -d "$root/app/apps/lockin/build/linux/x64/debug/bundle" ]]; then
+    if [[ ! -x "$root/target/debug/lockind" || ! -d "$root/app/apps/lockin/build/linux/x64/debug/bundle" ]]; then
         echo "linux install: no debug build found" >&2
         echo "build one with: just linux build    or    just linux release" >&2
         exit 1
     fi
-    mkdir -p "$HOME/.local/bin" "$HOME/.local/share/lockin-v2"
-    install -m755 "$root/target/debug/lockind-v2" "$HOME/.local/bin/lockind-v2"
-    install -m755 "$root/target/debug/lockind-watchdog" "$HOME/.local/bin/lockind-watchdog-v2"
+    mkdir -p "$HOME/.local/bin" "$HOME/.local/share/lockin"
+    install -m755 "$root/target/debug/lockind" "$HOME/.local/bin/lockind-dev"
+    install -m755 "$root/target/debug/lockind-watchdog" "$HOME/.local/bin/lockind-watchdog-dev"
     install -m755 "$root/target/debug/lockin-native-host" "$HOME/.local/bin/lockin-native-host"
     install -m755 "$root/target/debug/lockin-tray" "$HOME/.local/bin/lockin-tray"
     if [[ -x "$root/crates/lockin-linux/native/overlay/lockin-overlay" ]]; then
@@ -614,9 +614,9 @@ linux-install:
     if [[ -x "$root/crates/lockin-linux/native/grab/lockin-grab" ]]; then
         install -m755 "$root/crates/lockin-linux/native/grab/lockin-grab" "$HOME/.local/bin/lockin-grab"
     fi
-    rm -rf "$HOME/.local/share/lockin-v2/bundle"
-    cp -a "$root/app/apps/lockin/build/linux/x64/debug/bundle" "$HOME/.local/share/lockin-v2/bundle"
-    ln -sf "$HOME/.local/share/lockin-v2/bundle/lockin" "$HOME/.local/bin/lockin-v2"
+    rm -rf "$HOME/.local/share/lockin/bundle"
+    cp -a "$root/app/apps/lockin/build/linux/x64/debug/bundle" "$HOME/.local/share/lockin/bundle"
+    ln -sf "$HOME/.local/share/lockin/bundle/lockin" "$HOME/.local/bin/lockin-dev"
     # User-level native-messaging manifests shadow /usr/lib and /etc; production
     # lockind rejects ~/.local/bin/lockin-native-host via peer.rs and closes browsers.
     if systemctl is-active --quiet lockind.service 2>/dev/null \
@@ -681,7 +681,7 @@ linux-stop:
 linux-log:
     journalctl -u lockind -n 80 -f
 
-[doc('Build lockind-v2 and setcap net admin, raw, and bind')]
+[doc('Build lockind and setcap net admin, raw, and bind')]
 [group('linux')]
 [private]
 [script]
@@ -692,8 +692,8 @@ linux-host-net:
         profile_flag=(--release)
         cargo_dir="release"
     fi
-    cargo build -q "${profile_flag[@]}" -p lockin-linux --bin lockind-v2
-    sudo setcap 'cap_net_admin,cap_net_raw,cap_net_bind_service=+ep' "{{ root }}/target/$cargo_dir/lockind-v2"
+    cargo build -q "${profile_flag[@]}" -p lockin-linux --bin lockind
+    sudo setcap 'cap_net_admin,cap_net_raw,cap_net_bind_service=+ep' "{{ root }}/target/$cargo_dir/lockind"
 
 [doc('Build the production Arch package via crates/lockin-linux/packaging/PKGBUILD')]
 [group('linux')]
@@ -703,10 +703,10 @@ linux-release:
     stage="$(mktemp -d)"
     trap 'rm -rf "$stage"' EXIT
     cp "{{ root }}/crates/lockin-linux/packaging/PKGBUILD" "$stage/PKGBUILD"
-    cp "{{ root }}/crates/lockin-linux/packaging/lockin-v2.install" "$stage/lockin-v2.install"
+    cp "{{ root }}/crates/lockin-linux/packaging/lockin.install" "$stage/lockin.install"
     (cd "$stage" && LOCKIN_SRC="{{ root }}" makepkg -sf --noconfirm)
     mkdir -p "{{ root }}/target"
-    rm -f "{{ root }}/target"/lockin-v2-*.pkg.tar.*
+    rm -f "{{ root }}/target"/lockin-*.pkg.tar.*
     cp -f "$stage"/*.pkg.tar.* "{{ root }}/target/"
     echo "linux release: package built in target/"
 
@@ -721,7 +721,7 @@ linux-pkg: linux-release
 [script]
 linux-install-prod:
     shopt -s nullglob
-    pkgs=("{{ root }}/target"/lockin-v2-*.pkg.tar.*)
+    pkgs=("{{ root }}/target"/lockin-*.pkg.tar.*)
     if [[ ${#pkgs[@]} -eq 0 ]]; then
         echo "linux install-prod: no package in target/" >&2
         echo "build one with: just linux release" >&2

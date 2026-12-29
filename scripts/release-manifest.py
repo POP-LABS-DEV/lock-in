@@ -128,11 +128,11 @@ def self_test(root: Path) -> None:
         tmp = Path(td)
         apk = tmp / "lockin-android-2.0.1.apk"
         apk.write_bytes(b"fake-apk-bytes")
-        pkg = tmp / "lockin-v2-2.0.1-1-x86_64.pkg.tar.zst"
+        pkg = tmp / "lockin-2.0.1-1-x86_64.pkg.tar.zst"
         pkg.write_bytes(b"fake-pkg-bytes")
-        deb = tmp / "lockin-v2_2.0.1_amd64.deb"
+        deb = tmp / "lockin_2.0.1_amd64.deb"
         deb.write_bytes(b"fake-deb-bytes")
-        rpm = tmp / "lockin-v2-2.0.1-1.x86_64.rpm"
+        rpm = tmp / "lockin-2.0.1-1.x86_64.rpm"
         rpm.write_bytes(b"fake-rpm-bytes")
         key_file = tmp / "ed25519.key"
         pub_file = tmp / "pubkey.txt"
@@ -172,9 +172,9 @@ def self_test(root: Path) -> None:
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         sums = write_sha256sums(tmp, manifest)
         assert "lockin-android-2.0.1.apk" in sums.read_text(encoding="utf-8")
-        assert "lockin-v2-2.0.1-1-x86_64.pkg.tar.zst" in sums.read_text(encoding="utf-8")
-        assert "lockin-v2_2.0.1_amd64.deb" in sums.read_text(encoding="utf-8")
-        assert "lockin-v2-2.0.1-1.x86_64.rpm" in sums.read_text(encoding="utf-8")
+        assert "lockin-2.0.1-1-x86_64.pkg.tar.zst" in sums.read_text(encoding="utf-8")
+        assert "lockin_2.0.1_amd64.deb" in sums.read_text(encoding="utf-8")
+        assert "lockin-2.0.1-1.x86_64.rpm" in sums.read_text(encoding="utf-8")
         assets = manifest["assets"]
         assert isinstance(assets, dict)
         assert "linux_deb_x86_64" in assets

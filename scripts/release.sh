@@ -182,12 +182,12 @@ cmd_local() {
 
   echo "==> release local: building Arch Linux package"
   just linux pkg
-  local pkg_src="$ROOT/target/lockin-v2-$ver-1-x86_64.pkg.tar.zst"
+  local pkg_src="$ROOT/target/lockin-$ver-1-x86_64.pkg.tar.zst"
   if [[ ! -f "$pkg_src" ]]; then
     echo "release local: expected Arch package not found at $pkg_src" >&2
     exit 1
   fi
-  local pkg_out="$out_dir/lockin-v2-$ver-1-x86_64.pkg.tar.zst"
+  local pkg_out="$out_dir/lockin-$ver-1-x86_64.pkg.tar.zst"
   cp "$pkg_src" "$pkg_out"
 
   local notes="${NOTES:-Lock-In $tag}"

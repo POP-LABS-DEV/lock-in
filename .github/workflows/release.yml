@@ -237,7 +237,7 @@ jobs:
             (cd extensions && pnpm install --frozen-lockfile --ignore-scripts)
             stage=$(mktemp -d)
             cp crates/lockin-linux/packaging/PKGBUILD "$stage/PKGBUILD"
-            cp crates/lockin-linux/packaging/lockin-v2.install "$stage/lockin-v2.install"
+            cp crates/lockin-linux/packaging/lockin.install "$stage/lockin.install"
             (cd "$stage" && LOCKIN_SRC="$GITHUB_WORKSPACE" makepkg -sf --noconfirm)
             mkdir -p "$GITHUB_WORKSPACE/dist/linux"
             cp "$stage"/*.pkg.tar.zst "$GITHUB_WORKSPACE/dist/linux/"
@@ -425,8 +425,8 @@ jobs:
           VER="${{ steps.ver.outputs.version }}"
           CODE="${{ steps.ver.outputs.version_code }}"
           shopt -s nullglob
-          debs=(dist/publish/lockin-v2_*.deb)
-          rpms=(dist/publish/lockin-v2-*.rpm)
+          debs=(dist/publish/lockin_*.deb)
+          rpms=(dist/publish/lockin-*.rpm)
           if (( ${#debs[@]} != 1 )); then
             echo "Expected exactly 1 .deb in dist/publish, found ${#debs[@]}" >&2
             exit 1
@@ -442,7 +442,7 @@ jobs:
             --notes "$RELEASE_NOTES" \
             --android-apk "dist/publish/lockin-android-${VER}.apk" \
             --wear-apk "dist/publish/lockin-wear-${VER}.apk" \
-            --linux-arch "dist/publish/lockin-v2-${VER}-1-x86_64.pkg.tar.zst" \
+            --linux-arch "dist/publish/lockin-${VER}-1-x86_64.pkg.tar.zst" \
             --linux-deb "${debs[0]}" \
             --linux-rpm "${rpms[0]}" \
             --key-env LOCKIN_RELEASE_SIGNING_KEY
@@ -466,9 +466,9 @@ jobs:
             $DRAFT_FLAG \
             dist/publish/lockin-android-*.apk \
             dist/publish/lockin-wear-*.apk \
-            dist/publish/lockin-v2-*.pkg.tar.zst \
-            dist/publish/lockin-v2_*.deb \
-            dist/publish/lockin-v2-*.rpm \
+            dist/publish/lockin-*.pkg.tar.zst \
+            dist/publish/lockin_*.deb \
+            dist/publish/lockin-*.rpm \
             dist/publish/release.json \
             dist/publish/release.json.sig \
             dist/publish/SHA256SUMS
