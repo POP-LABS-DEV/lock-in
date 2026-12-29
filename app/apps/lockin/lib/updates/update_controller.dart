@@ -228,7 +228,7 @@ class UpdateController extends Notifier<UpdateState> {
       if (!silent) {
         state = state.copyWith(
           phase: UpdatePhase.unconfigured,
-          message: 'Updates are not configured in this build. Release builds embed the private update feed token.',
+          message: 'Updates are not configured in this build.',
         );
       }
       return;

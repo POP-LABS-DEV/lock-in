@@ -17,10 +17,10 @@ class ReleaseClientException implements Exception {
   String toString() => message;
 }
 
-/// Fetches signed Lock-In releases from the private GitHub releases repo using
-/// the build-embedded read-only fine-grained PAT.
+/// Fetches signed Lock-In releases from a GitHub releases repository
+/// (unauthenticated for public repos, or with an optional read-only PAT for private mirrors).
 ///
-/// Properly handles GitHub's private release asset 302 redirect by stripping the
+/// Properly handles GitHub release asset 302 redirects by stripping any
 /// `Authorization` header when following redirects to external CDN hosts.
 class GitHubReleaseClient {
   GitHubReleaseClient({
@@ -259,8 +259,11 @@ class GitHubReleaseClient {
       }
       if (response.statusCode == HttpStatus.unauthorized ||
           response.statusCode == HttpStatus.forbidden) {
-        throw const ReleaseClientException(
-          'Update token was rejected by GitHub (expired or invalid).',
+        final hasToken = config.token.trim().isNotEmpty;
+        throw ReleaseClientException(
+          hasToken
+              ? 'Update token was rejected by GitHub (expired or invalid).'
+              : 'Update check was rate-limited or denied by GitHub.',
         );
       }
       if (response.statusCode != HttpStatus.ok) {
@@ -328,19 +331,19 @@ class GitHubReleaseClient {
   }) async {
     var current = initialUri;
     _assertAllowedUri(current);
-    var sendAuth = _maySendAuth(current);
+    final token = config.token.trim();
+    var sendAuth = token.isNotEmpty && _maySendAuth(current);
     for (var hop = 0; hop < 4; hop++) {
       _assertAllowedUri(current);
       final req = await client.getUrl(current).timeout(_timeout);
       req.followRedirects = false;
       req.headers.set(HttpHeaders.userAgentHeader, userAgent);
       req.headers.set(HttpHeaders.acceptHeader, accept);
-      if (sendAuth && _maySendAuth(current)) {
-        req.headers.set(
-          HttpHeaders.authorizationHeader,
-          'Bearer ${config.token.trim()}',
-        );
+      if (_maySendAuth(current)) {
         req.headers.set('X-GitHub-Api-Version', '2022-11-28');
+        if (sendAuth) {
+          req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+        }
       }
       final resp = await req.close().timeout(_timeout);
       if (resp.isRedirect ||

@@ -210,6 +210,77 @@ void main() {
         throwsA(isA<ReleaseClientException>()),
       );
     });
+
+    test('fetches public releases without an Authorization header when token is empty', () async {
+      final manifestJson = jsonEncode({
+        'schema': 1,
+        'version': '1.3.0',
+        'versionCode': 10,
+        'tag': 'v1.3.0',
+        'publishedAt': '2026-12-29T05:00:00Z',
+        'notes': 'Public release',
+        'assets': <String, Object?>{},
+      });
+      final manifestSig = 'b' * 128;
+
+      String? seenAuth;
+      final apiServer = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => apiServer.close(force: true));
+      apiServer.listen((req) async {
+        seenAuth = req.headers.value(HttpHeaders.authorizationHeader);
+        if (req.uri.path == '/repos/POP-LABS-DEV/lock-in/releases/latest') {
+          req.response
+            ..statusCode = HttpStatus.ok
+            ..write(
+              jsonEncode({
+                'tag_name': 'v1.3.0',
+                'assets': [
+                  {
+                    'name': 'release.json',
+                    'url':
+                        'http://127.0.0.1:${apiServer.port}/assets/release.json',
+                  },
+                  {
+                    'name': 'release.json.sig',
+                    'url':
+                        'http://127.0.0.1:${apiServer.port}/assets/release.json.sig',
+                  },
+                ],
+              }),
+            );
+        } else if (req.uri.path == '/assets/release.json') {
+          req.response
+            ..statusCode = HttpStatus.ok
+            ..write(manifestJson);
+        } else if (req.uri.path == '/assets/release.json.sig') {
+          req.response
+            ..statusCode = HttpStatus.ok
+            ..write(manifestSig);
+        } else {
+          req.response.statusCode = HttpStatus.notFound;
+        }
+        await req.response.close();
+      });
+
+      const cfg = UpdateConfig(
+        repo: 'POP-LABS-DEV/lock-in',
+        token: '',
+        pubkeyHex: '',
+        compiledVersion: '1.2.0',
+        compiledBuild: 9,
+      );
+      expect(cfg.isConfigured, isTrue);
+
+      final client = GitHubReleaseClient(
+        config: cfg,
+        apiBaseUri: Uri.parse('http://127.0.0.1:${apiServer.port}'),
+        allowLoopbackHttp: true,
+        verifyManifest: (_, _, _) async => true,
+      );
+      final fetched = await client.fetchLatest(currentVersion: '1.2.0');
+      expect(seenAuth, isNull);
+      expect(fetched.manifest.version, equals('1.3.0'));
+    });
   });
 
   group('UpdateController', () {

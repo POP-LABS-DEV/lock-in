@@ -8,10 +8,10 @@ class UpdateConfig {
     required this.compiledBuild,
   });
 
-  /// Private releases-only GitHub repository (e.g. `Chris-Alexander-Pop/lock-in-releases`).
+  /// GitHub repository hosting signed releases (default: `POP-LABS-DEV/lock-in`).
   final String repo;
 
-  /// Fine-grained GitHub PAT with `Contents: Read-only` scoped strictly to [repo].
+  /// Optional GitHub PAT (`Contents: Read-only`) only needed for private release mirrors.
   final String token;
 
   /// Hex-encoded Ed25519 public key matching `catalog/release-pubkey.txt`.
@@ -23,10 +23,13 @@ class UpdateConfig {
   /// Fallback compiled build number (`LOCKIN_APP_BUILD`).
   final int compiledBuild;
 
-  bool get isConfigured => repo.trim().isNotEmpty && token.trim().isNotEmpty;
+  bool get isConfigured => repo.trim().isNotEmpty;
 
   static const UpdateConfig fromEnvironment = UpdateConfig(
-    repo: String.fromEnvironment('LOCKIN_UPDATE_REPO'),
+    repo: String.fromEnvironment(
+      'LOCKIN_UPDATE_REPO',
+      defaultValue: 'POP-LABS-DEV/lock-in',
+    ),
     token: String.fromEnvironment('LOCKIN_UPDATE_TOKEN'),
     pubkeyHex: String.fromEnvironment('LOCKIN_UPDATE_PUBKEY'),
     compiledVersion: String.fromEnvironment(
