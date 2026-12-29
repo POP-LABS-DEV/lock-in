@@ -1,6 +1,6 @@
-# Debian / Ubuntu Packaging (`lockin-v2`)
+# Debian / Ubuntu Packaging (`lockin`)
 
-Builds `lockin-v2_<version>-<release>_amd64.deb` targeting Ubuntu 24.04 LTS and Debian 12/13 (usrmerge layouts).
+Builds `lockin_<version>-<release>_amd64.deb` targeting Ubuntu 24.04 LTS and Debian 12/13 (usrmerge layouts).
 
 ## Build dependencies
 
@@ -16,7 +16,7 @@ sudo apt-get install -y \
 
 ```bash
 crates/lockin-linux/packaging/debian/build-deb.sh
-sudo apt-get install -y ./dist/linux/lockin-v2_*_amd64.deb
+sudo apt-get install -y ./dist/linux/lockin_*_amd64.deb
 sudo systemctl enable --now lockind.service lockind-watchdog.timer
 ```
 

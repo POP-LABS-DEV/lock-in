@@ -9,7 +9,7 @@
 //! - Refuses all self-updates while `Protections.protect_app_overwrite` is ON.
 //! - Copies the downloaded package into root-owned `state_dir/updates/` (`0600`)
 //!   before verifying its Ed25519-signed `release.json`, SHA-256 digest, strict SemVer
-//!   upgrade ordering, and package identity (`lockin-v2`).
+//!   upgrade ordering, and package identity (`lockin`).
 //! - Executes the backend installer inside a detached transient systemd unit via
 //!   `systemd-run` so post-upgrade's `systemctl restart lockind.service` does not
 //!   terminate the package manager mid-transaction.
@@ -31,7 +31,8 @@ use crate::paths::LinuxPaths;
 pub const EMBEDDED_PUBKEY: &str = include_str!("../../../catalog/release-pubkey.txt");
 
 const APPLY_SCRIPT: &str = "/usr/lib/lockin/lockin-apply-update.sh";
-const PACKAGE_NAME: &str = "lockin-v2";
+const PACKAGE_NAME: &str = "lockin";
+const LEGACY_PACKAGE_NAME: &str = "lockin-v2";
 
 /// Supported Linux package/distro families.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -443,35 +444,37 @@ fn parse_rpm_installed(stdout: &str) -> Option<String> {
     (!core.is_empty()).then_some(core)
 }
 
-/// Resolves the installed `lockin-v2` package version for `distro`, falling back
-/// to the daemon's compiled `CARGO_PKG_VERSION`.
+/// Resolves the installed `lockin` (or legacy `lockin-v2`) package version for
+/// `distro`, falling back to the daemon's compiled `CARGO_PKG_VERSION`.
 #[must_use]
 pub fn installed_version_for_distro(distro: LinuxDistro) -> String {
-    let parsed = match distro {
+    let query = |pkg: &str| match distro {
         LinuxDistro::Arch => Command::new("pacman")
-            .args(["-Q", PACKAGE_NAME])
+            .args(["-Q", pkg])
             .output()
             .ok()
             .filter(|o| o.status.success())
             .and_then(|o| parse_pacman_installed(&String::from_utf8_lossy(&o.stdout))),
         LinuxDistro::Debian => Command::new("dpkg-query")
-            .args(["-W", "-f=${Status}\t${Version}\n", PACKAGE_NAME])
+            .args(["-W", "-f=${Status}\t${Version}\n", pkg])
             .output()
             .ok()
             .filter(|o| o.status.success())
             .and_then(|o| parse_dpkg_installed(&String::from_utf8_lossy(&o.stdout))),
         LinuxDistro::Fedora => Command::new("rpm")
-            .args(["-q", "--qf", "%{VERSION}", PACKAGE_NAME])
+            .args(["-q", "--qf", "%{VERSION}", pkg])
             .output()
             .ok()
             .filter(|o| o.status.success())
             .and_then(|o| parse_rpm_installed(&String::from_utf8_lossy(&o.stdout))),
         LinuxDistro::Unknown => None,
     };
-    parsed.unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_owned())
+    query(PACKAGE_NAME)
+        .or_else(|| query(LEGACY_PACKAGE_NAME))
+        .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_owned())
 }
 
-/// Resolves the installed `lockin-v2` package version for the running distro.
+/// Resolves the installed `lockin` package version for the running distro.
 #[must_use]
 pub fn installed_version() -> String {
     installed_version_for_distro(detect_distro())
@@ -860,7 +863,7 @@ mod tests {
             dir,
             version,
             LinuxDistro::Arch,
-            &format!("lockin-v2-{version}-1-x86_64.pkg.tar.zst"),
+            &format!("lockin-{version}-1-x86_64.pkg.tar.zst"),
         )
     }
 
@@ -902,14 +905,14 @@ mod tests {
 
     #[test]
     fn builds_backend_commands_and_setup_hints_per_distro() {
-        let pkg = Path::new("/var/lib/lockin/updates/lockin-v2.pkg");
+        let pkg = Path::new("/var/lib/lockin/updates/lockin.pkg");
         let (bin, args) = LinuxDistro::Arch
             .install_package_command(pkg)
             .expect("arch cmd");
         assert_eq!(bin, "/usr/bin/pacman");
         assert_eq!(
             args,
-            vec!["-U", "--noconfirm", "/var/lib/lockin/updates/lockin-v2.pkg"]
+            vec!["-U", "--noconfirm", "/var/lib/lockin/updates/lockin.pkg"]
         );
 
         let (bin, args) = LinuxDistro::Debian
@@ -918,7 +921,7 @@ mod tests {
         assert_eq!(bin, "/usr/bin/apt-get");
         assert_eq!(
             args,
-            vec!["install", "-y", "/var/lib/lockin/updates/lockin-v2.pkg"]
+            vec!["install", "-y", "/var/lib/lockin/updates/lockin.pkg"]
         );
 
         let (bin, args) = LinuxDistro::Fedora
@@ -927,7 +930,7 @@ mod tests {
         assert_eq!(bin, "/usr/bin/dnf");
         assert_eq!(
             args,
-            vec!["install", "-y", "/var/lib/lockin/updates/lockin-v2.pkg"]
+            vec!["install", "-y", "/var/lib/lockin/updates/lockin.pkg"]
         );
 
         assert!(LinuxDistro::Unknown.install_package_command(pkg).is_none());
@@ -965,7 +968,7 @@ mod tests {
         assert_eq!(strip_pkg_revision("2.0.1-1"), "2.0.1");
         assert_eq!(strip_pkg_revision("1:2.0.1-1.fc41"), "2.0.1");
         assert_eq!(
-            parse_pacman_installed("lockin-v2 1.1.2-1\n"),
+            parse_pacman_installed("lockin 1.1.2-1\n"),
             Some("1.1.2".to_owned())
         );
         assert_eq!(
@@ -988,7 +991,7 @@ mod tests {
             tmp.path(),
             "2.0.2",
             LinuxDistro::Debian,
-            "lockin-v2_2.0.2-1_amd64.deb",
+            "lockin_2.0.2-1_amd64.deb",
         );
         let staged_deb = verify_and_stage_for_distro(
             &paths,
@@ -998,7 +1001,7 @@ mod tests {
             &deb_pkg,
             &deb_manifest,
             &deb_sig,
-            |_| Ok(("lockin-v2".to_owned(), "2.0.2-1".to_owned())),
+            |_| Ok(("lockin".to_owned(), "2.0.2-1".to_owned())),
         )
         .expect("deb stage");
         assert!(staged_deb.to_string_lossy().ends_with(".deb"));
@@ -1007,7 +1010,7 @@ mod tests {
             tmp.path(),
             "2.0.3",
             LinuxDistro::Fedora,
-            "lockin-v2-2.0.3-1.fc41.x86_64.rpm",
+            "lockin-2.0.3-1.fc41.x86_64.rpm",
         );
         let staged_rpm = verify_and_stage_for_distro(
             &paths,
@@ -1017,7 +1020,7 @@ mod tests {
             &rpm_pkg,
             &rpm_manifest,
             &rpm_sig,
-            |_| Ok(("lockin-v2".to_owned(), "2.0.3".to_owned())),
+            |_| Ok(("lockin".to_owned(), "2.0.3".to_owned())),
         )
         .expect("rpm stage");
         assert!(staged_rpm.to_string_lossy().ends_with(".rpm"));
@@ -1028,7 +1031,7 @@ mod tests {
         assert!(err.contains("linux_rpm_x86_64"));
 
         // Rejects path-traversal package filename.
-        let evil_manifest = r#"{"schema":1,"version":"2.0.4","versionCode":6,"assets":{"linux_deb_x86_64":{"name":"lockin-v2/../evil.deb","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":10}}}"#;
+        let evil_manifest = r#"{"schema":1,"version":"2.0.4","versionCode":6,"assets":{"linux_deb_x86_64":{"name":"lockin/../evil.deb","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":10}}}"#;
         assert!(parse_manifest_for_distro(evil_manifest, LinuxDistro::Debian).is_err());
     }
 
@@ -1049,7 +1052,7 @@ mod tests {
 
         // Happy path
         let staged = verify_and_stage(&paths, &pubkey, "2.0.0", &pkg, &manifest, &sig, |_| {
-            Ok(("lockin-v2".to_owned(), "2.0.1-1".to_owned()))
+            Ok(("lockin".to_owned(), "2.0.1-1".to_owned()))
         })
         .expect("valid upgrade");
         assert!(staged.is_file());
@@ -1057,7 +1060,7 @@ mod tests {
 
         // Downgrade / equal rejected
         let err = verify_and_stage(&paths, &pubkey, "2.0.1", &pkg, &manifest, &sig, |_| {
-            Ok(("lockin-v2".to_owned(), "2.0.1-1".to_owned()))
+            Ok(("lockin".to_owned(), "2.0.1-1".to_owned()))
         })
         .expect_err("equal version rejected");
         assert_eq!(err.status, "failed");
@@ -1065,7 +1068,7 @@ mod tests {
         // Bad signature rejected
         let bad_sig = "0".repeat(128);
         let err = verify_and_stage(&paths, &pubkey, "2.0.0", &pkg, &manifest, &bad_sig, |_| {
-            Ok(("lockin-v2".to_owned(), "2.0.1-1".to_owned()))
+            Ok(("lockin".to_owned(), "2.0.1-1".to_owned()))
         })
         .expect_err("bad sig rejected");
         assert_eq!(err.status, "failed");
@@ -1081,7 +1084,7 @@ mod tests {
         // Corrupted payload rejected
         fs::write(&pkg, b"corrupted").expect("corrupt");
         let err = verify_and_stage(&paths, &pubkey, "2.0.0", &pkg, &manifest, &sig, |_| {
-            Ok(("lockin-v2".to_owned(), "2.0.1-1".to_owned()))
+            Ok(("lockin".to_owned(), "2.0.1-1".to_owned()))
         })
         .expect_err("sha mismatch rejected");
         assert_eq!(err.status, "failed");

@@ -6,7 +6,7 @@ post_install() {
   if command -v gtk-update-icon-cache >/dev/null 2>&1; then
     gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
   fi
-  echo "Lock-In v2 installed. Enable & start on boot with:"
+  echo "Lock-In installed. Enable & start on boot with:"
   echo "  sudo systemctl enable --now lockind.service lockind-watchdog.timer"
 }
 

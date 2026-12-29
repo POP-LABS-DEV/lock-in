@@ -62,7 +62,7 @@ name = "vpn_netns"
 required-features = ["vpn-netns"]
 
 [[bin]]
-name = "lockind-v2"
+name = "lockind"
 path = "src/bin/lockind.rs"
 
 [[bin]]

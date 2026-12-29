@@ -61,7 +61,7 @@ fi
 TOPDIR="$(mktemp -d)"
 trap 'rm -rf "$TOPDIR"' EXIT
 mkdir -p "$TOPDIR"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
-cp "$SCRIPT_DIR/lockin-v2.spec" "$TOPDIR/SPECS/lockin-v2.spec"
+cp "$SCRIPT_DIR/lockin.spec" "$TOPDIR/SPECS/lockin.spec"
 
 rpmbuild -bb \
   --define "_topdir $TOPDIR" \
@@ -69,9 +69,9 @@ rpmbuild -bb \
   --define "lockin_version $VERSION" \
   --define "lockin_release $RELEASE" \
   --define "lockin_skip_build $SKIP_BUILD" \
-  "$TOPDIR/SPECS/lockin-v2.spec"
+  "$TOPDIR/SPECS/lockin.spec"
 
 mkdir -p "$OUT_DIR"
-cp "$TOPDIR"/RPMS/x86_64/lockin-v2-*.rpm "$OUT_DIR/"
+cp "$TOPDIR"/RPMS/x86_64/lockin-*.rpm "$OUT_DIR/"
 echo "Built RPM(s) in $OUT_DIR:"
-ls -la "$OUT_DIR"/lockin-v2-*.rpm
+ls -la "$OUT_DIR"/lockin-*.rpm

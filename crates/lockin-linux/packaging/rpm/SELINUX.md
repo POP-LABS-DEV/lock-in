@@ -1,4 +1,4 @@
-# Fedora Workstation & SELinux Notes (`lockin-v2`)
+# Fedora Workstation & SELinux Notes (`lockin`)
 
 ## Build dependencies
 
@@ -13,7 +13,7 @@ sudo dnf install -y \
 
 ```bash
 crates/lockin-linux/packaging/rpm/build-rpm.sh
-sudo dnf install -y ./dist/linux/lockin-v2-*.x86_64.rpm
+sudo dnf install -y ./dist/linux/lockin-*.x86_64.rpm
 sudo systemctl enable --now lockind.service lockind-watchdog.timer
 ```
 

@@ -7,13 +7,15 @@
 %{!?lockin_release: %global lockin_release 1}
 %{!?lockin_skip_build: %global lockin_skip_build 0}
 
-Name:           lockin-v2
+Name:           lockin
 Version:        %{lockin_version}
 Release:        %{lockin_release}%{?dist}
-Summary:        Lock-In v2 Linux desktop app, enforcer daemon, and overlay
+Summary:        Lock-In Linux desktop app, enforcer daemon, and overlay
 License:        AGPL-3.0-only
-URL:            https://lockin.dev
+URL:            https://github.com/POP-LABS-DEV/lock-in
 ExclusiveArch:  x86_64
+Obsoletes:      lockin-v2 < 1.3.2
+Provides:       lockin-v2 = %{version}-%{release}
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -96,7 +98,7 @@ rm -rf %{buildroot}
 SRC="%{lockin_src}"
 PKGDIR="$SRC/crates/lockin-linux/packaging"
 
-install -Dm755 "$SRC/target/release/lockind-v2" "%{buildroot}/usr/bin/lockind"
+install -Dm755 "$SRC/target/release/lockind" "%{buildroot}/usr/bin/lockind"
 install -Dm755 "$SRC/target/release/lockind-watchdog" "%{buildroot}/usr/bin/lockind-watchdog"
 install -Dm755 "$SRC/target/release/lockin-tray" "%{buildroot}/usr/bin/lockin-tray"
 install -Dm755 "$SRC/target/release/lockin-native-host" "%{buildroot}/usr/lib/lockin/lockin-native-host"
@@ -210,7 +212,7 @@ if command -v gtk-update-icon-cache >/dev/null 2>&1; then
   gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
 fi
 if [ "$1" -eq 1 ]; then
-  echo "Lock-In v2 installed. Enable & start on boot with:"
+  echo "Lock-In installed. Enable & start on boot with:"
   echo "  sudo systemctl enable --now lockind.service lockind-watchdog.timer"
 elif [ "$1" -ge 2 ]; then
   if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet lockind.service 2>/dev/null; then

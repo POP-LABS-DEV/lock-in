@@ -1,12 +1,15 @@
 # Maintainer: Lock-In Project
-pkgname=lockin-v2
+pkgname=lockin
 pkgver=1.3.1
 pkgrel=1
-pkgdesc="Lock-In v2 Linux desktop app, enforcer daemon, native messaging host, and overlay"
+pkgdesc="Lock-In Linux desktop app, enforcer daemon, native messaging host, and overlay"
 arch=('x86_64')
-url="https://lockin.dev"
+url="https://github.com/POP-LABS-DEV/lock-in"
 license=('AGPL-3.0-only')
-install=lockin-v2.install
+install=lockin.install
+replaces=('lockin-v2')
+conflicts=('lockin-v2')
+provides=('lockin-v2')
 options=('!lto' '!strip' '!debug')
 depends=('gtk3' 'gtk4' 'gtk4-layer-shell' 'nftables' 'iproute2' 'polkit' 'sudo' 'libnotify' 'curl' 'wayland' 'geoclue')
 makedepends=('gcc' 'pkgconf' 'wayland')
@@ -50,7 +53,7 @@ package() {
   local src="${LOCKIN_SRC:-${startdir}/../../..}"
   cd "$src"
 
-  install -Dm755 target/release/lockind-v2 "${pkgdir}/usr/bin/lockind"
+  install -Dm755 target/release/lockind "${pkgdir}/usr/bin/lockind"
   install -Dm755 target/release/lockind-watchdog "${pkgdir}/usr/bin/lockind-watchdog"
   install -Dm755 target/release/lockin-tray "${pkgdir}/usr/bin/lockin-tray"
   install -Dm755 target/release/lockin-native-host "${pkgdir}/usr/lib/lockin/lockin-native-host"

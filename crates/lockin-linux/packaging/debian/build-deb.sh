@@ -91,10 +91,10 @@ fi
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
-PKG_ROOT="$STAGE/lockin-v2_${VERSION}-${RELEASE}_${ARCH}"
+PKG_ROOT="$STAGE/lockin_${VERSION}-${RELEASE}_${ARCH}"
 mkdir -p "$PKG_ROOT/DEBIAN"
 
-install -Dm755 "$SRC/target/release/lockind-v2" "$PKG_ROOT/usr/bin/lockind"
+install -Dm755 "$SRC/target/release/lockind" "$PKG_ROOT/usr/bin/lockind"
 install -Dm755 "$SRC/target/release/lockind-watchdog" "$PKG_ROOT/usr/bin/lockind-watchdog"
 install -Dm755 "$SRC/target/release/lockin-tray" "$PKG_ROOT/usr/bin/lockin-tray"
 install -Dm755 "$SRC/target/release/lockin-native-host" "$PKG_ROOT/usr/lib/lockin/lockin-native-host"
@@ -210,6 +210,6 @@ INSTALLED_KB="$(du -sk "$PKG_ROOT" --exclude="$PKG_ROOT/DEBIAN" | awk '{print $1
 printf 'Installed-Size: %s\n' "$INSTALLED_KB" >> "$PKG_ROOT/DEBIAN/control"
 
 mkdir -p "$OUT_DIR"
-OUT_DEB="$OUT_DIR/lockin-v2_${VERSION}-${RELEASE}_${ARCH}.deb"
+OUT_DEB="$OUT_DIR/lockin_${VERSION}-${RELEASE}_${ARCH}.deb"
 dpkg-deb --root-owner-group --build "$PKG_ROOT" "$OUT_DEB"
 echo "Built $OUT_DEB"

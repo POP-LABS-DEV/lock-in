@@ -1,4 +1,4 @@
-//! `lockind-v2` (installed as `lockind`) — Lock-In v2 Linux Enforcer Daemon.
+//! `lockind` — Lock-In Linux Enforcer Daemon.
 //!
 //! Coordinates:
 //! - UDS gRPC server (`DaemonService`) with `SO_PEERCRED` auth

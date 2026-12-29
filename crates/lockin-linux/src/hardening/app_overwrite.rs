@@ -1,7 +1,7 @@
 //! App Overwrite Protection (`Protections.protect_app_overwrite`).
 //!
 //! Protects installed Lock-In binaries, systemd units, native messaging manifests,
-//! pacman package transactions (strictly `Target = lockin-v2`), and the auto-detected
+//! pacman package transactions (strictly `Target = lockin`), and the auto-detected
 //! Android release keystore without freezing the git source repo or breaking general
 //! `sudo pacman -Syu` / `sudo stash` / ADB workflows.
 
@@ -126,25 +126,25 @@ pub struct KeystoreSeal {
     pub sha256: String,
 }
 
-/// Renders `/etc/pacman.d/hooks/10-lockin-protect.hook` strictly scoped to `lockin-v2`.
+/// Renders `/etc/pacman.d/hooks/10-lockin-protect.hook` strictly scoped to `lockin`.
 #[must_use]
 pub fn render_pacman_hook() -> String {
-    "# Managed by Lock-In v2 (scoped strictly to lockin-v2)\n\
+    "# Managed by Lock-In (scoped strictly to lockin)\n\
 [Trigger]\n\
 Operation = Upgrade\n\
 Operation = Remove\n\
 Type = Package\n\
-Target = lockin-v2\n\
+Target = lockin\n\
 \n\
 [Action]\n\
 Description = Lock-In App Overwrite Protection is active\n\
 When = PreTransaction\n\
-Exec = /bin/sh -c 'echo \"Lock-In: App Overwrite Protection is ON. Turn it off in Lock-In Device Protection before upgrading or removing lockin-v2.\" >&2; exit 1'\n\
+Exec = /bin/sh -c 'echo \"Lock-In: App Overwrite Protection is ON. Turn it off in Lock-In Device Protection before upgrading or removing lockin.\" >&2; exit 1'\n\
 AbortOnFail\n"
         .to_owned()
 }
 
-/// Verifies the pacman hook only targets `lockin-v2` and never `*` or other packages.
+/// Verifies the pacman hook only targets `lockin` and never `*` or other packages.
 #[must_use]
 pub fn pacman_hook_stays_scoped(text: &str) -> bool {
     let targets: Vec<&str> = text
@@ -152,7 +152,7 @@ pub fn pacman_hook_stays_scoped(text: &str) -> bool {
         .filter_map(|line| line.trim().strip_prefix("Target ="))
         .map(str::trim)
         .collect();
-    targets == ["lockin-v2"] && text.contains("AbortOnFail") && text.contains("PreTransaction")
+    targets == ["lockin"] && text.contains("AbortOnFail") && text.contains("PreTransaction")
 }
 
 /// Validates that `path` is a safe Android release keystore file to seal.
@@ -779,10 +779,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn pacman_hook_is_strictly_scoped_to_lockin_v2() {
+    fn pacman_hook_is_strictly_scoped_to_lockin() {
         let hook = render_pacman_hook();
         assert!(pacman_hook_stays_scoped(&hook));
-        assert!(hook.contains("Target = lockin-v2"));
+        assert!(hook.contains("Target = lockin"));
         assert!(!hook.contains("Target = *"));
     }
 
@@ -806,7 +806,7 @@ mod tests {
         let paths = LinuxPaths::sandbox(tmp.path());
         fs::create_dir_all(&paths.bin_dir).expect("bin");
         let fake_daemon = paths.bin_dir.join("lockind");
-        fs::write(&fake_daemon, b"original-lockind-v2").expect("write bin");
+        fs::write(&fake_daemon, b"original-lockind").expect("write bin");
 
         engage_with_pacman(&paths, None, &[], true).expect("engage");
         assert!(paths.pacman_hook_file.exists());
@@ -844,7 +844,7 @@ mod tests {
         let paths = LinuxPaths::sandbox(tmp.path());
         fs::create_dir_all(&paths.bin_dir).expect("bin");
         let fake_daemon = paths.bin_dir.join("lockind");
-        fs::write(&fake_daemon, b"original-lockind-v2").expect("write bin");
+        fs::write(&fake_daemon, b"original-lockind").expect("write bin");
 
         engage_with_pacman(&paths, None, &[], false).expect("engage without pacman");
         assert!(!paths.pacman_hook_file.exists());

@@ -134,7 +134,7 @@ mod tests {
         assert_eq!(classify_exe("/tmp/evil-bin", true), PeerClass::Unknown);
         assert_eq!(classify_exe("/tmp/lockin", true), PeerClass::Unknown);
         assert_eq!(
-            classify_exe("/home/alice/.local/share/lockin-v2/bundle/lockin", true),
+            classify_exe("/home/alice/.local/share/lockin/bundle/lockin", true),
             PeerClass::Unknown
         );
         assert_eq!(classify_exe("/tmp/evil-bin", false), PeerClass::LocalDev);
