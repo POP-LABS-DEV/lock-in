@@ -429,6 +429,18 @@ app-check:
     if [[ ! -x "{{ root }}/app/apps/lockin/android/gradlew" ]]; then
         (cd "{{ root }}/app/apps/lockin" && flutter build apk --config-only --flavor prod)
     fi
+    host_lib="{{ root }}/target/debug/liblockin_ffi.so"
+    if [[ "$(uname -s)" == Darwin ]]; then
+        host_lib="{{ root }}/target/debug/liblockin_ffi.dylib"
+    fi
+    if [[ ! -f "$host_lib" ]]; then
+        CO_MODE=local cargo build -q -p lockin-ffi
+    fi
+    if [[ ! -d "{{ root }}/app/packages/lockin_enforcer/android/src/main/gen/uniffi" ]]; then
+        CO_MODE=local cargo run -q -p uniffi-bindgen -- generate --no-format \
+            --library "$host_lib" --language kotlin \
+            --out-dir "{{ root }}/app/packages/lockin_enforcer/android/src/main/gen"
+    fi
     (cd "{{ root }}/app/apps/lockin/android" && ./gradlew --console=plain :app:compileProdDebugKotlin :wear:compileDebugKotlin)
     (cd "{{ root }}/app/apps/lockin/android" && ./gradlew --console=plain :app:testProdDebugUnitTest :lockin_enforcer:testDebugUnitTest)
 
