@@ -153,6 +153,8 @@ class _LockinAppState extends ConsumerState<LockinApp>
   bool _authBusy = false;
   bool _challengeOpen = false;
   var _buddyAttachStarted = false;
+  Timer? _buddyRetryTimer;
+  Completer<void>? _buddyRetryWait;
 
   @override
   void initState() {
@@ -206,13 +208,25 @@ class _LockinAppState extends ConsumerState<LockinApp>
           deviceSyncInterval(handshakePending: false) -
           DateTime.now().difference(started);
       if (rest > Duration.zero) {
-        await Future<void>.delayed(rest);
+        final wait = Completer<void>();
+        _buddyRetryWait = wait;
+        _buddyRetryTimer = Timer(rest, () {
+          if (!wait.isCompleted) wait.complete();
+        });
+        await wait.future;
+        _buddyRetryTimer = null;
+        _buddyRetryWait = null;
       }
     }
   }
 
   @override
   void dispose() {
+    _buddyRetryTimer?.cancel();
+    _buddyRetryTimer = null;
+    final wait = _buddyRetryWait;
+    _buddyRetryWait = null;
+    if (wait != null && !wait.isCompleted) wait.complete();
     if (isLinuxDesktop) _desktopRoute.setMethodCallHandler(null);
     WidgetsBinding.instance.removeObserver(this);
     appLockEnabled.removeListener(_onAppLockChanged);
