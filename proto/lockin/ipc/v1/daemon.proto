@@ -1,0 +1,446 @@
+syntax = "proto3";
+
+package lockin.ipc.v1;
+
+import "lockin/browser/v1/wire.proto";
+import "lockin/common/v1/device.proto";
+import "lockin/moment/v1/moment.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "DaemonProto";
+option java_package = "dev.lockin.proto.ipc.v1";
+
+// Local Unix-domain-socket gRPC contract served by Linux lockind (/run/lockin/lockind.sock).
+// Peer authorization uses SO_PEERCRED + /proc/<pid>/exe classification.
+service DaemonService {
+  // Mirrors EnforcerApi methods (compiler-checked via LinuxEnforcerApi implements EnforcerApi).
+  rpc InvokeEnforcer(InvokeEnforcerRequest) returns (InvokeEnforcerResponse);
+  // Mirrors DeviceApi methods (compiler-checked via LinuxDeviceApi implements DeviceApi).
+  rpc InvokeDevice(InvokeDeviceRequest) returns (InvokeDeviceResponse);
+  // Server-push stream for EnforcerEvents, DeviceEvents, TrayState, and OverlayCommand.
+  rpc WatchEvents(WatchEventsRequest) returns (stream WatchEventsResponse);
+  // Bi-directional native messaging stream for lockin-native-host (PeerClass::NativeHost only).
+  rpc NativeHostStream(stream NativeHostStreamRequest) returns (stream NativeHostStreamResponse);
+  // Background sync control and status inspection.
+  rpc GetSyncStatus(GetSyncStatusRequest) returns (GetSyncStatusResponse);
+  rpc TriggerSync(TriggerSyncRequest) returns (TriggerSyncResponse);
+  // Effortless bidirectional device pairing and management.
+  rpc StartReversePair(StartReversePairRequest) returns (StartReversePairResponse);
+  rpc PollReversePair(PollReversePairRequest) returns (PollReversePairResponse);
+  rpc ApproveReversePair(ApproveReversePairRequest) returns (ApproveReversePairResponse);
+  rpc JoinWithCode(JoinWithCodeRequest) returns (JoinWithCodeResponse);
+  rpc CreatePairCode(CreatePairCodeRequest) returns (CreatePairCodeResponse);
+  rpc RemoveLinkedDevice(RemoveLinkedDeviceRequest) returns (RemoveLinkedDeviceResponse);
+  rpc GetSyncedDeviceApps(GetSyncedDeviceAppsRequest) returns (GetSyncedDeviceAppsResponse);
+  // Account identity, device naming, recovery key, and offline encrypted backup.
+  rpc SetDeviceName(SetDeviceNameRequest) returns (SetDeviceNameResponse);
+  rpc GetAccountProfile(GetAccountProfileRequest) returns (GetAccountProfileResponse);
+  rpc SetAccountProfile(SetAccountProfileRequest) returns (SetAccountProfileResponse);
+  rpc GetAccountRecoveryStatus(GetAccountRecoveryStatusRequest) returns (GetAccountRecoveryStatusResponse);
+  rpc GenerateRecoveryKey(GenerateRecoveryKeyRequest) returns (GenerateRecoveryKeyResponse);
+  rpc ConfirmRecoveryBackup(ConfirmRecoveryBackupRequest) returns (ConfirmRecoveryBackupResponse);
+  rpc RecoverWithKey(RecoverWithKeyRequest) returns (RecoverWithKeyResponse);
+  rpc ExportOfflineBackup(ExportOfflineBackupRequest) returns (ExportOfflineBackupResponse);
+  rpc ImportOfflineBackup(ImportOfflineBackupRequest) returns (ImportOfflineBackupResponse);
+  // Source-tree immutability edit lease (chattr -i with timed auto-refreeze).
+  rpc RequestSourceEdit(RequestSourceEditRequest) returns (RequestSourceEditResponse);
+  rpc GetSourceEditLease(GetSourceEditLeaseRequest) returns (GetSourceEditLeaseResponse);
+  rpc RevokeSourceEdit(RevokeSourceEditRequest) returns (RevokeSourceEditResponse);
+  // Tunnel plane and handshake, so the UI does not open a WAN socket to test the VPN.
+  rpc GetTunnelReadiness(GetTunnelReadinessRequest) returns (GetTunnelReadinessResponse);
+  // One request to the pinned relay origin. The daemon chooses host and port.
+  rpc RelayCall(RelayCallRequest) returns (RelayCallResponse);
+  // The one streaming relay method (SyncService.WatchAccount). Same path rules as RelayCall.
+  rpc RelayWatch(RelayWatchRequest) returns (stream RelayWatchResponse);
+}
+
+message RpcValue {
+  oneof kind {
+    bool bool_value = 1;
+    int64 int_value = 2;
+    double double_value = 3;
+    string string_value = 4;
+    bytes bytes_value = 5;
+    RpcList list_value = 6;
+    RpcMap map_value = 7;
+    bool null_value = 8;
+  }
+}
+
+message RpcList {
+  repeated RpcValue items = 1;
+}
+
+message RpcMap {
+  map<string, RpcValue> entries = 1;
+}
+
+message InvokeEnforcerRequest {
+  string method = 1;
+  repeated RpcValue args = 2;
+}
+
+message InvokeEnforcerResponse {
+  RpcValue result = 1;
+  string error_code = 2;
+  string error_message = 3;
+}
+
+message InvokeDeviceRequest {
+  string method = 1;
+  repeated RpcValue args = 2;
+}
+
+message InvokeDeviceResponse {
+  RpcValue result = 1;
+  string error_code = 2;
+  string error_message = 3;
+}
+
+enum EventClientKind {
+  EVENT_CLIENT_KIND_UNSPECIFIED = 0;
+  EVENT_CLIENT_KIND_UI = 1;
+  EVENT_CLIENT_KIND_TRAY = 2;
+  EVENT_CLIENT_KIND_OVERLAY = 3;
+}
+
+message WatchEventsRequest {
+  EventClientKind client_kind = 1;
+}
+
+message WatchEventsResponse {
+  oneof event {
+    bytes bundle = 1;
+    bytes tamper = 2;
+    bytes sensor = 3;
+    HeldInstallEvent held_install = 4;
+    DrivingLimitEvent driving_limit = 5;
+    bytes net_state = 6;
+    bytes link = 7;
+    string ask_route = 8;
+    TrayState tray_state = 9;
+    OverlayCommand overlay_command = 10;
+    SyncStatusEvent sync_status = 11;
+  }
+}
+
+message HeldInstallEvent {
+  string app_id = 1;
+  string label = 2;
+}
+
+message DrivingLimitEvent {
+  double latitude = 1;
+  double longitude = 2;
+  double bearing_deg = 3;
+}
+
+message TrayState {
+  bool locked = 1;
+  string level_title = 2;
+  string active_profile = 3;
+  bool vpn_connected = 4;
+  bool degraded = 5;
+  string status_line = 6;
+  bool source_edit_active = 7;
+  int64 source_edit_ends_at_unix_ms = 8;
+}
+
+enum OverlayAction {
+  OVERLAY_ACTION_UNSPECIFIED = 0;
+  OVERLAY_ACTION_SHOW = 1;
+  OVERLAY_ACTION_HIDE = 2;
+}
+
+message OverlayCommand {
+  OverlayAction action = 1;
+  lockin.moment.v1.BlockMoment moment = 2;
+  string app_id = 3;
+  string window_address = 4;
+  int32 countdown_seconds = 5;
+  bool allow_ask_buddy = 6;
+}
+
+message NativeHostStreamRequest {
+  // Authoritatively resolved by lockin-native-host from /proc/$PPID/exe and cgroup.
+  uint32 browser_pid = 1;
+  string browser_exe = 2;
+  string browser_cgroup = 3;
+  string resolved_app_id = 4;
+  lockin.browser.v1.ExtensionToHost message = 5;
+}
+
+message NativeHostStreamResponse {
+  lockin.browser.v1.HostToExtension message = 1;
+}
+
+message SyncLinkedDevice {
+  string device_id = 1;
+  string display_name = 2;
+  lockin.common.v1.Platform platform = 3;
+  int64 last_seen_unix_ms = 4;
+}
+
+message SyncStatusEvent {
+  bool connected = 1;
+  bool syncing = 2;
+  int64 last_synced_unix_ms = 3;
+  string account_id = 4;
+  string device_id = 5;
+  string relay_addr = 6;
+  string last_error = 7;
+  int32 linked_device_count = 8;
+  repeated SyncLinkedDevice devices = 9;
+  int32 synced_signal_count = 10;
+  string synced_facts_summary = 11;
+  string display_name = 12;
+}
+
+message GetSyncStatusRequest {}
+
+message GetSyncStatusResponse {
+  SyncStatusEvent status = 1;
+}
+
+message TriggerSyncRequest {
+  bool force_pull = 1;
+}
+
+message TriggerSyncResponse {
+  SyncStatusEvent status = 1;
+}
+
+message StartReversePairRequest {
+  string relay_addr = 1;
+  string display_name = 2;
+}
+
+message StartReversePairResponse {
+  string join_id = 1;
+  string qr_payload = 2;
+  int64 expires_at_unix_ms = 3;
+}
+
+message PollReversePairRequest {
+  string join_id = 1;
+}
+
+message PollReversePairResponse {
+  bool approved = 1;
+  bool expired = 2;
+  string account_id = 3;
+  string device_id = 4;
+  string sas_digits = 5;
+}
+
+message ApproveReversePairRequest {
+  string qr_payload = 1;
+}
+
+message ApproveReversePairResponse {
+  string device_id = 1;
+  string display_name = 2;
+  lockin.common.v1.Platform platform = 3;
+}
+
+message JoinWithCodeRequest {
+  string relay_addr = 1;
+  string code = 2;
+  string display_name = 3;
+}
+
+message JoinWithCodeResponse {
+  string account_id = 1;
+  string device_id = 2;
+  string sas_digits = 3;
+}
+
+message CreatePairCodeRequest {}
+
+message CreatePairCodeResponse {
+  string code = 1;
+  int64 expires_at_unix_ms = 2;
+  string account_id = 3;
+  string relay_host = 4;
+}
+
+message RemoveLinkedDeviceRequest {
+  string device_id = 1;
+}
+
+message RemoveLinkedDeviceResponse {
+  SyncStatusEvent status = 1;
+}
+
+message GetSyncedDeviceAppsRequest {}
+
+message GetSyncedDeviceAppsResponse {
+  // Encoded lockin.sync.v1.SyncedDeviceApps.
+  bytes device_apps = 1;
+}
+
+message RequestSourceEditRequest {
+  repeated string paths = 1;
+  int32 duration_minutes = 2;
+  string passphrase = 3;
+  string sentence = 4;
+  bytes grant = 5;
+  bool buddy_linked = 6;
+  string trusted_secret = 7;
+  string typed = 8;
+  string route_id = 9;
+}
+
+message RequestSourceEditResponse {
+  bool granted = 1;
+  int64 ends_at_unix_ms = 2;
+  int32 wait_minutes = 3;
+  string error = 4;
+}
+
+message GetSourceEditLeaseRequest {}
+
+message GetSourceEditLeaseResponse {
+  bool active = 1;
+  repeated string paths = 2;
+  int64 starts_at_unix_ms = 3;
+  int64 ends_at_unix_ms = 4;
+}
+
+message RevokeSourceEditRequest {}
+
+message RevokeSourceEditResponse {}
+
+message SetDeviceNameRequest {
+  string display_name = 1;
+  // Empty renames this computer. Otherwise the linked device to rename.
+  string device_id = 2;
+}
+
+message SetDeviceNameResponse {
+  SyncStatusEvent status = 1;
+}
+
+message GetAccountProfileRequest {}
+
+message GetAccountProfileResponse {
+  // Encoded lockin.sync.v1.SyncedAccountProfile.
+  bytes profile = 1;
+}
+
+message SetAccountProfileRequest {
+  string display_name = 1;
+  bytes avatar_bytes = 2;
+  bool update_avatar = 3;
+  bool clear_avatar = 4;
+}
+
+message SetAccountProfileResponse {
+  // Encoded lockin.sync.v1.SyncedAccountProfile.
+  bytes profile = 1;
+}
+
+message GetAccountRecoveryStatusRequest {}
+
+message GetAccountRecoveryStatusResponse {
+  bool configured = 1;
+  int64 updated_at_unix_ms = 2;
+  int64 backed_up_at_unix_ms = 3;
+}
+
+message GenerateRecoveryKeyRequest {}
+
+message GenerateRecoveryKeyResponse {
+  string recovery_key = 1;
+  int64 updated_at_unix_ms = 2;
+}
+
+message ConfirmRecoveryBackupRequest {}
+
+message ConfirmRecoveryBackupResponse {
+  int64 backed_up_at_unix_ms = 1;
+}
+
+message RecoverWithKeyRequest {
+  string relay_addr = 1;
+  string recovery_key = 2;
+  string display_name = 3;
+}
+
+message RecoverWithKeyResponse {
+  SyncStatusEvent status = 1;
+}
+
+message ExportOfflineBackupRequest {
+  string passphrase = 1;
+}
+
+message ExportOfflineBackupResponse {
+  bytes archive = 1;
+}
+
+message ImportOfflineBackupRequest {
+  string passphrase = 1;
+  bytes archive = 2;
+}
+
+message ImportOfflineBackupResponse {
+  SyncStatusEvent status = 1;
+}
+
+// What the Linux filter is doing right now.
+enum TunnelPlane {
+  TUNNEL_PLANE_UNSPECIFIED = 0;
+  TUNNEL_PLANE_OFF = 1;
+  TUNNEL_PLANE_FULL_VPN = 2;
+  TUNNEL_PLANE_LOCAL_DIRECT = 3;
+}
+
+message GetTunnelReadinessRequest {}
+
+message GetTunnelReadinessResponse {
+  // False while a selected WireGuard upstream has not completed a handshake.
+  // Local-direct and off do not wait on a handshake.
+  bool handshake_live = 1;
+  TunnelPlane plane = 2;
+}
+
+// A relative call against https://lockin.poplabs.dev:443. Host, scheme, and port are not fields.
+message RelayCallRequest {
+  // GET, POST, PUT, PATCH, or DELETE.
+  string method = 1;
+  // Absolute path on the relay, such as /lockin.relay.v1.SyncService/PutSelfBlob.
+  // No scheme, host, query, or dot segments.
+  string path = 2;
+  // Safe headers only. Host and authority are ignored.
+  map<string, string> headers = 3;
+  bytes body = 4;
+}
+
+message RelayCallResponse {
+  int32 http_status = 1;
+  map<string, string> headers = 2;
+  bytes body = 3;
+}
+
+// One chunk of a streaming relay response. Headers are set on the first chunk.
+message RelayCallChunk {
+  bytes data = 1;
+  int32 http_status = 2;
+  map<string, string> headers = 3;
+}
+
+// Same fields as RelayCallRequest. RelayWatch has its own type so the RPC is unique.
+message RelayWatchRequest {
+  string method = 1;
+  string path = 2;
+  map<string, string> headers = 3;
+  bytes body = 4;
+}
+
+// Same fields as RelayCallChunk. RelayWatch has its own type so the RPC is unique.
+message RelayWatchResponse {
+  bytes data = 1;
+  int32 http_status = 2;
+  map<string, string> headers = 3;
+}

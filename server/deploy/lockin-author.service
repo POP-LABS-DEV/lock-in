@@ -1,0 +1,29 @@
+[Unit]
+Description=Lock-In rule author
+After=network-online.target lockin-relay.service
+Wants=network-online.target
+
+[Service]
+User=lockin-author
+Group=lockin
+Environment=LOCKIN_AUTHOR_ADDR=127.0.0.1:8791
+Environment=LOCKIN_RELAY_PUBKEY_FILE=/var/lib/lockin/relay.ed25519.pub
+Environment=LOCKIN_AUTHOR_ALLOW_FILE=/var/lib/lockin/author-allow.txt
+EnvironmentFile=-/etc/lockin/author.env
+ExecStart=/usr/local/bin/lockin-author
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6
+SystemCallFilter=@system-service
+UMask=0077
+ReadOnlyPaths=/var/lib/lockin/relay.ed25519.pub /var/lib/lockin/author-allow.txt
+
+[Install]
+WantedBy=multi-user.target

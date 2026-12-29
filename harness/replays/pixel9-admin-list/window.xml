@@ -1,0 +1,5 @@
+<hierarchy activity="com.android.settings.Settings$DeviceAdminSettingsActivity">
+  <node text="" resource-id="com.android.settings:id/collapsing_toolbar" class="android.widget.FrameLayout" package="com.android.settings" content-desc="Administratorul dispozitivului" focused="false" />
+  <node text="Localizator" resource-id="android:id/title" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="Modul de reparare" resource-id="android:id/title" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+</hierarchy>

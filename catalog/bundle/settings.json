@@ -1,0 +1,29 @@
+{
+  "revision": "1",
+  "curatedOpenAppIds": [
+    "com.rbc.mobile.android",
+    "com.td",
+    "com.tdbank",
+    "com.scotiabank.mobile",
+    "com.bmo.mobile",
+    "com.cibc.android.mobi",
+    "ca.tangerine.clients.banking.app",
+    "com.desjardins.mobile",
+    "com.eqbank.eqbank",
+    "com.pcfinancial.mobile",
+    "com.meridian.android",
+    "ca.servus.mbanking",
+    "com.atb.ATBMobile",
+    "com.vancity.mobileapp",
+    "com.chase.sig.android",
+    "com.americanexpress.android.acctsvcs.us",
+    "com.paypal.android.p2pmobile",
+    "com.transferwise.android",
+    "com.wealthsimple.trade",
+    "ca.koho",
+    "ca.bnc.android",
+    "com.revolut.revolut",
+    "com.google.android.apps.authenticator2",
+    "com.google.android.projection.gearhead"
+  ]
+}

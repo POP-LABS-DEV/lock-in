@@ -1,0 +1,9 @@
+{
+  "name": "dev.lockin.v2.native_host",
+  "description": "Lock-In v2 Native Messaging Host",
+  "path": "/usr/lib/lockin/lockin-native-host",
+  "type": "stdio",
+  "allowed_extensions": [
+    "lockin@lockin.dev"
+  ]
+}

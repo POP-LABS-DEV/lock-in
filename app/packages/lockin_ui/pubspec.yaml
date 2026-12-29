@@ -1,0 +1,19 @@
+name: lockin_ui
+description: Lock-In design system. Theme, tokens, and shared widgets.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  lockin_proto:
+    path: ../lockin_proto
+  qr_flutter: 4.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

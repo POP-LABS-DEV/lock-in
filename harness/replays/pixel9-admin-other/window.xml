@@ -1,0 +1,5 @@
+<hierarchy activity="com.android.settings.applications.specialaccess.deviceadmin.DeviceAdminAdd">
+  <node text="Localizator" resource-id="com.android.settings:id/admin_name" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="Dezactivează această aplicație de administrare a dispozitivului" resource-id="com.android.settings:id/admin_action_button" class="android.widget.Button" package="com.android.settings" content-desc="" focused="false" />
+  <node text="Anulează" resource-id="com.android.settings:id/cancel_button" class="android.widget.Button" package="com.android.settings" content-desc="" focused="false" />
+</hierarchy>

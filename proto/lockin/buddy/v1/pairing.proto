@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package lockin.buddy.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "PairingProto";
+option java_package = "dev.lockin.proto.buddy.v1";
+
+message PairingInvite {
+  string token = 1;
+  // Six digits typed by the partner.
+  string code = 2;
+  bytes x25519_public_key = 3;
+  bytes ed25519_public_key = 4;
+  bytes signature = 5;
+  int64 expires_at_unix_ms = 6;
+}
+
+message Partnership {
+  string id = 1;
+  string partner_display_name = 2;
+  PartnershipStatus status = 3;
+  bytes partner_x25519_public_key = 4;
+  bytes partner_ed25519_public_key = 5;
+  int64 linked_at_unix_ms = 6;
+  // Unlinking waits this out so a fight cannot drop accountability on the spot.
+  int64 unlink_eligible_at_unix_ms = 7;
+  SafetyNumber safety_number = 8;
+  SharingPolicy sharing = 9;
+}
+
+enum PartnershipStatus {
+  PARTNERSHIP_STATUS_UNSPECIFIED = 0;
+  PARTNERSHIP_STATUS_ACTIVE = 1;
+  PARTNERSHIP_STATUS_UNLINKING = 2;
+  PARTNERSHIP_STATUS_UNLINKED = 3;
+}
+
+message SafetyNumber {
+  string digits = 1;
+  bool verified = 2;
+}
+
+// What this partner sees. Each item maps to an AccountabilityPayload kind.
+message SharingPolicy {
+  bool status = 1;
+  bool tamper = 2;
+  bool daily_rollup = 3;
+  bool insights = 4;
+  bool grant_requests = 5;
+  bool buddy_visible_blocks = 6;
+  bool weekly_review = 7;
+  bool browsing_and_searches = 8;
+  bool daily_metrics = 9;
+}
+
+// Social stakes only. Lock-In does not enforce the stakes text.
+message Agreement {
+  string id = 1;
+  string title = 2;
+  string commitment = 3;
+  string partner_role = 4;
+  string stakes = 5;
+  int64 starts_at_unix_ms = 6;
+  int64 ends_at_unix_ms = 7;
+  int64 user_signed_at_unix_ms = 8;
+  int64 partner_signed_at_unix_ms = 9;
+}

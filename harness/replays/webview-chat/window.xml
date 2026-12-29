@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<hierarchy rotation="0" activity="com.example.chat.MainActivity">
+  <node text="blocked.example" resource-id="com.example.chat:id/message" class="android.widget.TextView" package="com.example.chat" content-desc="" focused="false" />
+  <node text="youtube.com" resource-id="com.example.chat:id/chip" class="android.widget.TextView" package="com.example.chat" content-desc="" focused="false" />
+  <node text="watch this on youtube.com" resource-id="" class="android.widget.TextView" package="com.example.chat" content-desc="https://blocked.example/watch" focused="false" />
+</hierarchy>

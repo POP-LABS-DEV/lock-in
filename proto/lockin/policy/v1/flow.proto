@@ -1,0 +1,165 @@
+syntax = "proto3";
+
+package lockin.policy.v1;
+
+import "lockin/common/v1/device.proto";
+import "lockin/common/v1/effect.proto";
+import "lockin/extension/v1/selector.proto";
+import "lockin/policy/v1/gate.proto";
+import "lockin/policy/v1/response.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "FlowProto";
+option java_package = "dev.lockin.proto.policy.v1";
+
+// A flow says what to watch, when it applies, and how Lock-In responds as attempts repeat.
+message Flow {
+  string id = 1 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  string title = 2 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  // One sentence the editor shows on the card, e.g. "Reddit is off during work hours."
+  string summary = 3 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  // A worked example the editor shows under the summary.
+  string example = 4 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  repeated string tags = 5 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  bool enabled = 6 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Empty means the flow is always part of the active policy.
+  string profile_id = 7 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  lockin.common.v1.DeviceScope device_scope = 8 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  SelectMode select_mode = 9 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  repeated lockin.extension.v1.SelectorRef selects = 10 [(lockin.common.v1.effect) = EFFECT_SELECT_MODE_POLARITY];
+  // Never matched, even when selects would match. Beats select_mode.
+  repeated lockin.extension.v1.SelectorRef exceptions = 11 [(lockin.common.v1.effect) = EFFECT_SET_GROWTH_LOOSER];
+  // Unset means always.
+  Gate gate = 12 [(lockin.common.v1.effect) = EFFECT_GATE_NODE];
+  ResponseLadder respond = 13 [(lockin.common.v1.effect) = EFFECT_STRUCT];
+  Explanation explanation = 14 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  Intention intention = 15 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  // The buddy sees a record each time this flow responds with BLOCK.
+  bool buddy_visible = 16 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  // 0 inherits ScreenWatchPolicy.min_interval_ms. A screen check writes seconds times 1000.
+  int32 sample_interval_ms = 17 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  // Unspecified inherits. fp8 is stored and scored as fp16 until an fp8 weight exists.
+  // The rule editor does not write this. Precision is chosen when the extension is downloaded.
+  NumericPrecision numeric_precision = 18 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // This rule checks the screen of the apps it selects. Flow.enabled alone does not.
+  bool screen_watch = 19 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Wait after the last content change before a shot. Read from this flow when screen_watch is set.
+  int32 settle_ms = 20 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  // While the user keeps scrolling, sample at most this often.
+  int32 scroll_sample_ms = 21 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  // Perceptual-hash Hamming distance under which a frame counts as unchanged.
+  int32 skip_hash_distance = 22 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  // Run OCR only when the best image score is within this margin of a threshold.
+  float ocr_margin = 23 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+  // Primary NSFW score for normal adult screen confirmation: Marqo-384 for the current model,
+  // FalconsAI for legacy models. A saved override is in 0..=1. Unset inherits the matching adult
+  // category threshold, or 0.50 if none matches. Separate escalation and fallback lines still apply.
+  optional float falcons_line = 24 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  // Secondary score for normal adult screen confirmation: Freepik Medium + High for the current
+  // model, or a legacy five-class score. A saved override is in 0..=1. Unset inherits the matching
+  // five category threshold, or 0.75 if none matches. Separate high-only and fallback lines apply.
+  optional float five_class_line = 25 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  // The set a complement is drawn from. Unset is not every installed app.
+  TargetUniverse universe = 26 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // What to do when a fact this flow reads is unknown. Unset is not a policy.
+  MissingInput missing_input = 27 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // When set false, host/list selects stay off VPN DNS (browser/WebView only).
+  // Unset means true: those names still enter the VPN name block list.
+  optional bool block_at_dns = 28 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Separate, parallel, or cross-target punishment blocks for Advanced Flows.
+  repeated PunishmentBranch punishments = 29 [(lockin.common.v1.effect) = EFFECT_STRUCT];
+  // Rule-scoped Driving detection overrides (supersedes Settings defaults when set).
+  DrivingRuleConfig driving_config = 30 [(lockin.common.v1.effect) = EFFECT_STRUCT];
+  // Rule-scoped Download Protection detection overrides (supersedes Settings defaults when set).
+  DownloadRuleConfig download_config = 31 [(lockin.common.v1.effect) = EFFECT_STRUCT];
+  // Optional neutral UI graph metadata (node titles/ordering) preserved across saves.
+  string flow_layout_json = 32 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+}
+
+// Rule-level Driving detection parameters stored directly on a Flow.
+message DrivingRuleConfig {
+  int32 speed_cap_kmh = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  int32 grace_kmh = 2 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  bool use_posted_limits = 3 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  int32 hold_seconds = 4 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+}
+
+// Rule-level Download Protection detection parameters stored directly on a Flow.
+message DownloadRuleConfig {
+  bool watch_images = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool watch_video = 2 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool watch_audio = 3 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool watch_archives = 4 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool detect_youtube = 5 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool detect_nsfw_images = 6 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool detect_audio_fingerprints = 7 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool threat_library = 8 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  int32 grace_seconds = 9 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+}
+
+enum NumericPrecision {
+  NUMERIC_PRECISION_UNSPECIFIED = 0;
+  NUMERIC_PRECISION_FP16 = 1;
+  NUMERIC_PRECISION_FP8 = 2;
+}
+
+enum SelectMode {
+  SELECT_MODE_UNSPECIFIED = 0;
+  // Hits on any listed selector.
+  SELECT_MODE_LISTED = 1;
+  // Hits on every selector of the listed kinds except the listed keys. An allowlist.
+  SELECT_MODE_ALL_EXCEPT_LISTED = 2;
+}
+
+// The set a complement is taken from. An empty select list is not this.
+message TargetUniverse {
+  UniverseDomain domain = 1;
+  // Set when domain is PROVIDER_DOMAIN. Empty otherwise.
+  string provider_id = 2;
+}
+
+enum UniverseDomain {
+  UNIVERSE_DOMAIN_UNSPECIFIED = 0;
+  UNIVERSE_DOMAIN_INSTALLED_APPS = 1;
+  UNIVERSE_DOMAIN_SUPPORTED_WEB_ORIGINS = 2;
+  UNIVERSE_DOMAIN_PROVIDER_DOMAIN = 3;
+}
+
+// Rule-level choice for an unknown fact. 0 on max_age_ms is not an age bound.
+message MissingInput {
+  MissingPolicy policy = 1;
+  int64 max_age_ms = 2;
+}
+
+enum MissingPolicy {
+  MISSING_POLICY_UNSPECIFIED = 0;
+  MISSING_POLICY_HOLD_AFFECTED = 1;
+  MISSING_POLICY_SKIP_AND_REPORT = 2;
+  MISSING_POLICY_LAST_TRUSTED = 3;
+}
+
+// Compiler output. Not a field of Flow or PolicyBundle, and not the stored authoring document.
+message CompiledPolicy {
+  int64 policy_revision = 1;
+  repeated CompiledFlow flows = 2;
+  repeated Diagnostic diagnostics = 3;
+}
+
+message CompiledFlow {
+  string flow_id = 1;
+  repeated NodeBinding nodes = 2;
+  repeated Diagnostic diagnostics = 3;
+}
+
+message NodeBinding {
+  string node_id = 1;
+  string flow_id = 2;
+  // Path inside the authoring flow, such as "gate" or "respond.steps.0".
+  string path = 3;
+}
+
+message Diagnostic {
+  string node_id = 1;
+  string code = 2;
+  string detail = 3;
+}

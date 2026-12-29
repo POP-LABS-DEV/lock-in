@@ -1,0 +1,120 @@
+syntax = "proto3";
+
+package lockin.network.v1;
+
+import "lockin/extension/v1/selector.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "PolicyProto";
+option java_package = "dev.lockin.proto.network.v1";
+
+message NetworkPolicy {
+  NetworkMode mode = 1;
+  // Empty sends allowed traffic straight out.
+  string active_upstream_id = 2;
+  ResolverPolicy resolver = 3;
+  // A TLS or QUIC flow to an address Lock-In never resolved. Catches DoH, DoT, and hardcoded IPs.
+  UnresolvedAction unresolved = 4;
+  QuicHandling quic = 5;
+  // Remove the ech parameter from HTTPS and SVCB answers so SNI stays readable.
+  bool strip_ech = 6;
+  // Flows allowed past the unresolved rule, e.g. the TailSocks tailscaled process.
+  repeated lockin.extension.v1.SelectorRef exceptions = 7;
+  // Hostnames explicitly allowed past site lists and network host blocks (not app-level UI blocks).
+  // Synced inside PolicyBundle.network and gated by Device Protection when adding entries.
+  repeated AllowedHost allowed_hosts = 8;
+}
+
+// One domain exception that overrides site lists and network host blocks.
+// Empty app_id allows the host from any app; non-empty restricts it to that package/app.
+message AllowedHost {
+  string host = 1;
+  string app_id = 2;
+}
+
+enum NetworkMode {
+  NETWORK_MODE_UNSPECIFIED = 0;
+  // Lock-In is the VPN. Full per-app, DNS, SNI, and QUIC view.
+  NETWORK_MODE_FULL_VPN = 1;
+  // Private DNS forced to a Lock-In resolver. No SNI and no per-app view. Reported as degraded.
+  NETWORK_MODE_DNS_ONLY = 2;
+  NETWORK_MODE_OFF = 3;
+}
+
+message ResolverPolicy {
+  // DoH or DoT URLs Lock-In forwards allowed queries to. Empty uses the upstream tunnel's DNS.
+  repeated string forwarders = 1;
+  // Cap on cached TTLs so a changed policy takes effect fast.
+  int32 max_ttl_seconds = 2;
+  // Answer blocked names with this instead of NXDOMAIN. Empty answers NXDOMAIN.
+  string sinkhole_address = 3;
+}
+
+enum UnresolvedAction {
+  UNRESOLVED_ACTION_UNSPECIFIED = 0;
+  // Read SNI and treat it like a resolved name. Block when there is no SNI.
+  UNRESOLVED_ACTION_INSPECT = 1;
+  UNRESOLVED_ACTION_BLOCK = 2;
+  UNRESOLVED_ACTION_ALLOW = 3;
+}
+
+enum QuicHandling {
+  QUIC_HANDLING_UNSPECIFIED = 0;
+  // Read SNI from the QUIC Initial packet.
+  QUIC_HANDLING_PARSE_INITIAL = 1;
+  // Drop UDP 443 so clients fall back to TCP.
+  QUIC_HANDLING_DROP = 2;
+}
+
+// When enabled, a resolved name or SNI must match `names`. The block list is separate.
+message DomainAllow {
+  bool enabled = 1;
+  repeated string names = 2;
+}
+
+enum OnDemandMode {
+  ON_DEMAND_MODE_UNSPECIFIED = 0;
+  ON_DEMAND_MODE_ALWAYS = 1;
+  ON_DEMAND_MODE_NEVER = 2;
+  ON_DEMAND_MODE_WIFI_ONLY = 3;
+  ON_DEMAND_MODE_UNMETERED_ONLY = 4;
+  ON_DEMAND_MODE_SSID_ALLOW = 5;
+}
+
+message OnDemandRules {
+  OnDemandMode mode = 1;
+  repeated string ssids = 2;
+}
+
+enum OnDemandTransport {
+  ON_DEMAND_TRANSPORT_UNSPECIFIED = 0;
+  ON_DEMAND_TRANSPORT_WIFI = 1;
+  ON_DEMAND_TRANSPORT_CELL = 2;
+}
+
+message OnDemandFacts {
+  OnDemandTransport transport = 1;
+  string ssid = 2;
+  bool metered = 3;
+  bool screen_on = 4;
+}
+
+enum OnDemandAction {
+  ON_DEMAND_ACTION_UNSPECIFIED = 0;
+  ON_DEMAND_ACTION_CONNECT = 1;
+  ON_DEMAND_ACTION_LEAVE = 2;
+}
+
+message OnDemandDecision {
+  OnDemandAction action = 1;
+}
+
+message UidByteCount {
+  uint32 uid = 1;
+  uint64 allowed_bytes = 2;
+  uint64 dropped_bytes = 3;
+}
+
+message UidByteCounts {
+  repeated UidByteCount counts = 1;
+}

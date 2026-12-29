@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package lockin.relay.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "EmergencyServiceProto";
+option java_package = "dev.lockin.proto.relay.v1";
+
+service EmergencyService {
+  rpc GetEmergencyState(GetEmergencyStateRequest) returns (GetEmergencyStateResponse);
+  rpc RequestEmergencyReset(RequestEmergencyResetRequest) returns (RequestEmergencyResetResponse);
+  // Admin key only. The signed bytes stay opaque; the relay checks the signature and the generation.
+  rpc SubmitEmergencyReset(SubmitEmergencyResetRequest) returns (SubmitEmergencyResetResponse);
+}
+
+message GetEmergencyStateRequest {}
+
+message GetEmergencyStateResponse {
+  int64 generation = 1;
+  // A signed commitment.v1.EmergencyReset, opaque to the relay.
+  bytes signed_reset = 2;
+}
+
+message RequestEmergencyResetRequest {
+  string reason = 1;
+}
+
+message RequestEmergencyResetResponse {
+  string request_code = 1;
+}
+
+message SubmitEmergencyResetRequest {
+  int64 generation = 1;
+  bytes signed_reset = 2;
+  bytes signature = 3;
+}
+
+message SubmitEmergencyResetResponse {}

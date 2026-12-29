@@ -1,0 +1,4 @@
+kind = "extension"
+decision = "synced"
+flow = "lockin.user.places"
+surface = "inside_place"

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadDisplayName</key>
+	<string>Lock-In Supervised Hardening</string>
+	<key>PayloadIdentifier</key>
+	<string>chrisalexanderpop.lockin.app.supervised</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>8F3C1A20-6B44-4E2A-9C11-10C0150FE201</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.applicationaccess</string>
+			<key>PayloadIdentifier</key>
+			<string>chrisalexanderpop.lockin.app.supervised.restrictions</string>
+			<key>PayloadUUID</key>
+			<string>8F3C1A20-6B44-4E2A-9C11-10C0150FE202</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>allowAppRemoval</key>
+			<false/>
+			<key>allowAccountModification</key>
+			<false/>
+			<key>safariAllowPrivateBrowsing</key>
+			<false/>
+			<key>allowVPNCreation</key>
+			<false/>
+			<key>forceAutomaticDateAndTime</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.vpn.managed</string>
+			<key>PayloadIdentifier</key>
+			<string>chrisalexanderpop.lockin.app.supervised.vpn</string>
+			<key>PayloadUUID</key>
+			<string>8F3C1A20-6B44-4E2A-9C11-10C0150FE203</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>UserDefinedName</key>
+			<string>Lock-In</string>
+			<key>VPNType</key>
+			<string>VPN</string>
+			<key>VPNSubType</key>
+			<string>chrisalexanderpop.lockin.app.PacketTunnel</string>
+			<key>ProviderBundleIdentifier</key>
+			<string>chrisalexanderpop.lockin.app.PacketTunnel</string>
+			<key>ProviderType</key>
+			<string>packet-tunnel</string>
+			<key>OnDemandEnabled</key>
+			<integer>1</integer>
+			<key>OnDemandRules</key>
+			<array>
+				<dict>
+					<key>Action</key>
+					<string>Connect</string>
+				</dict>
+			</array>
+			<key>VendorConfig</key>
+			<dict>
+				<key>bundle</key>
+				<string>chrisalexanderpop.lockin.app.PacketTunnel</string>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

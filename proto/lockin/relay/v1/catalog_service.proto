@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package lockin.relay.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "CatalogServiceProto";
+option java_package = "dev.lockin.proto.relay.v1";
+
+// The same signed blob for every phone. The relay does not learn which apps a phone has.
+service CatalogService {
+  rpc GetAppCatalog(GetAppCatalogRequest) returns (GetAppCatalogResponse);
+  rpc GetExtensionCapabilities(GetExtensionCapabilitiesRequest) returns (GetExtensionCapabilitiesResponse);
+  // Proxies a safe website favicon lookup so clients do not contact third-party
+  // domains directly over local networks. Clients gate NSFW domains locally first.
+  rpc GetSiteFavicon(GetSiteFaviconRequest) returns (GetSiteFaviconResponse);
+}
+
+message GetAppCatalogRequest {}
+
+message GetAppCatalogResponse {
+  bytes catalog = 1;
+  bytes signature = 2;
+}
+
+message GetExtensionCapabilitiesRequest {}
+
+message GetExtensionCapabilitiesResponse {
+  bytes catalog = 1;
+  bytes signature = 2;
+}
+
+message GetSiteFaviconRequest {
+  string host = 1;
+}
+
+message GetSiteFaviconResponse {
+  bytes icon = 1;
+  string content_type = 2;
+}

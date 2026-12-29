@@ -1,0 +1,33 @@
+[package]
+name = "lockin-harness"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+lockin-ffi = { path = "../lockin-ffi", features = ["harness"] }
+lockin-relay = { path = "../../server" }
+lockin-netcore.workspace = true
+lockin-phone-ui.workspace = true
+lockin-policy.workspace = true
+lockin-proto.workspace = true
+lockin-vision = { path = "../lockin-vision" }
+prost.workspace = true
+clap = { version = "4", features = ["derive"] }
+chrono = "0.4"
+fs2 = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror.workspace = true
+toml = "0.8"
+argon2 = "0.5"
+chacha20poly1305 = { version = "0.10", features = ["std"] }
+rand = "0.8"
+rpassword = "7"
+sha2 = "0.10"
+zeroize = "1"
+
+[lints]
+workspace = true

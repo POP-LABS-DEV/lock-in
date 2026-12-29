@@ -1,0 +1,17 @@
+version: v2
+clean: true
+plugins:
+  - local: protoc-gen-dart
+    out: ../app/packages/lockin_proto/lib/src/gen
+    opt: grpc
+  - local: ../extensions/node_modules/.bin/protoc-gen-es
+    out: ../extensions/src/gen
+    opt: target=ts
+  - protoc_builtin: java
+    protoc_path: protoc
+    out: ../app/packages/lockin_enforcer/android/src/main/gen
+    opt: lite
+  - protoc_builtin: kotlin
+    protoc_path: protoc
+    out: ../app/packages/lockin_enforcer/android/src/main/gen
+    opt: lite

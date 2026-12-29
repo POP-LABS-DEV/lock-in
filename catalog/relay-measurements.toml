@@ -1,0 +1,3 @@
+# Launch measurements a phone will accept from a confidential VM.
+# A relay with an empty attestation report stays dev-only, and phones refuse it key shares.
+# measurement = "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"

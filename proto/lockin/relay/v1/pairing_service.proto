@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package lockin.relay.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "PairingServiceProto";
+option java_package = "dev.lockin.proto.relay.v1";
+
+service PairingService {
+  rpc CreateInvite(CreateInviteRequest) returns (CreateInviteResponse);
+  rpc GetInvite(GetInviteRequest) returns (GetInviteResponse);
+  rpc AcceptInvite(AcceptInviteRequest) returns (AcceptInviteResponse);
+  rpc ListPartnerships(ListPartnershipsRequest) returns (ListPartnershipsResponse);
+  rpc Unlink(UnlinkRequest) returns (UnlinkResponse);
+}
+
+message RelayPartnership {
+  string partnership_id = 1;
+  string partner_account_id = 2;
+  bytes partner_ed25519_public_key = 3;
+  bytes partner_x25519_public_key = 4;
+  int64 unlink_eligible_at_unix_ms = 5;
+  bool unlinked = 6;
+  bytes partner_pair_x25519 = 7;
+  bytes partner_kem = 8;
+}
+
+message CreateInviteRequest {
+  bytes ed25519_public_key = 1;
+  bytes x25519_public_key = 2;
+  bytes signature = 3;
+  bytes pair_x25519 = 4;
+  bytes kem_public = 5;
+}
+
+message CreateInviteResponse {
+  string token = 1;
+  string code = 2;
+  int64 expires_at_unix_ms = 3;
+}
+
+message GetInviteRequest {
+  string code = 1;
+}
+
+message GetInviteResponse {
+  string token = 1;
+  bytes ed25519_public_key = 2;
+  bytes x25519_public_key = 3;
+  bytes signature = 4;
+  bytes pair_x25519 = 5;
+  bytes kem_public = 6;
+}
+
+message AcceptInviteRequest {
+  string token = 1;
+  bytes ed25519_public_key = 2;
+  bytes x25519_public_key = 3;
+  bytes signature = 4;
+  bytes pair_x25519 = 5;
+  bytes kem_ciphertext = 6;
+}
+
+message AcceptInviteResponse {
+  RelayPartnership partnership = 1;
+}
+
+message ListPartnershipsRequest {}
+
+message ListPartnershipsResponse {
+  repeated RelayPartnership partnerships = 1;
+}
+
+message UnlinkRequest {
+  string partnership_id = 1;
+}
+
+message UnlinkResponse {
+  int64 unlink_eligible_at_unix_ms = 1;
+}

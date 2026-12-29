@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package lockin.extension.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "SelectorProto";
+option java_package = "dev.lockin.proto.extension.v1";
+
+// A kind of thing an extension can match, declared in its manifest.
+message SelectorSpec {
+  // Unique within the extension, e.g. "app", "host", "category", "surface".
+  string kind = 1;
+  string display_name = 2;
+  string description = 3;
+  SelectorMatch match = 4;
+  // Shown in the editor as a placeholder, e.g. "reddit.com".
+  string key_example = 5;
+}
+
+// How the core compares a hit key to a selector key. Declared per kind so the core never
+// interprets keys itself.
+enum SelectorMatch {
+  SELECTOR_MATCH_UNSPECIFIED = 0;
+  SELECTOR_MATCH_EXACT = 1;
+  SELECTOR_MATCH_EXACT_IGNORE_CASE = 2;
+  // "reddit.com" matches "old.reddit.com", not "notreddit.com".
+  SELECTOR_MATCH_DOMAIN_SUFFIX = 3;
+  SELECTOR_MATCH_PREFIX = 4;
+}
+
+// One concrete thing a flow points at.
+message SelectorRef {
+  string extension_id = 1;
+  string kind = 2;
+  string key = 3;
+  // Kind-specific refinements, e.g. {"path": "/r/all"}. The extension that owns the kind reads them.
+  map<string, string> params = 4;
+  // Cached for the UI. Never used for matching.
+  string label = 5;
+}

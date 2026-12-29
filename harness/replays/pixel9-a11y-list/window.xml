@@ -1,0 +1,6 @@
+<hierarchy activity="com.android.settings.Settings$AccessibilitySettingsActivity">
+  <node text="" resource-id="com.android.settings:id/collapsing_toolbar" class="android.widget.FrameLayout" package="com.android.settings" content-desc="Accesibilitate" focused="false" />
+  <node text="Lock-In" resource-id="android:id/title" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="Funcție dezactivată" resource-id="android:id/summary" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="TalkBack" resource-id="android:id/title" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+</hierarchy>

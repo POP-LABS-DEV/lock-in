@@ -1,0 +1,5 @@
+kind = "profile-auto-off"
+decision = "block"
+flow = "com.example.app"
+surface = "com.example.app"
+off_after_ms = 60000

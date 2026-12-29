@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<hierarchy rotation="0" activity="com.example.settings.AccessibilityActivity">
+  <node text="" resource-id="" class="android.widget.FrameLayout" package="com.example.settings" content-desc="" focused="false">
+    <node text="Accessibility" resource-id="com.example.settings:id/accessibility" class="android.widget.TextView" package="com.example.settings" content-desc="" focused="false" />
+  </node>
+</hierarchy>

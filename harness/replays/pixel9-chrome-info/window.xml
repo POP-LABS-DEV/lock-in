@@ -1,0 +1,5 @@
+<hierarchy activity="com.android.settings.spa.SpaActivity">
+  <node text="Chrome" resource-id="" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="Oprește forțat" resource-id="" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="Permisiuni" resource-id="" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+</hierarchy>

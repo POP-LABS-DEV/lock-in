@@ -1,0 +1,34 @@
+[[vector]]
+id = "settings"
+tamper_kinds = ["TAMPER_KIND_SETTINGS_SURFACE", "TAMPER_KIND_NOT_A_KIND"]
+status = "covered"
+scenarios = ["settings", "missing"]
+reason = ""
+
+[[vector]]
+id = "settings"
+tamper_kinds = []
+status = "nope"
+scenarios = []
+reason = ""
+
+[[vector]]
+id = "empty-covered"
+tamper_kinds = ["TAMPER_KIND_FORCE_STOP"]
+status = "covered"
+scenarios = []
+reason = ""
+
+[[vector]]
+id = "by-hand"
+tamper_kinds = []
+status = "manual"
+scenarios = []
+reason = "  "
+
+[[vector]]
+id = "cant"
+tamper_kinds = []
+status = "unbeatable"
+scenarios = []
+reason = ""

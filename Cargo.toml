@@ -1,0 +1,58 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/lockin-proto",
+  "crates/lockin-policy",
+  "crates/lockin-runtime",
+  "crates/lockin-sync",
+  "crates/lockin-vision",
+  "crates/lockin-ffi",
+  "crates/lockin-harness",
+  "crates/lockin-phone-ui",
+  "crates/lockin-netcore",
+  "crates/lockin-netlinux",
+  "crates/lockin-linux",
+  "crates/lockin-netmacos",
+  "crates/lockin-macos",
+  "crates/uniffi-bindgen",
+  "crates/lockin-crypto",
+  "crates/lockin-test-buddy",
+  "server",
+]
+
+[workspace.package]
+version = "1.3.0"
+edition = "2024"
+rust-version = "1.99"
+license = "AGPL-3.0-only"
+publish = false
+
+[workspace.dependencies]
+lockin-proto = { path = "crates/lockin-proto" }
+lockin-policy = { path = "crates/lockin-policy" }
+lockin-runtime = { path = "crates/lockin-runtime" }
+lockin-sync = { path = "crates/lockin-sync" }
+lockin-phone-ui = { path = "crates/lockin-phone-ui" }
+lockin-netcore = { path = "crates/lockin-netcore" }
+prost = "0.14"
+tonic = "0.14"
+tonic-prost = "0.14"
+tonic-prost-build = "0.14"
+tonic-web = "0.14"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+thiserror = "2"
+uniffi = "0.32"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

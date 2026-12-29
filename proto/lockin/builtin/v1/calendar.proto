@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package lockin.builtin.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "CalendarProto";
+option java_package = "dev.lockin.proto.builtin.v1";
+
+// lock-in.extension.calendar. The phone writes broad activity blocks now.
+// Desktop lockind must emit the same events into actuals_calendar_id with a
+// source tag (source=phone|desktop), not a second calendar format.
+//
+// Proto3 has no custom defaults. Readers treat 0 as the product default:
+// grace_minutes 30, min_block_minutes 15, merge_gap_minutes 5. An empty
+// scattered_label means "Scattered". A missing CalendarConfig means
+// log_scattered_phone is on. A saved config stores that bool explicitly,
+// so false means off.
+message CalendarConfig {
+  string actuals_calendar_id = 1;
+  // Read-only. Suggests a planned block for a gap fill. Never written by the extension.
+  string plan_calendar_id = 2;
+  // Minutes from local midnight. 480 is 08:00. Ignored when use_first_unlock is set.
+  int32 day_start_minute = 3;
+  bool use_first_unlock = 4;
+  int32 grace_minutes = 5;
+  int32 min_block_minutes = 6;
+  int32 merge_gap_minutes = 7;
+  repeated ActivityBucket buckets = 8;
+  bool log_scattered_phone = 9;
+  string scattered_label = 10;
+}
+
+// One broad label. Package and place ids are matched by the phone writer.
+// auto_log false keeps the bucket as a manual quick-fill chip only.
+message ActivityBucket {
+  string id = 1;
+  string label = 2;
+  repeated string package_ids = 3;
+  repeated string place_ids = 4;
+  bool auto_log = 5;
+}

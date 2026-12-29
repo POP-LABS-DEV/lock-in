@@ -1,0 +1,5 @@
+<hierarchy activity="com.android.settings.Settings$AccessibilitySettingsActivity">
+  <node text="Lock-In v2" resource-id="" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="TalkBack" resource-id="" class="android.widget.TextView" package="com.android.settings" content-desc="Off / Speak items on screen" focused="false" />
+  <node text="Off" resource-id="" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+</hierarchy>

@@ -1,0 +1,137 @@
+syntax = "proto3";
+
+package lockin.commitment.v1;
+
+import "lockin/common/v1/time.proto";
+import "lockin/common/v1/value.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "UnlockProto";
+option java_package = "dev.lockin.proto.commitment.v1";
+
+// When routes is empty, paths is an ordered AND: every path must pass, in order.
+// When routes is set, any one route passing unlocks, and paths is ignored.
+// Each route is an ordered AND of its steps. A stack of wait, then typed text, then buddy is a strong barrier.
+message BarrierStack {
+  repeated UnlockPath paths = 1;
+  // Each grant in the escalation window adds this many minutes to the first wait path.
+  int32 escalation_minutes = 2;
+  int32 escalation_window_days = 3;
+  // Used instead of this stack when a path here needs the relay (a buddy) and the relay has
+  // been unreachable for offline_after_minutes. Unset means the stack simply waits for the relay.
+  BarrierStack offline = 4;
+  int32 offline_after_minutes = 5;
+  // When non-empty, any one route passing unlocks, and paths is ignored.
+  // When empty, paths is still an ordered AND.
+  repeated UnlockRoute routes = 6;
+}
+
+message UnlockRoute {
+  string id = 1;
+  repeated UnlockPath steps = 2; // ordered AND
+}
+
+message UnlockPath {
+  string id = 1;
+  oneof kind {
+    PasswordPath password = 2;
+    PhrasePath phrase = 3;
+    TypedTextPath typed_text = 4;
+    QrKeyPath qr_key = 5;
+    NfcKeyPath nfc_key = 6;
+    WaitPath wait = 7;
+    WindowPath window = 8;
+    SignalPath signal = 9;
+    BuddyPath buddy = 10;
+    TrustedPersonPath trusted_person = 11;
+    BiometricPath biometric = 12;
+  }
+}
+
+message PasswordPath {
+  bytes salt = 1;
+  // Argon2id output.
+  bytes hash = 2;
+  int32 lockout_after_failures = 3;
+  int32 lockout_minutes = 4;
+}
+
+// The user types this exact sentence.
+message PhrasePath {
+  string phrase = 1;
+}
+
+// The user types text Lock-In shows. Random text cannot be memorised or pasted.
+message TypedTextPath {
+  int32 length = 1;
+  bool random = 2;
+  string custom = 3;
+}
+
+// Scan a printed code kept somewhere inconvenient.
+message QrKeyPath {
+  bytes key_hash = 1;
+}
+
+// Tap an NFC tag kept somewhere inconvenient.
+message NfcKeyPath {
+  bytes tag_hash = 1;
+}
+
+message WaitPath {
+  int32 minutes = 1;
+}
+
+// Only inside these windows. The method is one unlock path. A window cannot wrap another window.
+message WindowPath {
+  repeated lockin.common.v1.WeeklyWindow windows = 1;
+  oneof method {
+    PasswordPath password = 2;
+    PhrasePath phrase = 3;
+    TypedTextPath typed_text = 4;
+    QrKeyPath qr_key = 5;
+    NfcKeyPath nfc_key = 6;
+    WaitPath wait = 7;
+    SignalPath signal = 8;
+    BuddyPath buddy = 9;
+    TrustedPersonPath trusted_person = 10;
+    BiometricPath biometric = 11;
+  }
+}
+
+// Only while a signal holds, for example inside the home place.
+message SignalPath {
+  string extension_id = 1;
+  string signal_id = 2;
+  string key = 3;
+  lockin.common.v1.Comparison comparison = 4;
+  string description = 5;
+}
+
+message BuddyPath {
+  // Empty means any linked partner.
+  repeated string partnership_ids = 1;
+  int32 min_approvals = 2;
+}
+
+// Someone else holds a password. Used for decommission.
+message TrustedPersonPath {
+  bytes salt = 1;
+  bytes hash = 2;
+}
+
+// Device lock (biometric/PIN/pattern/password). Verified on-device via BiometricPrompt.
+// No secret stored — the OS handles authentication.
+message BiometricPath {}
+
+// Sent once at turn-on and never stored. Holds passphrase text.
+message ProtectionUnlockPlan {
+  int32 lower_delay_minutes = 1;
+  BarrierStack stack = 2;
+  repeated SecretPlain secrets = 3;
+}
+
+message SecretPlain {
+  string path_id = 1;
+  string text = 2;
+}

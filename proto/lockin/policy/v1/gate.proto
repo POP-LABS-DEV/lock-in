@@ -1,0 +1,98 @@
+syntax = "proto3";
+
+package lockin.policy.v1;
+
+import "lockin/common/v1/effect.proto";
+import "lockin/common/v1/time.proto";
+import "lockin/common/v1/value.proto";
+import "lockin/extension/v1/selector.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "GateProto";
+option java_package = "dev.lockin.proto.policy.v1";
+
+// When a flow (or a response step) applies. Pure: everything a gate reads arrives in EvalContext.
+message Gate {
+  oneof kind {
+    GateList all = 1 [(lockin.common.v1.effect) = EFFECT_GATE_LIST];
+    GateList any = 2 [(lockin.common.v1.effect) = EFFECT_GATE_LIST];
+    Gate negate = 3 [(lockin.common.v1.effect) = EFFECT_GATE_NODE];
+    ScheduleGate schedule = 4 [(lockin.common.v1.effect) = EFFECT_GATE_NODE];
+    QuotaGate quota = 5 [(lockin.common.v1.effect) = EFFECT_GATE_NODE];
+    SignalGate signal = 6 [(lockin.common.v1.effect) = EFFECT_GATE_NODE];
+    CooldownGate cooldown = 7 [(lockin.common.v1.effect) = EFFECT_GATE_NODE];
+    ProfileGate profile = 8 [(lockin.common.v1.effect) = EFFECT_GATE_NODE];
+  }
+  // Stable id for this node. Neutral, so it is not a loosen or a tighten.
+  string node_id = 9 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+}
+
+message GateList {
+  repeated Gate gates = 1 [(lockin.common.v1.effect) = EFFECT_GATE_LIST];
+}
+
+message ScheduleGate {
+  repeated lockin.common.v1.WeeklyWindow windows = 1 [(lockin.common.v1.effect) = EFFECT_SCHEDULE];
+}
+
+// Passes when the counted usage crosses the limit in the given direction.
+message QuotaGate {
+  QuotaMetric metric = 1 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  QuotaWindow window = 2 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // Only for QUOTA_WINDOW_ROLLING.
+  int32 rolling_minutes = 3 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  int64 limit = 4 [(lockin.common.v1.effect) = EFFECT_QUOTA_LIMIT_POLARITY];
+  QuotaDirection direction = 5 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // Empty counts the flow's own selects. Set it for goals, e.g. "until 30 min of Anki today".
+  repeated lockin.extension.v1.SelectorRef counted = 6 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // Media playback counts as foreground time.
+  bool count_media = 7 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // One combined budget, or a separate budget per counted target.
+  QuotaPool pool = 8 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+}
+
+enum QuotaPool {
+  QUOTA_POOL_UNSPECIFIED = 0;
+  QUOTA_POOL_COMBINED = 1;
+  QUOTA_POOL_PER_TARGET = 2;
+}
+
+enum QuotaMetric {
+  QUOTA_METRIC_UNSPECIFIED = 0;
+  QUOTA_METRIC_FOREGROUND_MINUTES = 1;
+  QUOTA_METRIC_OPENS = 2;
+}
+
+enum QuotaWindow {
+  QUOTA_WINDOW_UNSPECIFIED = 0;
+  QUOTA_WINDOW_DAY = 1;
+  QUOTA_WINDOW_HOUR = 2;
+  QUOTA_WINDOW_ROLLING = 3;
+}
+
+enum QuotaDirection {
+  QUOTA_DIRECTION_UNSPECIFIED = 0;
+  // Passes once usage >= limit. A limit.
+  QUOTA_DIRECTION_REACHED = 1;
+  // Passes while usage < limit. A goal still to meet.
+  QUOTA_DIRECTION_NOT_REACHED = 2;
+}
+
+message SignalGate {
+  string extension_id = 1 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  string signal_id = 2 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  string key = 3 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  lockin.common.v1.Comparison comparison = 4 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // Result when the signal is missing or expired. Fail closed by setting true.
+  bool when_missing = 5 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+}
+
+// After use_minutes of continuous use, passes for wait_minutes. The old "wait timer".
+message CooldownGate {
+  int32 use_minutes = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  int32 wait_minutes = 2 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+}
+
+message ProfileGate {
+  string profile_id = 1 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+}

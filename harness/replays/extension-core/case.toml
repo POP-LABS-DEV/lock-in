@@ -1,0 +1,14 @@
+extension_id = "lockin.user.places"
+version = "1"
+display_name = "Places"
+signal_id = "inside_place"
+signal_name = "Inside place"
+signal_type = "bool"
+unit = ""
+keyed = true
+key = "place-key-home-9f3"
+bool_value = true
+observed_at_unix_ms = 1700000000000
+selector_kind = "place"
+selector_match = "exact"
+actuator = "notify"

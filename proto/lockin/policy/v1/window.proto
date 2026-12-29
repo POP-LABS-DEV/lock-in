@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package lockin.policy.v1;
+
+import "lockin/builtin/v1/phone_ui.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "WindowProto";
+option java_package = "dev.lockin.proto.policy.v1";
+
+// One node from the foreground window.
+// The enforcer copies these off the accessibility node and does not decide whether they match.
+message ScreenNode {
+  // Visible text on the node.
+  string text = 1;
+  // Accessibility content description.
+  string content_desc = 2;
+  // Resource id, for example "com.android.settings:id/switch_widget".
+  string view_id = 3;
+  // View class name.
+  string class_name = 4;
+  // Package that owns the node.
+  string package_name = 5;
+  // True when this node has input focus.
+  bool focused = 6;
+  // True when this node is selected (for example the active tab in a bottom navigation bar).
+  bool selected = 7;
+  // True when the platform reports this node as visible to the user.
+  bool visible_to_user = 8;
+  // Screen-space bounds in pixels (0 when unset).
+  int32 bounds_left = 9;
+  int32 bounds_top = 10;
+  int32 bounds_right = 11;
+  int32 bounds_bottom = 12;
+  // Index of the parent node inside WindowSnapshot.nodes, or -1 when root/unknown.
+  int32 parent_index = 13;
+  // True when this node is clickable.
+  bool clickable = 14;
+  // True when this node is scrollable.
+  bool scrollable = 15;
+}
+
+// The foreground window the accessibility service saw on a window-state change.
+message WindowSnapshot {
+  // Package of the window. This is the app selector key.
+  string package_name = 1;
+  // Activity class from the window event. Empty when the platform did not send one.
+  string activity_class = 2;
+  // Nodes under the active window, capped by the enforcer. Empty when the tree was not available.
+  repeated ScreenNode nodes = 3;
+}
+
+// Screen-space rectangle in pixels for partial element overlays.
+message ScreenRect {
+  int32 left = 1;
+  int32 top = 2;
+  int32 right = 3;
+  int32 bottom = 4;
+}
+
+// One executable navigation step computed from an app pack's navigation graph.
+message NavStep {
+  lockin.builtin.v1.NavActionKind action = 1;
+  string target = 2;
+  string to_surface = 3;
+}
+
+// Resolved platform actuator hints for HideSurface or same-app Redirect verdicts.
+message SurfaceActionPlan {
+  // Bounds of matched elements to cover when HideSurface runs.
+  repeated ScreenRect hide_rects = 1;
+  // View ids to click when redirecting inside the same app.
+  repeated string redirect_view_ids = 2;
+  // True when GLOBAL_ACTION_BACK may be used to leave the matched surface.
+  bool redirect_back = 3;
+  // Matched surface key for diagnostics.
+  string surface_key = 4;
+  // Ordered navigation steps computed by the pack's navigation graph router.
+  repeated NavStep nav_steps = 5;
+  // True when Android should gently scroll past a lingering masked inline element.
+  bool nudge_scroll = 6;
+  // Optional scrollable ancestor container bounds for inline nudge_scroll.
+  ScreenRect nudge_scroll_container = 7;
+  // Primary currently matched surface key (for loop-guard progress tracking).
+  string active_surface_key = 8;
+}
+
+// One status-bar notification observed by NotificationListenerService.
+message NotificationSnapshot {
+  string package_name = 1;
+  string channel_id = 2;
+  string title = 3;
+  string text = 4;
+  string conversation_title = 5;
+  string category = 6;
+  string sub_text = 7;
+}

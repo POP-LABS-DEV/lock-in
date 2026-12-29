@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package lockin.common.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "TimeProto";
+option java_package = "dev.lockin.proto.common.v1";
+
+// Instants are int64 *_unix_ms everywhere. Wall-clock times are minutes since local midnight.
+
+enum DayOfWeek {
+  DAY_OF_WEEK_UNSPECIFIED = 0;
+  DAY_OF_WEEK_MONDAY = 1;
+  DAY_OF_WEEK_TUESDAY = 2;
+  DAY_OF_WEEK_WEDNESDAY = 3;
+  DAY_OF_WEEK_THURSDAY = 4;
+  DAY_OF_WEEK_FRIDAY = 5;
+  DAY_OF_WEEK_SATURDAY = 6;
+  DAY_OF_WEEK_SUNDAY = 7;
+}
+
+// Repeats on the listed days. When all_day is true, the window covers each listed
+// weekday's full usage day (starting at settings.day_starts_minute) and ignores
+// start_minute/end_minute. Otherwise, when end_minute <= start_minute the window
+// crosses midnight and belongs to the day it starts on.
+message WeeklyWindow {
+  repeated DayOfWeek days = 1;
+  // 0..1439
+  int32 start_minute = 2;
+  // 1..1440
+  int32 end_minute = 3;
+  // When true, spans each listed weekday's full usage day (aligned to day_starts_minute).
+  bool all_day = 4;
+}
+
+message TimeRange {
+  int64 start_unix_ms = 1;
+  // 0 means open-ended.
+  int64 end_unix_ms = 2;
+}

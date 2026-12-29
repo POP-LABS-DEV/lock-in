@@ -1,0 +1,150 @@
+syntax = "proto3";
+
+package lockin.sync.v1;
+
+import "lockin/buddy/v1/pairing.proto";
+import "lockin/commitment/v1/grant.proto";
+import "lockin/common/v1/device.proto";
+import "lockin/extension/v1/signal.proto";
+import "lockin/policy/v1/context.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "AccountStateProto";
+option java_package = "dev.lockin.proto.sync.v1";
+
+// E2EE synced buddy partnerships, shared secrets, and sharing policies so every linked
+// device (Android + Linux) participates in accountability without re-pairing the buddy.
+message SyncedBuddyVault {
+  repeated SyncedBuddyLink links = 1;
+  repeated BuddyLinkTombstone tombstones = 2;
+}
+
+message SyncedBuddyLink {
+  string partnership_id = 1;
+  string partner_display_name = 2;
+  lockin.buddy.v1.PartnershipStatus status = 3;
+  bytes partner_ed25519_public_key = 4;
+  bytes partner_x25519_public_key = 5;
+  bytes content_key = 6;
+  string safety_digits = 7;
+  bool safety_verified = 8;
+  lockin.buddy.v1.SharingPolicy sharing = 9;
+  int64 linked_at_unix_ms = 10;
+  int64 unlink_eligible_at_unix_ms = 11;
+  uint64 lamport = 12;
+  string origin_device_id = 13;
+  // Partner avatar PNG bytes (<= 48 KiB) auto-shared via E2EE buddy profile payload.
+  bytes partner_avatar = 14;
+  string partner_avatar_sha256 = 15;
+  // Partner's device names keyed by device_id so unlock requests and status identify the device.
+  map<string, string> partner_device_names = 16;
+  // What this partner currently shares with us (broadcast via AccountabilityPayload.sharing_policy).
+  lockin.buddy.v1.SharingPolicy partner_sharing = 17;
+  int64 partner_sharing_updated_at_unix_ms = 18;
+}
+
+message BuddyLinkTombstone {
+  string partnership_id = 1;
+  uint64 lamport = 2;
+  int64 deleted_at_unix_ms = 3;
+}
+
+// E2EE synced accountability runtime state: cross-device night/general pass budgets,
+// active grants/leases, lockouts, strikes, and Lychnikon prayer completion snapshots.
+message SyncedRuntimeState {
+  // Keyed by "<epoch_day>:<device_id>" so each device increments only its own slot (G-Counter).
+  map<string, DeviceNightPassUsage> night_pass_usage = 1;
+  int64 dead_until_unix_ms = 2;
+  repeated lockin.commitment.v1.Grant active_grants = 3;
+  repeated string revoked_grant_ids = 4;
+  repeated lockin.policy.v1.Lockout lockouts = 5;
+  repeated lockin.policy.v1.PackageStrike strikes = 6;
+  SyncedPrayerSnapshot prayer = 7;
+  // Live extension signals (Lychnikon prayers/readings/miss-days, Calendar, Health, Driving, etc.)
+  // synced across linked devices so desktop and phone evaluate identical SignalGates.
+  repeated lockin.extension.v1.SignalValue signals = 8;
+}
+
+message DeviceNightPassUsage {
+  int64 night_of_epoch_day = 1;
+  string device_id = 2;
+  int32 passes_used = 3;
+  int32 budget_used_minutes = 4;
+  int64 pass_ends_at_unix_ms = 5;
+}
+
+// Synced binary completion state published from Lychnikon on Android for desktop rules.
+message SyncedPrayerSnapshot {
+  bool morning_done = 1;
+  bool evening_done = 2;
+  int64 usage_day_epoch = 3;
+  int64 updated_at_unix_ms = 4;
+  string source_device_id = 5;
+}
+
+// Per-usage-day PN-Counter CRDT summing foreground/media time across all linked devices.
+message SyncedDayUsage {
+  // Local usage day key ("YYYY-MM-DD").
+  string usage_day = 1;
+  // Keyed by device_id. Merged via per-device max on each selector and bucket.
+  map<string, DeviceUsageContribution> by_device = 2;
+}
+
+message DeviceUsageContribution {
+  string device_id = 1;
+  int64 updated_at_unix_ms = 2;
+  repeated lockin.policy.v1.UsageCounter counters = 3;
+}
+
+// Per-device installed application inventory synced E2EE across linked devices so
+// rules authored on phone can target desktop apps and vice versa.
+message SyncedDeviceApps {
+  // Keyed by device_id; each device writes only its own slot (LWW by updated_at_unix_ms).
+  map<string, DeviceAppInventory> by_device = 1;
+}
+
+message DeviceAppInventory {
+  string device_id = 1;
+  string display_name = 2;
+  lockin.common.v1.Platform platform = 3;
+  int64 updated_at_unix_ms = 4;
+  repeated SyncedAppEntry apps = 5;
+}
+
+message SyncedAppEntry {
+  string app_id = 1;
+  string label = 2;
+  // Launcher icon as a PNG, preferably 48 px and at most 12 KiB.
+  // Empty when the icon could not be drawn or did not fit the sync budget.
+  bytes icon = 3;
+}
+
+// E2EE synced account profile (display name, avatar, per-device names, and backup status).
+// Stored under state_blobs namespace "profile".
+message SyncedAccountProfile {
+  string display_name = 1;
+  // Square PNG avatar (<= 48 KiB, typically 192x192 or 128x128).
+  bytes avatar_bytes = 2;
+  string avatar_sha256 = 3;
+  // Per-device display names keyed by device_id so all devices and buddies stay in sync.
+  map<string, string> device_names = 4;
+  int64 updated_at_unix_ms = 5;
+  int64 recovery_backed_up_at_unix_ms = 6;
+  // Unix milliseconds when device_names[device_id] was last set.
+  // A higher stamp wins for that device. Names saved before this field
+  // use updated_at_unix_ms and lose to any stamped rename.
+  map<string, int64> device_name_updated_at_unix_ms = 7;
+}
+
+// Plaintext archive encrypted inside a `.lockinbackup` offline backup file.
+message AccountBackupArchive {
+  uint32 format_version = 1;
+  int64 exported_at_unix_ms = 2;
+  string source_device_name = 3;
+  string account_id = 4;
+  bytes account_key = 5;
+  uint32 key_epoch = 6;
+  bytes policy_bundle = 7;
+  SyncedAccountProfile profile = 8;
+  SyncedBuddyVault buddy_vault = 9;
+}

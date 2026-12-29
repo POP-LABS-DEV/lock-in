@@ -1,0 +1,8 @@
+kind = "social_app"
+extension_id = "lock-in.extension.social.instagram"
+package = "com.instagram.android"
+decision = "allow"
+surface = "non_dm"
+expected_matches = ["direct", "reels_button", "explore_button", "quick_snap_preview"]
+forbidden_matches = ["reels", "home_feed", "explore", "search", "stories", "profile", "notifications", "create", "comments", "non_dm"]
+expected_hide_surface = "quick_snap_preview"

@@ -1,0 +1,255 @@
+syntax = "proto3";
+
+package lockin.builtin.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "PhoneUiProto";
+option java_package = "dev.lockin.proto.builtin.v1";
+
+// Shipped data. One entry per device skin. Lock-In picks a skin from the device identity and
+// installs that extension. The user does not choose it.
+message PhoneUiCatalog {
+  string revision = 1;
+  repeated PhoneUiSkin skins = 2;
+}
+
+// Identity match plus the patterns for that skin's Settings app. Encoded as the extension config.
+// config_type is "lockin.builtin.v1.PhoneUiSkin".
+message PhoneUiSkin {
+  // Short id, used in the extension id "lockin.phone.<id>".
+  string id = 1;
+  string display_name = 2;
+  // Case-insensitive. Empty does not match any device.
+  string manufacturer = 3;
+  // Case-insensitive. Empty matches any model of this manufacturer.
+  string model = 4;
+  // Package resolved from the platform settings intent. Compared exactly. Empty matches any package.
+  string settings_package = 5;
+  // True when the patterns below are placeholders, not ids checked on a device.
+  bool example = 6;
+  string notes = 7;
+  repeated GuardedSurfacePattern surfaces = 8;
+}
+
+// One settings screen a flow can select. The selector kind is "guarded_surface" and the key is
+// `key`. The core compares that pair the same way it compares an app id. These lists are how the
+// enforcer decides the screen is on display. They are not read by evaluate().
+// Every non-empty list has to match. Every match_text entry has to be visible somewhere in the
+// window. Any one string in a match_any group is enough, and every group has to hit. Any one
+// match_view_id is enough, and any one activity class is enough. An empty list is not a
+// constraint. Listing SpaActivity on its own would also match another app's page.
+message GuardedSurfacePattern {
+  string key = 1;
+  string display_name = 2;
+  repeated string match_text = 3;
+  repeated string match_view_ids = 4;
+  repeated string activity_classes = 5;
+  repeated TextAny match_any = 6;
+  // Any one of these view ids must be selected (for example an active bottom tab).
+  repeated string selected_view_ids = 7;
+  // None of these view ids may be present (on visible nodes when require_visible is set).
+  repeated string exclude_view_ids = 8;
+  // None of these phrases may be visible on the window.
+  repeated string exclude_text = 9;
+  // When true, ignore off-screen or non-visible nodes (for ViewPager2/swipe-nav apps).
+  bool require_visible = 10;
+  // View ids to cover with a touch-consuming overlay when HideSurface runs.
+  repeated string hide_view_ids = 11;
+  // In-app view ids to click when redirecting into or away from this surface.
+  repeated string redirect_view_ids = 12;
+  // When true, an in-app redirect may fall back to GLOBAL_ACTION_BACK.
+  bool redirect_back = 13;
+  // Web path prefixes for parity on the app's web host (for example "/reels", "/explore").
+  repeated string web_path_prefixes = 14;
+  // CSS selectors to hide on the app's web host when HideSurface runs.
+  repeated string web_hide_selectors = 15;
+  // Optional UI group label (for example "Feed & Discovery", "Direct Messages").
+  string group = 16;
+  // True when this pattern represents a layered modal or sheet over another base screen.
+  bool is_modal = 17;
+  // Canonical web URL for redirecting to this surface in browsers.
+  string web_canonical_url = 18;
+  // Outgoing in-app navigation transitions from this surface.
+  repeated NavEdge nav_edges = 19;
+  // Android deep-link Intent URIs that jump directly to this surface.
+  repeated string deep_link_uris = 20;
+  // True when this surface should appear as a redirect destination in the editor.
+  bool allow_as_redirect_target = 21;
+}
+
+enum NavActionKind {
+  NAV_ACTION_KIND_UNSPECIFIED = 0;
+  NAV_ACTION_KIND_CLICK_VIEW_ID = 1;
+  NAV_ACTION_KIND_CLICK_CONTENT_DESC = 2;
+  NAV_ACTION_KIND_BACK = 3;
+  NAV_ACTION_KIND_SWIPE_LEFT = 4;
+  NAV_ACTION_KIND_SWIPE_RIGHT = 5;
+  NAV_ACTION_KIND_DEEP_LINK = 6;
+  NAV_ACTION_KIND_WEB_URL = 7;
+}
+
+// One directed transition edge in an app's navigation graph.
+message NavEdge {
+  // Target surface key (or "*" for a dynamic back transition).
+  string to_surface = 1;
+  NavActionKind action = 2;
+  // View id, content description, Intent URI, or web URL depending on action.
+  string target = 3;
+  // Relative routing weight for BFS shortest-path selection (0 defaults to 1).
+  int32 cost = 4;
+}
+
+// A hideable or scroll-nudgeable inline UI widget/card (e.g. Reels tab, Home Reels card, Shorts shelf).
+// Emits selector kind "element" so page allowlists ("surface") never falsely trip on UI chrome.
+message InlineElementPattern {
+  string key = 1;
+  string display_name = 2;
+  string group = 3;
+  // Optional surface keys where this element can appear; empty matches any surface in the pack.
+  repeated string required_surface_keys = 4;
+  // Trigger view ids on Android.
+  repeated string match_view_ids = 5;
+  // Trigger text/content_desc phrases on Android (all non-empty must match).
+  repeated string match_text = 6;
+  // Walk up parent_index to mask an enclosing container matching any of these view ids.
+  repeated string ancestor_view_ids = 7;
+  // Walk up parent_index to mask an enclosing container matching any of these class names.
+  repeated string ancestor_class_names = 8;
+  // Optional container height bounds in pixels for ancestor geometry matching (0 = unset).
+  int32 min_height = 9;
+  int32 max_height = 10;
+  // When true, Android masks the element and smoothly scrolls past if it lingers on screen.
+  bool nudge_scroll = 11;
+  // CSS selectors to persistently hide on the app's web host.
+  repeated string web_hide_selectors = 12;
+  // Optional ancestor CSS selector to hide when matched via web_match_text.
+  string web_ancestor_selector = 13;
+  // Optional case-insensitive text phrases matched inside web_ancestor_selector.
+  repeated string web_match_text = 14;
+  // Optional legacy surface key alias for backwards compatibility with saved flows.
+  string legacy_surface_key = 15;
+}
+
+// Declarative URL-path or DOM entity extractor for browser extensions and WebViews.
+message WebEntityRule {
+  string selector_kind = 1;
+  repeated string hosts = 2;
+  // Optional surface keys required before running this extractor; empty means any page on hosts.
+  repeated string required_surface_keys = 3;
+  // Optional regex applied to URL pathname; capture_group extracts the entity key.
+  string url_path_regex = 4;
+  int32 capture_group = 5;
+  // Optional DOM CSS selectors queried in order inside browser content scripts.
+  repeated string dom_selectors = 6;
+  // Attribute to read from matched DOM element ("text", "href", "aria-label"; empty = textContent).
+  string dom_attr = 7;
+  // Optional regex applied to the extracted DOM attribute/text (group 1 if present, else whole match).
+  string dom_value_regex = 8;
+  string strip_prefix = 9;
+  repeated string ignore_values = 10;
+  // When true and required_surface_keys matched, emit "__unknown__" if no entity could be extracted.
+  bool emit_unknown_on_surface = 11;
+}
+
+enum WebControlKind {
+  WEB_CONTROL_KIND_UNSPECIFIED = 0;
+  WEB_CONTROL_KIND_DISABLE_AUTOPLAY = 1;
+  WEB_CONTROL_KIND_REWRITE_URL_PREFIX = 2;
+  WEB_CONTROL_KIND_FORCE_AUDIO_ONLY = 3;
+  WEB_CONTROL_KIND_PAUSE_MEDIA = 4;
+  WEB_CONTROL_KIND_HIDE_THUMBNAILS = 5;
+  WEB_CONTROL_KIND_MUTE_PREVIEWS = 6;
+  WEB_CONTROL_KIND_FORCE_RESTRICTED_MODE = 7;
+}
+
+// Declarative web auto-control (selector kind "control").
+message WebControlPattern {
+  string key = 1;
+  string display_name = 2;
+  string description = 3;
+  WebControlKind control_kind = 4;
+  repeated string hosts = 5;
+  repeated string surface_keys = 6;
+  map<string, string> params = 7;
+}
+
+// Declarative background + active call detection source (emits SignalValue facts only).
+message CallSignalPattern {
+  // Prefix for emitted signals: "<prefix>in_call", "<prefix>call_minutes_today",
+  // "<prefix>call_session_minutes", "<prefix>call_target". Empty defaults to "".
+  string signal_prefix = 1;
+  // Android NotificationChannel ids indicating an active/ongoing call.
+  repeated string notification_channel_ids = 2;
+  // Case-insensitive phrases in notification title/text indicating an active call.
+  repeated string notification_text_contains = 3;
+  // Require the matching notification to be ongoing (FLAG_ONGOING_EVENT).
+  bool ongoing_only = 4;
+  // Foreground Android view ids indicating an active call bar or call screen.
+  repeated string foreground_view_ids = 5;
+  // Foreground text/content_desc phrases indicating an active call.
+  repeated string foreground_text_contains = 6;
+  // View ids carrying the active call target name (voice channel / DM / GC).
+  repeated string target_view_ids = 7;
+  // Web hosts where DOM call probes run.
+  repeated string web_hosts = 8;
+  // CSS selectors whose presence indicates an active web voice/video call.
+  repeated string web_active_selectors = 9;
+  // CSS selectors whose text identifies the active web call target.
+  repeated string web_target_selectors = 10;
+}
+
+// Translations of one control. The window shows one of them.
+message TextAny {
+  repeated string text = 1;
+}
+
+// Extracts a parameterized entity selector (such as a profile handle, DM thread name,
+// or story author) from visible header nodes while a given surface is active.
+message EntityExtractor {
+  // Selector kind emitted on SelectorRef (for example "profile", "dm_thread", "story_author").
+  string selector_kind = 1;
+  // Extract only when at least one of these surface keys matched on the window.
+  repeated string required_surface_keys = 2;
+  // View ids whose visible text (or content_desc) carries the entity key.
+  repeated string view_ids = 3;
+  // Also read content_desc on matched view_ids (for example Instagram's DM header_subtitle).
+  bool read_content_desc = 4;
+  // Leading prefix to strip before matching (for example "@").
+  string strip_prefix = 5;
+  // Case-insensitive UI headings to skip when extracting entities.
+  repeated string ignore_values = 6;
+}
+
+// Describes how HideSurface masks individual list rows (such as disallowed DM inbox rows
+// or non-follow-request rows inside Notifications).
+message RowHideRule {
+  // Surface key that activates this row rule (for example "direct_inbox" or "notifications").
+  string surface_key = 1;
+  // Resource ids identifying row containers; empty falls back to full-width Compose rows.
+  repeated string row_view_ids = 2;
+  // When non-empty, only inspect rows below the visible node containing this text.
+  string after_anchor_text = 3;
+  // Minimum row height in pixels for geometry-matched rows (0 = unset).
+  int32 min_height = 4;
+  // Maximum row height in pixels for geometry-matched rows (0 = unset).
+  int32 max_height = 5;
+  // Entity selector kind matched against row text/content_desc (for example "dm_thread").
+  string entity_kind = 6;
+  // Case-insensitive phrases that keep a row visible even when the list is hidden.
+  repeated string keep_text_contains = 7;
+  // When non-empty, keep_text_contains applies only if the active flow exempts this surface key.
+  string keep_when_surface_excepted = 8;
+}
+
+// Classifies an Android status-bar notification into a selector category and optional sender.
+message NotificationRulePattern {
+  // Selector key emitted under kind "notif_category" (for example "follow_requests").
+  string category_key = 1;
+  string display_name = 2;
+  // Android NotificationChannel ids belonging to this category.
+  repeated string channel_ids = 3;
+  // Case-insensitive fallback phrases matched against title/text when channel_ids miss.
+  repeated string text_contains = 4;
+  // When true, also emit "notif_sender" from conversation_title, title, or leading handle.
+  bool extract_sender = 5;
+}

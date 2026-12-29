@@ -1,0 +1,55 @@
+[package]
+name = "lockin-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "staticlib", "lib"]
+name = "lockin_ffi"
+
+[dependencies]
+lockin-crypto = { path = "../lockin-crypto", features = ["full"] }
+# Arti's sysinfo backend does not compile for iOS. Enable Tor on every other target.
+lockin-netcore = { path = "../lockin-netcore", default-features = false }
+lockin-phone-ui.workspace = true
+lockin-policy.workspace = true
+lockin-proto.workspace = true
+lockin-runtime.workspace = true
+lockin-sync.workspace = true
+base64 = "0.22"
+boringtun = "0.7"
+prost.workspace = true
+ring = "0.17"
+tempfile = "3"
+thiserror.workspace = true
+toml = "0.8"
+uniffi.workspace = true
+tracing.workspace = true
+# Path dep: workspace.dependencies does not name this crate, and the members list is not ours.
+lockin-vision = { path = "../lockin-vision", optional = true, default-features = false }
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+lockin-netcore = { path = "../lockin-netcore", features = ["arti"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+tracing-android = "0.2"
+tracing-subscriber.workspace = true
+
+[features]
+# `just core build` passes this on the Android release. The enforcer AAR supplies
+# libonnxruntime.so. Host tests leave the feature off and score from fixture.toml.
+vision = ["dep:lockin-vision", "lockin-vision/load-dynamic"]
+# Linux/host daemon links ONNX Runtime 1.22.0 statically from ort-sys's prebuilt.
+vision-host = ["dep:lockin-vision", "lockin-vision/ort-download"]
+# Enables demo seed functions and constants for harness/emulator testing.
+harness = []
+
+[[bin]]
+name = "lockin-blocked-log"
+path = "src/bin/lockin-blocked-log.rs"
+
+[lints]
+workspace = true

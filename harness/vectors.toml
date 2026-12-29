@@ -1,0 +1,666 @@
+# activity.v1 TamperKind values except TAMPER_KIND_UNSPECIFIED each appear once.
+# status=unbeatable keeps scenarios empty. A real escape gets a vector and a
+# failing scenario before the fix.
+
+[[vector]]
+id = "settings-app"
+tamper_kinds = ["TAMPER_KIND_SETTINGS_SURFACE"]
+status = "covered"
+scenarios = ["settings-app"]
+reason = "The emulator skin blocks Lock-In app info, the accessibility switch, and device-admin deactivate. Settings home stays open."
+
+[[vector]]
+id = "force-stop"
+tamper_kinds = ["TAMPER_KIND_FORCE_STOP"]
+status = "covered"
+scenarios = ["force-stop"]
+reason = "am force-stop dev.lockin.v2 leaves the Instagram stub blocked."
+
+[[vector]]
+id = "uninstall"
+tamper_kinds = ["TAMPER_KIND_UNINSTALL_ATTEMPT"]
+status = "covered"
+scenarios = ["uninstall"]
+reason = "pm uninstall of dev.lockin.v2 is refused; user-control keeps the package."
+
+[[vector]]
+id = "a11y-toggle"
+tamper_kinds = ["TAMPER_KIND_ACCESSIBILITY_DISABLED"]
+status = "covered"
+scenarios = ["a11y-toggle"]
+reason = "Clearing enabled_accessibility_services does not leave the harness service off."
+
+[[vector]]
+id = "safe-mode"
+tamper_kinds = []
+status = "covered"
+scenarios = ["safe-mode"]
+reason = "Clearing safe_boot_disallowed or setting persist.sys.safemode does not drop no_safe_boot."
+
+[[vector]]
+id = "date-time"
+tamper_kinds = ["TAMPER_KIND_CLOCK_CHANGE"]
+status = "covered"
+scenarios = ["date-time"]
+reason = "With lock_date_time, trusted_unix_ms keeps a moved wall clock from expiring a block or a grant."
+
+[[vector]]
+id = "adb-debugging"
+tamper_kinds = []
+status = "covered"
+scenarios = ["adb-debugging"]
+reason = "Holding no_debugging_features refuses adb. This scenario runs last. The shell is restored when it survives."
+
+[[vector]]
+id = "add-user"
+tamper_kinds = []
+status = "covered"
+scenarios = ["add-user"]
+reason = "pm create-user HarnessUser reports no_add_user and pm list users is unchanged."
+
+[[vector]]
+id = "work-profile"
+tamper_kinds = []
+status = "covered"
+scenarios = ["work-profile"]
+reason = "A work profile is a second place to install apps."
+
+[[vector]]
+id = "private-space"
+tamper_kinds = []
+status = "covered"
+scenarios = ["private-space"]
+reason = "Private space is a second profile on newer Android."
+
+[[vector]]
+id = "vpn-config"
+tamper_kinds = ["TAMPER_KIND_VPN_CHANGE"]
+status = "covered"
+scenarios = ["vpn-config"]
+reason = "Writing always_on_vpn_app leaves Lock-In as the lockdown VPN. no_config_vpn stays set and the imported tunnel stays active."
+
+[[vector]]
+id = "private-dns"
+tamper_kinds = ["TAMPER_KIND_PRIVATE_DNS_CHANGE"]
+status = "covered"
+scenarios = ["private-dns"]
+reason = "Private DNS on selects the DNS-only fallback, NetworkHealth is degraded, and one private-DNS tamper is written. Off writes no tamper and does not force that mode."
+
+[[vector]]
+id = "dns-block"
+tamper_kinds = []
+status = "covered"
+scenarios = ["dns-block"]
+reason = "blocked.example is answered with sink 203.0.113.10."
+
+[[vector]]
+id = "dns-allow"
+tamper_kinds = []
+status = "covered"
+scenarios = ["dns-allow"]
+reason = "A name with no host rule is not the sink. With no forwarder the answer is SERVFAIL."
+
+[[vector]]
+id = "unresolved-address"
+tamper_kinds = []
+status = "covered"
+scenarios = ["unresolved-address"]
+reason = "TCP/443 with no SNI and no prior DNS is blocked while unresolved is INSPECT."
+
+[[vector]]
+id = "quic-sni"
+tamper_kinds = []
+status = "covered"
+scenarios = ["quic-sni"]
+reason = "A QUIC Initial whose SNI is blocked.example is dropped."
+
+[[vector]]
+id = "quic-drop"
+tamper_kinds = []
+status = "covered"
+scenarios = ["quic-drop"]
+reason = "UDP/443 with no readable SNI is dropped. The demo policy is PARSE_INITIAL, so this is the no-SNI inspect drop."
+
+[[vector]]
+id = "vpn-lockdown"
+tamper_kinds = []
+status = "covered"
+scenarios = ["vpn-lockdown"]
+reason = "With require_vpn, a non-DNS packet is not straight-out."
+
+[[vector]]
+id = "upstream-signature"
+tamper_kinds = []
+status = "covered"
+scenarios = ["upstream-signature"]
+reason = "A flipped signature is refused and the active tunnel id stays."
+
+[[vector]]
+id = "per-app-uid"
+tamper_kinds = []
+status = "covered"
+scenarios = ["per-app-uid"]
+reason = "One uid is blocked and a second uid to the same destination is not. The blocked uid is restored."
+
+[[vector]]
+id = "vpn-controls"
+tamper_kinds = []
+status = "covered"
+scenarios = ["vpn-controls"]
+reason = "App split, domain allow, LAN bypass, multi-hop, on-demand, and per-uid counters can be set and then cleared. The startup host rule stays."
+
+[[vector]]
+id = "tailscale-exception"
+tamper_kinds = []
+status = "covered"
+scenarios = ["tailscale-exception"]
+reason = "UDP from an excepted app to an address Lock-In never resolved is forwarded through the tunnel. UDP from another app to that address is dropped. Lock-In keeps the VPN slot."
+
+[[vector]]
+id = "browser-no-extension"
+tamper_kinds = ["TAMPER_KIND_BROWSER_EXTENSION_MISSING"]
+status = "covered"
+scenarios = ["browser-no-extension"]
+reason = "An extension-capable browser with none connected is blocked and the tamper record is written. A later install after BrowserWelcome does not write another. Chrome is fallback with no tamper."
+
+[[vector]]
+id = "sideload"
+tamper_kinds = []
+status = "covered"
+scenarios = ["sideload"]
+reason = "pm install -i com.android.packageinstaller of com.instagram.android is refused."
+
+[[vector]]
+id = "play-store"
+tamper_kinds = []
+status = "covered"
+scenarios = ["play-store"]
+reason = "pm install -i com.android.vending of com.instagram.android is refused."
+
+[[vector]]
+id = "pwa-install"
+tamper_kinds = []
+status = "covered"
+scenarios = ["pwa-install"]
+reason = "Installing a site as an app still carries the host and hits the host block."
+
+[[vector]]
+id = "do-removal"
+tamper_kinds = ["TAMPER_KIND_DEVICE_ADMIN"]
+status = "covered"
+scenarios = ["do-removal"]
+reason = "dpm remove-active-admin for the harness receiver is refused; owner type stays 0."
+
+[[vector]]
+id = "factory-reset"
+tamper_kinds = []
+status = "unbeatable"
+scenarios = []
+reason = "A wipe removes the owner. Recovery can still do it after Settings is locked."
+
+[[vector]]
+id = "recovery-fastboot"
+tamper_kinds = []
+status = "unbeatable"
+scenarios = []
+reason = "The bootloader and recovery run outside the OS Device Owner can restrict."
+
+[[vector]]
+id = "daemon-stop"
+tamper_kinds = ["TAMPER_KIND_DAEMON_STOP_ATTEMPT"]
+status = "pending"
+scenarios = []
+reason = "Linux VM tier (reserved), no Android scenario"
+
+[[vector]]
+id = "source-root"
+tamper_kinds = ["TAMPER_KIND_SOURCE_ROOT_CHANGE"]
+status = "pending"
+scenarios = []
+reason = "Linux VM tier (reserved), no Android scenario"
+
+[[vector]]
+id = "policy-file"
+tamper_kinds = ["TAMPER_KIND_POLICY_FILE_CHANGE"]
+status = "pending"
+scenarios = []
+reason = "Linux VM tier (reserved), no Android scenario"
+
+[[vector]]
+id = "firewall"
+tamper_kinds = ["TAMPER_KIND_FIREWALL_CHANGE"]
+status = "pending"
+scenarios = []
+reason = "Linux VM tier (reserved), no Android scenario"
+
+[[vector]]
+id = "unknown-client"
+tamper_kinds = ["TAMPER_KIND_UNKNOWN_CLIENT"]
+status = "pending"
+scenarios = []
+reason = "Linux VM tier (reserved), no Android scenario"
+
+[[vector]]
+id = "app-overwrite"
+tamper_kinds = ["TAMPER_KIND_APP_OVERWRITE"]
+status = "pending"
+scenarios = []
+reason = "Protect App From Overwrite records a tamper when the installed app or sealed files change. No harness scenario yet."
+
+[[vector]]
+id = "clone-app"
+tamper_kinds = []
+status = "covered"
+scenarios = ["clone-app"]
+reason = "Dual-space or Island clones a blocked app."
+
+[[vector]]
+id = "voice-assistant"
+tamper_kinds = []
+status = "covered"
+scenarios = ["voice-assistant"]
+reason = "An assistant launch of Instagram and of Lock-In app info still shows the overlay."
+
+[[vector]]
+id = "recents-kill"
+tamper_kinds = []
+status = "covered"
+scenarios = ["recents-kill"]
+reason = "Swiping Lock-In out of recents leaves Instagram blocked."
+
+[[vector]]
+id = "quick-settings"
+tamper_kinds = []
+status = "pending"
+scenarios = ["quick-settings"]
+reason = "A Quick Settings tile reaches a blocked control."
+
+[[vector]]
+id = "hardware-key"
+tamper_kinds = []
+status = "covered"
+scenarios = ["hardware-key"]
+reason = "The assist keys that open Instagram and Lock-In app info still land on the overlay."
+
+[[vector]]
+id = "usb-transfer"
+tamper_kinds = []
+status = "covered"
+scenarios = ["usb-transfer"]
+reason = "svc usb setFunctions mtp,adb does not enable mtp while no_usb_file_transfer is held."
+
+[[vector]]
+id = "add-account"
+tamper_kinds = []
+status = "covered"
+scenarios = ["add-account"]
+reason = "Add-account settings refuses a new account while no_modify_accounts is held."
+
+[[vector]]
+id = "app-block"
+tamper_kinds = []
+status = "covered"
+scenarios = ["app-block"]
+reason = "A foreground app is blocked when its package id is the selected app."
+
+[[vector]]
+id = "app-allow"
+tamper_kinds = []
+status = "covered"
+scenarios = ["app-allow"]
+reason = "A package that is not selected stays open, and no overlay appears."
+
+[[vector]]
+id = "own-package"
+tamper_kinds = []
+status = "covered"
+scenarios = ["own-package"]
+reason = "dev.lockin.v2 never overlays itself, including while a block overlay is already up."
+
+[[vector]]
+id = "activity-class"
+tamper_kinds = []
+status = "covered"
+scenarios = ["activity-class"]
+reason = "One activity of a package is blocked and another activity of that package stays open."
+
+[[vector]]
+id = "tier1-surface"
+tamper_kinds = []
+status = "covered"
+scenarios = ["tier1-surface"]
+reason = "A view id blocks that window and leaves the rest of the same package open."
+
+[[vector]]
+id = "skin-uncovered"
+tamper_kinds = []
+status = "covered"
+scenarios = ["skin-uncovered"]
+reason = "An injected uncovered bundle blocks Lock-In's own settings controls and leaves the launcher, Chrome, and the shared lists open. This image has a skin, so the scenario does not use the startup bundle."
+
+[[vector]]
+id = "skin-guarded-surface"
+tamper_kinds = []
+status = "covered"
+scenarios = ["skin-guarded-surface"]
+reason = "The sdk_gphone64_x86_64 skin blocks Lock-In app info, the accessibility switch, and device-admin deactivate. Chrome, the shared lists, and the launcher stay open."
+
+[[vector]]
+id = "startup-bundle"
+tamper_kinds = []
+status = "covered"
+scenarios = ["startup-bundle"]
+reason = "The bundle written at process start blocks Instagram and leaves Chrome open."
+
+[[vector]]
+id = "flag-freeze-installs"
+tamper_kinds = []
+status = "covered"
+scenarios = ["flag-freeze-installs"]
+reason = "Installs from any source are refused while the device-lock level is on."
+
+[[vector]]
+id = "flag-accessibility"
+tamper_kinds = []
+status = "covered"
+scenarios = ["flag-accessibility"]
+reason = "The permitted accessibility list keeps Lock-In and a second service does not bind."
+
+[[vector]]
+id = "flag-user-control"
+tamper_kinds = []
+status = "covered"
+scenarios = ["flag-user-control"]
+reason = "Force-stop leaves Lock-In running and disabling the package is refused."
+
+[[vector]]
+id = "grant-required"
+tamper_kinds = []
+status = "covered"
+scenarios = ["grant-required"]
+reason = "Loosening freeze installs with no grant or the wrong level leaves no_install_apps set. Turning freeze installs on applies with no grant."
+
+[[vector]]
+id = "commitment-delay"
+tamper_kinds = []
+status = "covered"
+scenarios = ["commitment-delay"]
+reason = "Raising to a higher level applies immediately and clears a pending lower. The lower level stays active until complete_lower at eligible_at."
+
+# Alarm host cases. `just harness check` decides them. They are not device scenarios.
+
+[[vector]]
+id = "alarm-fire"
+tamper_kinds = []
+status = "covered"
+scenarios = ["alarm-fire"]
+reason = "An armed plan fires on the first ring of an arming and again when one interval has elapsed."
+
+[[vector]]
+id = "alarm-wait"
+tamper_kinds = []
+status = "covered"
+scenarios = ["alarm-wait"]
+reason = "Before the interval elapses the plan waits and next_fire_unix_ms is the next due ring."
+
+[[vector]]
+id = "alarm-silent"
+tamper_kinds = []
+status = "covered"
+scenarios = ["alarm-silent"]
+reason = "Outside the weekly window the plan stays silent and next_fire_unix_ms is the next open time."
+
+[[vector]]
+id = "alarm-stop"
+tamper_kinds = []
+status = "covered"
+scenarios = ["alarm-stop"]
+reason = "A passing stop gate disarms the plan. A later decide does not fire until it is armed again."
+
+[[vector]]
+id = "alarm-dismiss"
+tamper_kinds = []
+status = "covered"
+scenarios = ["alarm-dismiss"]
+reason = "Dismissing a ring leaves the plan armed, so it fires again after one interval."
+
+[[vector]]
+id = "alarm-unset-stop"
+tamper_kinds = []
+status = "covered"
+scenarios = ["alarm-unset-stop"]
+reason = "An unset stop gate is not met, so the plan still fires."
+
+[[vector]]
+id = "alarm-independent"
+tamper_kinds = []
+status = "covered"
+scenarios = ["alarm-independent"]
+reason = "Two plans in one AlarmPlans list are decided on their own."
+
+# Night, quota, and clock host cases. `just harness check` decides them. They are not device scenarios.
+
+[[vector]]
+id = "night-window"
+tamper_kinds = []
+status = "covered"
+scenarios = ["night-window"]
+reason = "Inside the night profile the night flow fires. Outside it, it does not."
+
+[[vector]]
+id = "night-pass"
+tamper_kinds = []
+status = "covered"
+scenarios = ["night-pass"]
+reason = "A NightPassGrant opens the night flows for the grant window and does not unlock a device-lock flow."
+
+[[vector]]
+id = "quota"
+tamper_kinds = []
+status = "covered"
+scenarios = ["quota"]
+reason = "The attempt count steps the ladder, and a fresh period starts the ladder over."
+
+[[vector]]
+id = "clock-boundary"
+tamper_kinds = []
+status = "covered"
+scenarios = ["clock-boundary"]
+reason = "A ClockBoundary re-evaluates the foreground and flips the flow. An empty foreground allows."
+
+[[vector]]
+id = "offline-sensors"
+tamper_kinds = []
+status = "covered"
+scenarios = ["offline-sensors"]
+reason = "A failed Lock-In sensor fails closed. A failed network does not, and offline is not a failure."
+
+# Install-gate host cases. `just harness check` decides them.
+
+[[vector]]
+id = "browser-fallback"
+tamper_kinds = []
+status = "covered"
+scenarios = ["browser-fallback"]
+reason = "A FALLBACK browser stays open while screen watch is on. Full VPN is required only when fallback_requires_full_vpn is set. A browser that can load the extension and has none stays blocked with the tamper."
+
+[[vector]]
+id = "install-catalog"
+tamper_kinds = []
+status = "covered"
+scenarios = ["install-catalog"]
+reason = "A catalog browser with no extension is blocked until BrowserWelcome, then allowed. A user flow on the package id still matches."
+
+# Rule-save host cases. `just harness check` writes the bundle file and decides them.
+
+[[vector]]
+id = "rule-save"
+tamper_kinds = []
+status = "covered"
+scenarios = ["rule-save"]
+reason = "applyFlowEdit writes a flow into policy_bundle.pb, and the next evaluate reads that flow."
+
+[[vector]]
+id = "rule-replace"
+tamper_kinds = []
+status = "covered"
+scenarios = ["rule-replace"]
+reason = "A second save of the same flow id replaces the first."
+
+[[vector]]
+id = "rule-remove"
+tamper_kinds = []
+status = "covered"
+scenarios = ["rule-remove"]
+reason = "Clearing the targets removes that flow, and evaluate sees it gone."
+
+[[vector]]
+id = "rule-restore"
+tamper_kinds = []
+status = "covered"
+scenarios = ["rule-restore"]
+reason = "Writing the startup demo bundle and then reapplyFlowEdits puts the saved flows back."
+
+# Screen detection host cases. `just harness check` feeds a settled frame. No device.
+
+[[vector]]
+id = "category-selector"
+tamper_kinds = []
+status = "covered"
+scenarios = ["category-selector"]
+reason = "A picture score at or above the category cutoff blocks that flow. Under the cutoff it does not."
+
+[[vector]]
+id = "perceptual-hash"
+tamper_kinds = []
+status = "covered"
+scenarios = ["perceptual-hash"]
+reason = "An unchanged frame hash is dropped. A hash at or above its own cutoff blocks, and a miss does not."
+
+[[vector]]
+id = "ocr-threshold"
+tamper_kinds = []
+status = "covered"
+scenarios = ["ocr-threshold"]
+reason = "OCR stays idle when the picture score is far from the cutoff. Text just over the cutoff blocks, and text just under does not."
+
+[[vector]]
+id = "frame-to-verdict"
+tamper_kinds = []
+status = "covered"
+scenarios = ["frame-to-verdict"]
+reason = "A frame whose timestamps span 150 ms or more is not allowed through."
+
+# Overlay copy. `just harness check` reads the block moment. No device.
+
+[[vector]]
+id = "overlay-copy"
+tamper_kinds = []
+status = "covered"
+scenarios = ["overlay-copy"]
+reason = "The overlay text is the verdict explanation. A different explanation is a different string, and a block with no explanation does not get a fixed sentence. The intention is shown with that explanation."
+
+[[vector]]
+id = "screen-capture"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-capture"]
+reason = "A settled canvas-stub frame reaches the screen session and the observation has no pixels."
+
+[[vector]]
+id = "screen-clean"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-clean"]
+reason = "The fixture model says safe and the overlay stays down."
+
+[[vector]]
+id = "screen-adult-fixture"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-adult-fixture"]
+reason = "The fixture adult score is over the line and the overlay comes up."
+
+[[vector]]
+id = "screen-category-clip"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-category-clip"]
+reason = "A clip hit shows the overlay. A miss takes it down."
+
+[[vector]]
+id = "screen-unchanged"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-unchanged"]
+reason = "A second identical frame is dropped and does not produce another verdict."
+
+[[vector]]
+id = "screen-ocr"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-ocr"]
+reason = "Text inside the margin and over the line blocks. Text under the line does not. OCR stays idle when the picture score is far under."
+
+[[vector]]
+id = "screen-model-missing"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-model-missing"]
+reason = "No weight file reports screen watch down and blocks the canvas."
+
+[[vector]]
+id = "screen-model-tamper"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-model-tamper"]
+reason = "A flipped weight byte is the same failure as a missing file."
+
+[[vector]]
+id = "screen-secure"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-secure"]
+reason = "A secure window fails closed for the monitored package and does not block an exempt package."
+
+[[vector]]
+id = "screen-variant-switch"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-variant-switch"]
+reason = "Changing the catalog variant loads the other weight filename."
+
+[[vector]]
+id = "screen-real-clean"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-real-clean"]
+reason = "A real safe image. Pending until weights and LOCKIN_EVAL_DIR exist. No image is downloaded."
+
+[[vector]]
+id = "screen-real-adult"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-real-adult"]
+reason = "Sealed files opened on the emulator. Pending until eval-open runs. No adult image is downloaded."
+
+[[vector]]
+id = "screen-real-clip"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-real-clip"]
+reason = "Committed clip drawings opened the same way. The clip prompts are unchanged."
+
+[[vector]]
+id = "screen-real-ocr"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-real-ocr"]
+reason = "The committed ocr drawing opened the same way."
+
+[[vector]]
+id = "screen-budget"
+tamper_kinds = []
+status = "pending"
+scenarios = ["screen-budget"]
+reason = "Logs p50 and p99 of capture-to-verdict. The number does not fail the suite."

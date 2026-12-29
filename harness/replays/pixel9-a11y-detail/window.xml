@@ -1,0 +1,5 @@
+<hierarchy activity="com.android.settings.SubSettings">
+  <node text="" resource-id="com.android.settings:id/collapsing_toolbar" class="android.widget.FrameLayout" package="com.android.settings" content-desc="Lock-In" focused="false" />
+  <node text="" resource-id="com.android.settings:id/settingslib_main_switch_bar" class="android.widget.LinearLayout" package="com.android.settings" content-desc="" focused="false" />
+  <node text="Folosește Lock-In" resource-id="com.android.settings:id/switch_text" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+</hierarchy>

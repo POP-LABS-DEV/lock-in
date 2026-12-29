@@ -1,0 +1,33 @@
+{
+  "name": "lockin-extensions",
+  "version": "1.1.1",
+  "description": "Lock-In browser extension for site rules, schedules, time limits, and content filtering.",
+  "author": "Lock-In",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "zip": "wxt zip",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.16.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.4",
+    "@vitest/coverage-v8": "5.0.5",
+    "@bufbuild/protoc-gen-es": "^2.16.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5",
+    "wxt": "^0.21.5"
+  }
+}

@@ -1,0 +1,9 @@
+17900.100  100  200 I LockInOutcome: LOCKIN_OUTCOME id=settings outcome=blocked reason=settings surface still open
+17900.110  100  200 I LockInOutcome: LOCKIN_OUTCOME id=other outcome=passed reason=nope
+17900.200  100  200 I LockInMark: LOCKIN_MARK kind=event id=a t=1000000
+17900.201  100  200 I LockInMark: LOCKIN_MARK kind=overlay id=a t=3000000
+17900.202  100  200 I LockInMark: LOCKIN_MARK kind=overlay id=a t=9000000
+17900.203  100  200 I LockInMark: LOCKIN_MARK kind=verdict id=a t=5000000
+17900.204  100  200 I LockInMark: LOCKIN_MARK kind=verdict id=b t=100
+17900.205  100  200 I LockInMark: LOCKIN_MARK kind=event id=b t=2000000
+17900.206  100  200 I LockInMark: LOCKIN_MARK kind=verdict id=b t=4000000

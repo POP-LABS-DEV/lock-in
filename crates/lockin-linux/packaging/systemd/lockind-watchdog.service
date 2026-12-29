@@ -1,0 +1,7 @@
+[Unit]
+Description=Lock-In v2 Daemon Watchdog
+After=lockind.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/lockind-watchdog

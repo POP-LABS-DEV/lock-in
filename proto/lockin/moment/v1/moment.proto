@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package lockin.moment.v1;
+
+import "lockin/policy/v1/verdict.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "MomentProto";
+option java_package = "dev.lockin.proto.moment.v1";
+
+// What the block screen renders. Every cue here either fires or is absent.
+message BlockMoment {
+  lockin.policy.v1.Verdict verdict = 1;
+  string target_label = 2;
+  string app_id = 3;
+  int32 attempt = 4;
+  // From the user's settings. Shown on hard blocks and unlock requests.
+  string future_you = 5;
+  bool buddy_visible = 6;
+  int64 countdown_ends_unix_ms = 7;
+  repeated MomentChoice choices = 8;
+}
+
+enum MomentChoice {
+  MOMENT_CHOICE_UNSPECIFIED = 0;
+  MOMENT_CHOICE_GO_BACK = 1;
+  MOMENT_CHOICE_LAUNCH_INTENTION = 2;
+  MOMENT_CHOICE_CONTINUE = 3;
+  MOMENT_CHOICE_ASK_FOR_GRANT = 4;
+}
+
+// The weekly review. No streaks or scores.
+message Review {
+  int64 week_start_unix_ms = 1;
+  repeated FlowFires fires = 2;
+  repeated GrantReason grant_reasons = 3;
+  repeated string why_answers = 4;
+  string reflection = 5;
+}
+
+message FlowFires {
+  string flow_id = 1;
+  string title = 2;
+  int32 blocks = 3;
+  int32 frictions = 4;
+}
+
+message GrantReason {
+  string grant_id = 1;
+  string reason = 2;
+  int64 at_unix_ms = 3;
+}

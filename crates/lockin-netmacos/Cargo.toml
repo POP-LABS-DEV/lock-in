@@ -1,0 +1,18 @@
+[package]
+name = "lockin-netmacos"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+lockin-ffi = { path = "../lockin-ffi" }
+lockin-netcore.workspace = true
+lockin-proto.workspace = true
+prost.workspace = true
+tokio = { workspace = true, features = ["io-util", "net", "sync", "time"] }
+tracing.workspace = true
+
+[lints]
+workspace = true

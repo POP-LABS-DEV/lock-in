@@ -1,0 +1,33 @@
+[package]
+name = "lockin-sync"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64 = "0.22"
+lockin-crypto = { path = "../lockin-crypto", features = ["full"] }
+lockin-proto = { workspace = true, features = ["grpc"] }
+lockin-runtime.workspace = true
+prost.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror.workspace = true
+tokio = { workspace = true, features = ["net", "sync", "time"] }
+tokio-stream = "0.1"
+tonic.workspace = true
+tracing.workspace = true
+
+[features]
+# Linux lockind dials https://lockin.poplabs.dev. Without this, tonic opens
+# plaintext HTTP/2 to port 443 and the TLS record is reported as FRAME_SIZE_ERROR.
+relay-tls = ["tonic/tls-ring", "tonic/tls-native-roots"]
+
+[dev-dependencies]
+lockin-relay = { path = "../../server" }
+tempfile = "3"
+
+[lints]
+workspace = true

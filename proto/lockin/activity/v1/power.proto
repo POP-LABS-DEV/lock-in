@@ -1,0 +1,157 @@
+syntax = "proto3";
+
+package lockin.activity.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "PowerProto";
+option java_package = "dev.lockin.proto.activity.v1";
+
+enum ResourceScopeKind {
+  RESOURCE_SCOPE_KIND_UNSPECIFIED = 0;
+  RESOURCE_SCOPE_KIND_EXTENSION = 1;
+  RESOURCE_SCOPE_KIND_FEATURE = 2;
+  RESOURCE_SCOPE_KIND_RULE = 3;
+}
+
+enum PowerWindow {
+  POWER_WINDOW_UNSPECIFIED = 0;
+  POWER_WINDOW_HOUR_1 = 1;
+  POWER_WINDOW_HOURS_24 = 2;
+  POWER_WINDOW_DAYS_7 = 3;
+}
+
+enum PowerImpactLevel {
+  POWER_IMPACT_LEVEL_UNSPECIFIED = 0;
+  POWER_IMPACT_LEVEL_LOW = 1;
+  POWER_IMPACT_LEVEL_MODERATE = 2;
+  POWER_IMPACT_LEVEL_HIGH = 3;
+}
+
+enum OptimizationTier {
+  OPTIMIZATION_TIER_UNSPECIFIED = 0;
+  // Non-weakening local preference that can toggle immediately while locked.
+  OPTIMIZATION_TIER_SAFE_LOCAL = 1;
+  // Android system setting (for example, unrestricted battery exemption).
+  OPTIMIZATION_TIER_SYSTEM_SETTING = 2;
+  // Policy-affecting tweak; deep-links into the owning editor so unlock barriers apply.
+  OPTIMIZATION_TIER_POLICY_LINK = 3;
+}
+
+message PowerOverall {
+  int64 cpu_ms = 1;
+  double estimated_mah = 2;
+  double battery_share_pct = 3;
+  int64 wakelock_ms = 4;
+  int64 gps_ms = 5;
+  int64 network_bytes = 6;
+  int32 device_battery_pct = 7;
+  bool charging = 8;
+  bool battery_unrestricted = 9;
+  int64 sample_span_ms = 10;
+  PowerImpactLevel impact_level = 11;
+  // True when estimated_mah came from this phone's UID power profile
+  // (CPU / Wi-Fi / mobile / Bluetooth milliamp-milliseconds), not the fallback rates.
+  bool energy_from_uid_profile = 12;
+}
+
+message ResourceAttribution {
+  ResourceScopeKind scope = 1;
+  string id = 2;
+  string label = 3;
+  string subtitle = 4;
+  int64 cpu_ms = 5;
+  double estimated_mah = 6;
+  double share_pct = 7;
+  int64 invocations = 8;
+  int64 active_ms = 9;
+  // Linked rule IDs (when scope is EXTENSION/FEATURE) or linked extension/feature IDs (when RULE).
+  repeated string linked_ids = 10;
+  // Optional human-readable names matching linked_ids in order.
+  repeated string linked_labels = 11;
+  string deep_link_route = 12;
+  string deep_link_arg = 13;
+  PowerImpactLevel impact_level = 14;
+}
+
+message PowerBucket {
+  int64 bucket_start_unix_ms = 1;
+  int64 cpu_ms = 2;
+  double estimated_mah = 3;
+  int64 wakelock_ms = 4;
+  int64 gps_ms = 5;
+  int64 network_bytes = 6;
+  repeated ResourceAttribution entries = 7;
+  // UID power-profile energy for this hour. Zero when the phone left those counters empty.
+  double measured_mah = 8;
+  int64 screen_on_ms = 9;
+  int64 screen_off_ms = 10;
+  int64 discharge_uah = 11;
+  int64 cpu_ms_screen_on = 12;
+  int64 cpu_ms_screen_off = 13;
+  int64 cpu_power_mams = 14;
+  int64 radio_power_mams = 15;
+}
+
+// Device-local, non-weakening power preferences stored beside the policy bundle.
+message LocalPowerPrefs {
+  bool pause_idle_watchers = 1;
+  bool coalesce_hud_updates = 2;
+  bool faster_tor_dormancy = 3;
+  bool skip_unchanged_frames = 4;
+}
+
+message OptimizationItem {
+  string id = 1;
+  string title = 2;
+  string summary = 3;
+  string impact_label = 4;
+  int32 estimated_savings_pct = 5;
+  OptimizationTier tier = 6;
+  // LocalPowerPrefs field key when tier is SAFE_LOCAL.
+  string pref_key = 7;
+  bool applied = 8;
+  string deep_link_route = 9;
+  string deep_link_arg = 10;
+  // True when estimated_savings_pct was computed from CPU rate before and after the toggle.
+  bool savings_measured = 11;
+}
+
+// CPU rate in one screen regime, captured when a safe power preference changes.
+message PowerRateBaseline {
+  string pref_key = 1;
+  int64 toggled_unix_ms = 2;
+  bool enabled = 3;
+  int64 before_cpu_ms = 4;
+  int64 before_regime_ms = 5;
+}
+
+message PowerSnapshot {
+  PowerWindow window = 1;
+  int64 captured_at_unix_ms = 2;
+  PowerOverall overall = 3;
+  repeated PowerBucket buckets = 4;
+  repeated ResourceAttribution extensions = 5;
+  repeated ResourceAttribution features = 6;
+  repeated ResourceAttribution rules = 7;
+  repeated OptimizationItem optimizations = 8;
+  LocalPowerPrefs prefs = 9;
+}
+
+// On-device rolling 168-hour telemetry ledger persisted in power-ledger.pb.
+message PowerLedgerFile {
+  int64 last_uid_cpu_ms = 1;
+  int64 last_uid_wakelock_ms = 2;
+  int64 last_uid_gps_ms = 3;
+  int64 last_uid_network_bytes = 4;
+  int64 last_charge_counter_uah = 5;
+  int64 last_sample_unix_ms = 6;
+  int64 total_discharge_uah = 7;
+  repeated PowerBucket buckets = 8;
+  int64 last_uid_cpu_power_mams = 9;
+  int64 last_uid_wifi_power_mams = 10;
+  int64 last_uid_mobile_power_mams = 11;
+  int64 last_uid_bt_power_mams = 12;
+  // Current integrated since the charge counter last moved. Not yet in a bucket.
+  int64 current_gap_uah = 13;
+  repeated PowerRateBaseline baselines = 14;
+}

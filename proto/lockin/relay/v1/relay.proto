@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package lockin.relay.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "RelayProto";
+option java_package = "dev.lockin.proto.relay.v1";
+
+// The relay stores ciphertext and signed envelopes. It never imports a plaintext package.
+service RelayService {
+  rpc Health(HealthRequest) returns (HealthResponse);
+}
+
+message HealthRequest {
+  // Bound into the attestation report so the report cannot be replayed to another client.
+  bytes nonce = 1;
+}
+
+message HealthResponse {
+  string version = 1;
+  // SEV-SNP attestation report. Empty outside a TEE, and clients then treat the relay as dev only.
+  bytes attestation = 2;
+  // AMD VCEK, ASK, and ARK certificates, concatenated. Empty outside a TEE.
+  bytes vcek_chain = 3;
+  // Subject public key info of the relay TLS key.
+  bytes tls_spki = 4;
+  // Ed25519 key that signs author tickets.
+  bytes relay_signing_public_key = 5;
+}
+
+enum EnvelopeKind {
+  ENVELOPE_KIND_UNSPECIFIED = 0;
+  ENVELOPE_KIND_ACCOUNTABILITY = 1;
+  ENVELOPE_KIND_SELF_BUNDLE = 2;
+  ENVELOPE_KIND_KEY_TRANSFER = 3;
+  ENVELOPE_KIND_SHARE = 4;
+  ENVELOPE_KIND_RELEASED_SHARE = 5;
+  ENVELOPE_KIND_STATE_BLOB = 6;
+}
+
+// What every relay write carries. The plaintext is already encrypted and padded.
+message SealedEnvelope {
+  bytes ciphertext = 1;
+  bytes nonce = 2;
+  bytes sender_ed25519_public_key = 3;
+  bytes signature = 4;
+  uint64 counter = 5;
+  uint32 key_epoch = 6;
+  EnvelopeKind kind = 7;
+}

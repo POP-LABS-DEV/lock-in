@@ -1,0 +1,8 @@
+{
+  "scenarios": [
+    {"id": "slow", "outcome": "passed", "duration_ms": 5000},
+    {"id": "fast", "outcome": "failed", "duration_ms": 1000},
+    {"id": "mid", "outcome": "pending", "duration_ms": 4000},
+    {"id": "fast", "outcome": "passed", "duration_ms": 1500}
+  ]
+}

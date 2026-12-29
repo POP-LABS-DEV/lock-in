@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package lockin.builtin.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "DrivingProto";
+option java_package = "dev.lockin.proto.builtin.v1";
+
+// lock-in.extension.driving. Settings live on PolicyBundle.
+// Proto3 has no custom defaults. Readers treat 0 as the product default:
+// cap_kmh 120, grace_kmh 10, warn_hold_s 8, punish_hold_s 20, cool_s 30,
+// trip_on_kmh 25, trip_off_kmh 5, trip_off_minutes 3.
+// Missing DrivingConfig means the extension uses those defaults when installed.
+message DrivingConfig {
+  int32 cap_kmh = 1;
+  int32 grace_kmh = 2;
+  int32 warn_hold_s = 3;
+  int32 punish_hold_s = 4;
+  int32 cool_s = 5;
+  int32 trip_on_kmh = 6;
+  int32 trip_off_kmh = 7;
+  int32 trip_off_minutes = 8;
+  // When true, the phone may ask the relay for posted limits.
+  bool live_limits = 9;
+  ManualTripOverride manual_trip = 10;
+  // Stub: when true, warn/punish escalation is suppressed.
+  bool passenger_mode = 11;
+  // Offline regional pack id (e.g. "ca-on"). Empty means no pack loaded.
+  string pack_id = 12;
+}
+
+enum ManualTripOverride {
+  MANUAL_TRIP_OVERRIDE_UNSPECIFIED = 0;
+  MANUAL_TRIP_OVERRIDE_DRIVING = 1;
+  MANUAL_TRIP_OVERRIDE_NOT_DRIVING = 2;
+}

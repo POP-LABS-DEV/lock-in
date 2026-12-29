@@ -1,0 +1,182 @@
+syntax = "proto3";
+
+package lockin.policy.v1;
+
+import "lockin/common/v1/effect.proto";
+import "lockin/extension/v1/selector.proto";
+import "lockin/policy/v1/gate.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "ResponseProto";
+option java_package = "dev.lockin.proto.policy.v1";
+
+// Escalation. The core picks the last step whose from_attempt and gate both pass.
+message ResponseLadder {
+  repeated ResponseStep steps = 1 [(lockin.common.v1.effect) = EFFECT_STRUCT];
+  LadderReset reset = 2 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // Only for LADDER_RESET_ROLLING.
+  int32 reset_minutes = 3 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+  // Whose attempts this ladder counts.
+  AttemptScope count_scope = 4 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+}
+
+enum LadderReset {
+  LADDER_RESET_UNSPECIFIED = 0;
+  LADDER_RESET_DAY = 1;
+  LADDER_RESET_ROLLING = 2;
+  LADDER_RESET_NEVER = 3;
+}
+
+message ResponseStep {
+  // 1 is the first hit in the ladder window.
+  int32 from_attempt = 1 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // Unset means always. Night ramps gate each step on a schedule.
+  Gate gate = 2 [(lockin.common.v1.effect) = EFFECT_GATE_NODE];
+  oneof action {
+    WarnAction warn = 3 [(lockin.common.v1.effect) = EFFECT_ACTION_STRENGTH];
+    ReflectAction reflect = 4 [(lockin.common.v1.effect) = EFFECT_ACTION_STRENGTH];
+    WhyPromptAction why_prompt = 5 [(lockin.common.v1.effect) = EFFECT_ACTION_STRENGTH];
+    DelayAction delay = 6 [(lockin.common.v1.effect) = EFFECT_ACTION_STRENGTH];
+    RedirectAction redirect = 7 [(lockin.common.v1.effect) = EFFECT_ACTION_STRENGTH];
+    HideSurfaceAction hide_surface = 8 [(lockin.common.v1.effect) = EFFECT_ACTION_STRENGTH];
+    BlockAction block = 9 [(lockin.common.v1.effect) = EFFECT_ACTION_STRENGTH];
+    DisplayFilterAction display_filter = 10 [(lockin.common.v1.effect) = EFFECT_ACTION_STRENGTH];
+    PingAction ping = 11 [(lockin.common.v1.effect) = EFFECT_ACTION_STRENGTH];
+    StopMediaAction stop_media = 16 [(lockin.common.v1.effect) = EFFECT_ACTION_STRENGTH];
+    AlarmAction alarm = 17 [(lockin.common.v1.effect) = EFFECT_ACTION_STRENGTH];
+  }
+  bool notify_buddy = 12 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  // Overrides the flow explanation for this step.
+  Explanation explanation = 13 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  // Stable id for this step. Neutral, so it is not a loosen or a tighten.
+  string node_id = 14 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  // Node that runs after this step. Empty is unset.
+  string follow = 15 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+}
+
+// A banner. The user keeps going.
+message WarnAction {}
+
+// A hold screen with a countdown. The user may continue after it.
+message ReflectAction {
+  int32 seconds = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+}
+
+// The user types why before continuing. The reason goes to the log and the weekly review.
+message WhyPromptAction {
+  int32 min_chars = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+}
+
+// The target opens only after the wait. 0 on leave is unset. Restart is only LEAVE_POLICY_RESTART.
+message DelayAction {
+  int32 seconds = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+  // What leaving does to this wait.
+  LeavePolicy leave = 2 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+}
+
+message RedirectAction {
+  lockin.extension.v1.SelectorRef target = 1 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+}
+
+// Hides the matched in-app surface (Reels tab, Shorts shelf) and leaves the rest of the app.
+message HideSurfaceAction {}
+
+message BlockAction {
+  // After a block, the target stays blocked this long even if the gate stops passing. 0 is none.
+  int32 lockout_minutes = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+  // Shut this window. The cover is only the fallback when the window stays open.
+  bool dismiss = 2 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Suspend the package via Device Owner (or hard lockout fallback) when this block step fires.
+  bool suspend_package = 3 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Keep the block/suspension active until the current usage day rolls over.
+  bool lockout_rest_of_day = 4 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Pause media in the blocked app. Lives on BlockAction so it does not clear the block oneof.
+  bool stop_media = 5 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Also abandon audio focus when stop_media is set (stronger; affects other apps' ducking).
+  bool abandon_audio_focus = 6 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Silence and clear notifications from blocked targets while this block is active.
+  bool disable_notifications = 7 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+}
+
+// Grayscale, dimming, or muted notifications. Used for wind-down.
+message DisplayFilterAction {
+  bool grayscale = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool mute_notifications = 2 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // 0..100
+  int32 dim_percent = 3 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+}
+
+// Reminds the user at an interval while the target stays open.
+message PingAction {
+  int32 interval_minutes = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  bool vibrate = 2 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  bool sound = 3 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+}
+
+// Stops media playback in the blocked app. Works without device owner.
+message StopMediaAction {
+  // Whether to also abandon audio focus (stronger, affects other apps' ducking).
+  bool abandon_focus = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+}
+
+// Rings an accountability alarm until dismissed or the clear gate passes.
+// Audio file selection and volume reductions are barrier-protected while active.
+message AlarmAction {
+  string sound_id = 1 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // 0 means 100% full volume; lowering while active is edit-gated.
+  uint32 volume_percent = 2 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+  // Milliseconds between rings when repeating. 0 defaults to 5 minutes.
+  int64 interval_ms = 3 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  // Condition that stops the alarm once satisfied.
+  Gate stop = 4 [(lockin.common.v1.effect) = EFFECT_INVERTED_GATE];
+  string title = 5 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  string body = 6 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+}
+
+// Independent punishment block on an Advanced Flow canvas.
+// May target the upstream detected items or a separate target set, and latch
+// active for a fixed duration, rest of day, multi-day window, or until a clear gate passes.
+message PunishmentBranch {
+  string id = 1 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  string title = 2 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  // When true, applies to the upstream flow selects; when false, applies to targets below.
+  bool match_detected_targets = 3 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  repeated lockin.extension.v1.SelectorRef targets = 4 [(lockin.common.v1.effect) = EFFECT_SET_GROWTH_TIGHTER];
+  ResponseLadder respond = 5 [(lockin.common.v1.effect) = EFFECT_STRUCT];
+  Intention intention = 6 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  // Minutes to stay active once triggered. 0 means active only while triggered.
+  int32 active_minutes = 7 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+  bool active_rest_of_day = 8 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  int32 active_days = 9 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+  // Optional condition that clears this punishment early once satisfied.
+  Gate clear_gate = 10 [(lockin.common.v1.effect) = EFFECT_INVERTED_GATE];
+  // Optional per-branch trigger gate evaluated in addition to Flow.gate.
+  Gate trigger_gate = 11 [(lockin.common.v1.effect) = EFFECT_GATE_NODE];
+}
+
+// The copy a block shows. Placeholders: {target}, {flow}, {ends_at}, {attempt}.
+// Neutral on the flow and the step, so these strings are not themselves guarded.
+message Explanation {
+  string headline = 1;
+  string detail = 2;
+  // What happens next, e.g. "Opens again at {ends_at}."
+  string next = 3;
+}
+
+// Set when the flow is made: what the user will do instead when it fires.
+message Intention {
+  string instead = 1;
+  lockin.extension.v1.SelectorRef launch = 2;
+}
+
+enum AttemptScope {
+  ATTEMPT_SCOPE_UNSPECIFIED = 0;
+  ATTEMPT_SCOPE_PER_FLOW = 1;
+  ATTEMPT_SCOPE_PER_TARGET = 2;
+}
+
+enum LeavePolicy {
+  LEAVE_POLICY_UNSPECIFIED = 0;
+  LEAVE_POLICY_RESTART = 1;
+  LEAVE_POLICY_KEEP = 2;
+}

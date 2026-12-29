@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package lockin.detect.v1;
+
+import "lockin/common/v1/device.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "CatalogProto";
+option java_package = "dev.lockin.proto.detect.v1";
+
+// Known app classifications, shipped as signed data like a blocklist. Devices download the whole
+// catalog and look up locally. The relay never learns which apps a device has.
+message AppCatalog {
+  int64 revision = 1;
+  repeated AppCatalogEntry entries = 2;
+  // Ed25519 by the catalog key over the catalog with this field cleared.
+  bytes signature = 3;
+}
+
+message AppCatalogEntry {
+  string app_id = 1;
+  lockin.common.v1.Platform platform = 2;
+  repeated string category_ids = 3;
+  bool browser_like = 4;
+}
+
+// Sent to the buddy end to end when a new app needs a label.
+message AppLabelRequest {
+  string app_id = 1;
+  string display_name = 2;
+  // What on-device classification guessed so far.
+  repeated string suggested_category_ids = 3;
+  int64 requested_at_unix_ms = 4;
+}
+
+message AppLabelDecision {
+  string app_id = 1;
+  repeated string category_ids = 2;
+  string partnership_id = 3;
+  int64 decided_at_unix_ms = 4;
+  bytes signature = 5;
+}

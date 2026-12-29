@@ -1,0 +1,3 @@
+<hierarchy activity="com.android.systemui.shade.NotificationPanelView">
+  <node text="" resource-id="" class="com.android.systemui.qs.tileimpl.QSTileViewImpl" package="com.android.systemui" content-desc="lockin-harness-a11y, On" focused="false" />
+</hierarchy>

@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+enum TamperKind {
+  TAMPER_KIND_UNSPECIFIED = 0;
+  TAMPER_KIND_SETTINGS_SURFACE = 1;
+  TAMPER_KIND_FORCE_STOP = 3;
+}

@@ -1,0 +1,78 @@
+[package]
+name = "lockin-linux"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+vision = ["lockin-ffi/vision-host", "dep:lockin-vision"]
+vpn-netns = ["lockin-netcore/test-support", "lockin-netlinux/test-hooks"]
+
+[dependencies]
+base64 = "0.22"
+flate2 = "1.1.10"
+http-body-util = "0.1"
+hyper = { version = "1.12", features = ["client", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+jpeg-decoder = "0.3"
+log = "0.4"
+lockin-crypto = { path = "../lockin-crypto", features = ["full"] }
+lockin-ffi = { path = "../lockin-ffi" }
+lockin-vision = { path = "../lockin-vision", optional = true, default-features = false }
+lockin-netcore = { workspace = true }
+lockin-netlinux = { path = "../lockin-netlinux" }
+lockin-policy.workspace = true
+lockin-proto = { workspace = true, features = ["grpc"] }
+lockin-runtime.workspace = true
+lockin-sync = { workspace = true, features = ["relay-tls"] }
+prost.workspace = true
+resvg = "0.45"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror.workspace = true
+tokio = { workspace = true, features = ["fs", "io-std", "io-util", "net", "process", "signal", "sync", "time"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-stream = { version = "0.1", features = ["net", "sync"] }
+toml = "0.8"
+tonic.workspace = true
+tower = "0.5"
+webpki-roots = "1"
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+base64 = "0.22"
+boringtun = "0.7"
+prost.workspace = true
+ring = "0.17"
+rustls-pemfile = "2"
+tempfile = "3"
+
+[lints]
+workspace = true
+
+[[test]]
+name = "vpn_netns"
+required-features = ["vpn-netns"]
+
+[[bin]]
+name = "lockind-v2"
+path = "src/bin/lockind.rs"
+
+[[bin]]
+name = "lockind-watchdog"
+path = "src/bin/lockind-watchdog.rs"
+
+[[bin]]
+name = "lockin-native-host"
+path = "src/bin/lockin-native-host.rs"
+
+[[bin]]
+name = "lockin-tray"
+path = "src/bin/lockin-tray.rs"

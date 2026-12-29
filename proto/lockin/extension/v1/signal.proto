@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package lockin.extension.v1;
+
+import "lockin/common/v1/value.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "SignalProto";
+option java_package = "dev.lockin.proto.extension.v1";
+
+// A typed fact an extension publishes, declared in its manifest.
+message SignalSpec {
+  // Unique within the extension, e.g. "minutes_today", "kcal_over_target", "inside_place".
+  string id = 1;
+  string display_name = 2;
+  string description = 3;
+  lockin.common.v1.ValueType type = 4;
+  // Display unit, e.g. "min", "kcal", "km/h".
+  string unit = 5;
+  // Keyed signals carry one value per key, e.g. "inside_place" keyed by place id.
+  bool keyed = 6;
+  // 0 means the bound is unset.
+  double min_value = 7;
+  // 0 means the bound is unset.
+  double max_value = 8;
+  // 0 means unset. A value older than this counts as missing.
+  int64 max_age_ms = 9;
+  repeated lockin.common.v1.ComparisonOp operators = 10;
+}
+
+message SignalValue {
+  string extension_id = 1;
+  string signal_id = 2;
+  // Empty unless the spec is keyed.
+  string key = 3;
+  lockin.common.v1.Value value = 4;
+  int64 observed_at_unix_ms = 5;
+  // 0 means the value holds until replaced. After expiry the signal counts as missing.
+  int64 expires_at_unix_ms = 6;
+}

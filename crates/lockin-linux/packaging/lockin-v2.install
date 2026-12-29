@@ -1,0 +1,24 @@
+post_install() {
+  mkdir -p /var/lib/lockin /var/lib/lockin/updates
+  chmod 0755 /var/lib/lockin 2>/dev/null || true
+  chmod 0700 /var/lib/lockin/updates 2>/dev/null || true
+  systemctl daemon-reload 2>/dev/null || true
+  if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
+  fi
+  echo "Lock-In v2 installed. Enable & start on boot with:"
+  echo "  sudo systemctl enable --now lockind.service lockind-watchdog.timer"
+}
+
+post_upgrade() {
+  mkdir -p /var/lib/lockin /var/lib/lockin/updates
+  chmod 0755 /var/lib/lockin 2>/dev/null || true
+  chmod 0700 /var/lib/lockin/updates 2>/dev/null || true
+  systemctl daemon-reload 2>/dev/null || true
+  if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
+  fi
+  if systemctl is-active --quiet lockind.service 2>/dev/null; then
+    systemctl restart lockind.service 2>/dev/null || true
+  fi
+}

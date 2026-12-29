@@ -1,0 +1,147 @@
+syntax = "proto3";
+
+package lockin.activity.v1;
+
+import "lockin/activity/v1/usage.proto";
+import "lockin/commitment/v1/grant.proto";
+import "lockin/detect/v1/detection.proto";
+import "lockin/extension/v1/selector.proto";
+import "lockin/moment/v1/moment.proto";
+import "lockin/network/v1/observation.proto";
+import "lockin/policy/v1/event.proto";
+import "lockin/policy/v1/verdict.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "RecordProto";
+option java_package = "dev.lockin.proto.activity.v1";
+
+message BlockRecord {
+  string id = 1;
+  int64 at_unix_ms = 2;
+  string flow_id = 3;
+  int32 step_index = 4;
+  lockin.policy.v1.Decision decision = 5;
+  string app_id = 6;
+  repeated lockin.extension.v1.SelectorRef selectors = 7;
+  lockin.policy.v1.HitSource source = 8;
+  repeated lockin.detect.v1.Detection detections = 9;
+  // The why-prompt answer, when the step asked for one.
+  string why = 10;
+  // Human-readable rule title resolved at block time for buddy display.
+  string flow_title = 11;
+}
+
+message TamperRecord {
+  string id = 1;
+  int64 at_unix_ms = 2;
+  TamperKind kind = 3;
+  string app_id = 4;
+  string detail = 5;
+}
+
+// Tampers the enforcer still has. Empty until a store exists.
+message TamperLog {
+  repeated TamperRecord records = 1;
+}
+
+enum TamperKind {
+  TAMPER_KIND_UNSPECIFIED = 0;
+  TAMPER_KIND_SETTINGS_SURFACE = 1;
+  TAMPER_KIND_ACCESSIBILITY_DISABLED = 2;
+  TAMPER_KIND_FORCE_STOP = 3;
+  TAMPER_KIND_UNINSTALL_ATTEMPT = 4;
+  TAMPER_KIND_DEVICE_ADMIN = 5;
+  TAMPER_KIND_VPN_CHANGE = 6;
+  TAMPER_KIND_PRIVATE_DNS_CHANGE = 7;
+  TAMPER_KIND_CLOCK_CHANGE = 8;
+  TAMPER_KIND_BROWSER_EXTENSION_MISSING = 9;
+  TAMPER_KIND_DAEMON_STOP_ATTEMPT = 10;
+  TAMPER_KIND_SOURCE_ROOT_CHANGE = 11;
+  TAMPER_KIND_POLICY_FILE_CHANGE = 12;
+  TAMPER_KIND_FIREWALL_CHANGE = 13;
+  TAMPER_KIND_UNKNOWN_CLIENT = 14;
+  TAMPER_KIND_APP_OVERWRITE = 15;
+}
+
+message GrantRecord {
+  lockin.commitment.v1.Grant grant = 1;
+}
+
+// Per-stage latency so regressions show up in the log.
+message PerfReport {
+  int64 window_start_unix_ms = 1;
+  repeated StageLatency stages = 2;
+}
+
+message StageLatency {
+  PerfStage stage = 1;
+  uint32 count = 2;
+  uint32 p50_us = 3;
+  uint32 p99_us = 4;
+}
+
+enum PerfStage {
+  PERF_STAGE_UNSPECIFIED = 0;
+  // Platform event to overlay visible.
+  PERF_STAGE_FOREGROUND_TO_OVERLAY = 1;
+  PERF_STAGE_EVALUATE = 2;
+  PERF_STAGE_DNS_VERDICT = 3;
+  PERF_STAGE_FRAME_TO_VERDICT = 4;
+  PERF_STAGE_BUNDLE_COMPILE = 5;
+}
+
+// Hash-chained and signed, so a dropped or rewritten entry is detectable on the device.
+message LogEntry {
+  uint64 seq = 1;
+  bytes prev_sha256 = 2;
+  int64 at_unix_ms = 3;
+  oneof record {
+    BlockRecord block = 4;
+    TamperRecord tamper = 5;
+    GrantRecord grant = 6;
+    lockin.network.v1.BypassAttempt bypass = 7;
+    PerfReport perf = 8;
+  }
+  bytes signature = 9;
+}
+
+// On-device usage, blocks, grants, and the derived week. Not signed and not sent.
+message ActivityLog {
+  repeated UsageSample samples = 1;
+  repeated BlockRecord blocks = 2;
+  repeated GrantRecord grants = 3;
+  Insights insights = 4;
+  lockin.moment.v1.Review review = 5;
+  // One post per flow, threshold, and window. A restart does not post again.
+  repeated PostedWarning posted_warnings = 6;
+  // Usage-day boundary of the week we already notified for. 0 means none.
+  int64 review_notified_unix_ms = 7;
+  // Query UsageStats forward from here. A restart does not rescan the retained days.
+  int64 synced_through_unix_ms = 8;
+  string open_package = 9;
+  int64 open_since_unix_ms = 10;
+}
+
+message PostedWarning {
+  string flow_id = 1;
+  int32 threshold_minutes = 2;
+  int64 window_start_unix_ms = 3;
+}
+
+enum BrowsingEntryKind {
+  BROWSING_ENTRY_KIND_UNSPECIFIED = 0;
+  BROWSING_ENTRY_KIND_PAGE_VISIT = 1;
+  BROWSING_ENTRY_KIND_SEARCH_QUERY = 2;
+  BROWSING_ENTRY_KIND_DNS_QUERY = 3;
+}
+
+message BrowsingRecord {
+  string id = 1;
+  int64 at_unix_ms = 2;
+  BrowsingEntryKind kind = 3;
+  string app_id = 4;
+  string url = 5;
+  string host = 6;
+  string search_query = 7;
+  string search_engine = 8;
+}

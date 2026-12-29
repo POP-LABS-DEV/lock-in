@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package lockin.builtin.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "DownloadProtectionProto";
+option java_package = "dev.lockin.proto.builtin.v1";
+
+// lock-in.extension.download_protection. Settings live on PolicyBundle.
+// Proto3 has no custom defaults. Readers treat 0 threat_mode as new_only,
+// grace_seconds 0 as 30, library_scan_max_files 0 as 200.
+// detect_youtube_media defaults on when the message is missing those fields
+// only via the watcher defaults at first save.
+message DownloadProtectionConfig {
+  // 0 = new_only, 1 = new_and_library
+  int32 threat_mode = 1;
+  bool use_shizuku_when_available = 2;
+  repeated string mime_watch = 3;
+  bool detect_nsfw_images = 4;
+  bool detect_youtube_media = 5;
+  bool detect_audio_fingerprints = 6;
+  int32 grace_seconds = 7;
+  int32 library_scan_max_files = 8;
+}
+
+// One file waiting for review. Returned to Flutter as snapshot bytes.
+message DownloadQueueItem {
+  string id = 1;
+  string path = 2;
+  string display_name = 3;
+  string mime = 4;
+  string source_package = 5;
+  repeated string tags = 6;
+  int64 observed_at_unix_ms = 7;
+  bool risky = 8;
+}
+
+message DownloadQueueSnapshot {
+  repeated DownloadQueueItem items = 1;
+  bool watcher_ok = 2;
+  bool shizuku_up = 3;
+  string fault = 4;
+}

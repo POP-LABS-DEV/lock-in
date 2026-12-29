@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Open a developer-sealed blocked-request log with the local developer key.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+sealed="${1:-}"
+key="${2:-$HOME/.config/lockin/blocked-log.key}"
+if [[ -z "$sealed" ]]; then
+  echo "usage: scripts/open-blocked-log <blocked-requests.sealed> [blocked-log.key]" >&2
+  exit 2
+fi
+cd "$root"
+CO=local cargo run -q -p lockin-ffi --bin lockin-blocked-log -- "$sealed" "$key"

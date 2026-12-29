@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Pre-commit: format staged Kotlin/Rust before the commit is created (scripts/pre-commit.sh).
+if [[ "${SKIP_PRE_COMMIT:-}" == 1 || "${SKIP_PRE_COMMIT:-}" == true ]]; then
+  exit 0
+fi
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+exec "$ROOT/scripts/pre-commit.sh"

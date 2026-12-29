@@ -1,0 +1,49 @@
+Lock-In
+Copyright 2026 Chris Alexander Pop
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, version 3 of the License. See LICENSE.
+
+Third-party components keep their own licenses. The notices below cover
+the pieces Lock-In ships or loads. Flutter package texts are also listed
+in Settings → Privacy & Legal.
+
+Rust crates
+  Most crates are MIT, Apache-2.0, BSD, ISC, or similar permissive
+  licenses. UniFFI is MPL-2.0. BoringTun is BSD-3-Clause. Arti is
+  MIT OR Apache-2.0. rusqlite is MIT and bundles SQLite, which is
+  public domain.
+
+Flutter and Dart
+  Flutter is BSD-3-Clause. Direct app packages include flutter_zxing
+  (MIT), ZXing-C++ (Apache-2.0), flutter_map (BSD-3-Clause), and
+  latlong2 (Apache-2.0).
+
+Android
+  AndroidX, Health Connect client, CameraX, Kotlin, and protobuf are
+  Apache-2.0. JNA is used under Apache-2.0. Shizuku API is Apache-2.0.
+  ONNX Runtime is MIT. lyrebird is BSD-2-Clause. Snowflake is
+  BSD-3-Clause.
+
+Linux desktop
+  GTK4 is LGPL-2.1-or-later and is linked as a system library.
+  gtk4-layer-shell is MIT.
+
+Vision weights, downloaded when Screen Watch is on
+  Marqo nsfw-image-detection-384: Apache-2.0
+  Freepik nsfw_image_detector: MIT
+  deepghs person detector: MIT
+  PP-OCRv6: Apache-2.0
+  all-MiniLM-L6-v2: Apache-2.0
+  SigLIP 2: Apache-2.0. Light, standard, and strong ONNX weights are
+  downloaded from the onnx-community SigLIP 2 exports.
+
+Maps
+  Place maps use OpenStreetMap tiles. © OpenStreetMap contributors.
+  Map data is available under the Open Database License.
+
+Site lists
+  The Block List Project lists are released under the Unlicense.
+  FMHY pages are downloaded at runtime. Their license is still under
+  review and is not treated as settled here.

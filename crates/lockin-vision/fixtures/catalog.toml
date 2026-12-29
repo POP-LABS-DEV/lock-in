@@ -1,0 +1,121 @@
+# Fixture catalog. Scores are constants so the cascade tests can pick the line.
+# CLIP text embeddings in embeddings.bin are the text tower's constant vector.
+# The reference PNG tensors are the preprocessor math, not a Hugging Face processor.
+
+[lines]
+adult = 0.75
+clip = 0.27
+
+[embeddings]
+file = "embeddings.bin"
+sha256 = "54d4e38f57b3807e71fc2275bc1a994a5983a70054d606562ab8b05dfa301726"
+
+[falcons]
+variant = "int8"
+role = "specialist"
+tokenizer = "bytes"
+labels = ["normal", "nsfw"]
+input_size = 224
+rescale = 0.00392156862745098
+normalize = true
+mean = [0.5, 0.5, 0.5]
+std = [0.5, 0.5, 0.5]
+crop = "stretch"
+
+[falcons.variants.int8]
+file = "falcons.onnx"
+url = "fixture"
+sha256 = "6741f10f5c76be8e26d752cbe89898bef09dd8b3d531f85381a9e9879a93284a"
+
+[five]
+variant = "int8"
+role = "specialist"
+tokenizer = "bytes"
+labels = ["drawings", "hentai", "neutral", "porn", "sexy"]
+input_size = 224
+rescale = 0.00392156862745098
+normalize = true
+mean = [0.5, 0.5, 0.5]
+std = [0.5, 0.5, 0.5]
+crop = "stretch"
+
+[five.variants.int8]
+file = "five.onnx"
+url = "fixture"
+sha256 = "b8958ef1c9c7e5fbe119d35dcf0d060e0a27018256882987612591dd5f1f4fd9"
+
+[clip_vision]
+variant = "int8"
+role = "image_embedder"
+tokenizer = "bytes"
+input_size = 256
+rescale = 0.00392156862745098
+normalize = false
+mean = [0.0, 0.0, 0.0]
+std = [1.0, 1.0, 1.0]
+crop = "shortest"
+
+[clip_vision.variants.int8]
+file = "clip_vision.onnx"
+url = "fixture"
+sha256 = "28645878424f201ce9d8b42bb5c3c35d2b89f3fbe94e3c0b25aaa4058723fa1b"
+
+[clip_text]
+variant = "int8"
+role = "text_embedder"
+tokenizer = "bytes"
+sequence = 77
+
+[clip_text.variants.int8]
+file = "clip_text.onnx"
+url = "fixture"
+sha256 = "eeb1ae2d95d6cea77b6cd9b4db74594bdd117c8a304c3c5afe61a3e1ab693f94"
+
+[ppocr_det]
+variant = "int8"
+role = "ocr"
+tokenizer = "bytes"
+layout = "stretch"
+input_size = 32
+rescale = 0.00392156862745098
+normalize = true
+mean = [0.485, 0.456, 0.406]
+std = [0.229, 0.224, 0.225]
+color = "bgr"
+
+[ppocr_det.variants.int8]
+file = "det.onnx"
+url = "fixture"
+sha256 = "a8dcc2c91618a36a58808509e67cfcb7c3bb76ddbcef9005e3ebd70e7164c122"
+
+[ppocr_rec]
+variant = "int8"
+role = "ocr"
+layout = "line"
+input_size = 48
+width = 160
+rescale = 0.00392156862745098
+normalize = true
+mean = [0.5, 0.5, 0.5]
+std = [0.5, 0.5, 0.5]
+color = "bgr"
+tokenizer = "bytes"
+dict_file = "dict.txt"
+dict_sha256 = "d22242174907e03709901455d88983440aec107361d72026f0b487ad6c16b7bf"
+
+[ppocr_rec.variants.int8]
+file = "rec.onnx"
+url = "fixture"
+sha256 = "17885053b009d0a136743d225827afd52b7869c520ae925b18ec489e66d69f7b"
+
+[minilm]
+variant = "int8"
+role = "text_embedder"
+tokenizer = "bytes"
+sequence = 8
+
+[minilm.variants.int8]
+file = "minilm.onnx"
+url = "fixture"
+sha256 = "0255534b83db77933c7e9161d9862d0c5e702f4994df0b5d2eb1ff757dc01860"
+

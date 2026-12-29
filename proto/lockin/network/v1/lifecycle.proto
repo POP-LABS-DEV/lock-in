@@ -1,0 +1,292 @@
+syntax = "proto3";
+
+package lockin.network.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "LifecycleProto";
+option java_package = "dev.lockin.proto.network.v1";
+
+// Desired intent, commands, and the one snapshot the networking coordinator publishes.
+
+enum DesiredSwitch {
+  // Missing. Not disabled.
+  DESIRED_SWITCH_UNSPECIFIED = 0;
+  DESIRED_SWITCH_ENABLED = 1;
+  DESIRED_SWITCH_DISABLED = 2;
+}
+
+enum ProfileHoldKind {
+  // Missing. Not automatic, and not a disconnect.
+  PROFILE_HOLD_KIND_UNSPECIFIED = 0;
+  PROFILE_HOLD_KIND_AUTOMATIC = 1;
+  // Stays down across on-demand and process restore until a connect command.
+  PROFILE_HOLD_KIND_MANUAL_DISCONNECT = 2;
+  // Ends at pause_until. A manual disconnect is not a timed pause.
+  PROFILE_HOLD_KIND_PAUSED_UNTIL = 3;
+}
+
+// Wall clock for a timed pause. Unset is not a resume time.
+message ResumeCondition {
+  oneof when {
+    // Zero is the unix epoch, not an open-ended pause.
+    int64 at_unix_ms = 1;
+  }
+}
+
+// No WireGuard hop. Not a statement that capture or DNS is up.
+message LocalDirect {}
+
+message WireGuardProfile {
+  // UpstreamTunnel.id. This message does not carry WireGuardConfig or its keys.
+  string tunnel_id = 1;
+}
+
+// Unset is unknown, not local/direct. A later protocol is another field here.
+message ProfileSelection {
+  oneof target {
+    LocalDirect local_direct = 1;
+    WireGuardProfile wireguard = 2;
+  }
+}
+
+// The hop a disconnect or pause names. Unset names nothing. Local/direct is not a hop.
+message HopTarget {
+  oneof protocol {
+    WireGuardProfile wireguard = 1;
+  }
+}
+
+enum EgressIntent {
+  // Missing. Not direct.
+  EGRESS_INTENT_UNSPECIFIED = 0;
+  EGRESS_INTENT_LOCAL_DIRECT = 1;
+  EGRESS_INTENT_BLOCK = 2;
+}
+
+message PrivacyFilter {
+  // List id. Not the list body.
+  string list_id = 1;
+}
+
+// Durable desire for the local engine, DNS, and one profile.
+message NetworkConfig {
+  // Committed desire. Not NetworkRuntimeState.state_revision. Zero has not been committed.
+  uint64 revision = 1;
+  // Local engine desire. Not NetworkMode FULL_VPN, and not Android capture.
+  DesiredSwitch networking = 2;
+  // Local resolver desire. Not NetworkMode DNS_ONLY, and not resolver health.
+  DesiredSwitch dns = 3;
+  ProfileSelection selected_profile = 4;
+  ProfileHoldKind profile_hold = 5;
+  // Read only when profile_hold is PAUSED_UNTIL. A time here does not shorten a manual disconnect.
+  ResumeCondition pause_until = 6;
+  // Egress when no privacy hop carries traffic. Unset is not direct.
+  EgressIntent egress = 7;
+  // Desired setting. Not os_always_on. Unspecified is missing, not off.
+  DesiredSwitch always_on = 8;
+  repeated PrivacyFilter privacy_filter = 9;
+  // Desired on/off. Not filtering_activation. Unspecified is missing, not inactive.
+  DesiredSwitch privacy_filtering = 10;
+}
+
+message NetworkCommand {
+  // Identifies this command on its result and on NetworkRuntimeState.command_id.
+  string request_id = 1;
+  // NetworkRuntimeState.state_revision the caller last read. Not the revision this command publishes.
+  uint64 seen_revision = 2;
+  oneof action {
+    SetNetworking set_networking = 3;
+    ConnectProfile connect_profile = 4;
+    DisconnectProfile disconnect_profile = 5;
+    PauseAutomation pause_automation = 6;
+    CancelCommand cancel = 7;
+    RetryCommand retry = 8;
+    SetPrivacy set_privacy = 9;
+  }
+}
+
+// Desired always-on, privacy filter ids, and desired filtering. Not observed facts.
+// UNSPECIFIED leaves that switch unchanged. replace_privacy_filter false leaves the stored list.
+message SetPrivacy {
+  DesiredSwitch always_on = 1;
+  repeated PrivacyFilter privacy_filter = 2;
+  bool replace_privacy_filter = 3;
+  DesiredSwitch privacy_filtering = 4;
+}
+
+// UNSPECIFIED leaves that desire unchanged and does not mean disabled.
+message SetNetworking {
+  DesiredSwitch networking = 1;
+  DesiredSwitch dns = 2;
+}
+
+// Selects local/direct or the one WireGuard hop. Selection is not peer contact.
+message ConnectProfile {
+  ProfileSelection profile = 1;
+}
+
+// Drops that hop and keeps the local engine. A manual disconnect, not a timed pause.
+message DisconnectProfile {
+  HopTarget hop = 1;
+  // Unset is not direct.
+  EgressIntent egress = 2;
+}
+
+// Holds automatic reconnection until the condition. Networking and DNS stay as set.
+message PauseAutomation {
+  HopTarget hop = 1;
+  ResumeCondition until = 2;
+}
+
+message CancelCommand {
+  // request_id of the in-flight command, not this cancel's own request_id.
+  string target_request_id = 1;
+}
+
+message RetryCommand {
+  // request_id to run again. This retry keeps the request_id on its enclosing NetworkCommand.
+  string target_request_id = 1;
+}
+
+enum NetworkCommandStatus {
+  NETWORK_COMMAND_STATUS_UNSPECIFIED = 0;
+  // Intent was recorded. Not Applied.
+  NETWORK_COMMAND_STATUS_ACCEPTED = 1;
+  // Work is in flight. Not Applied.
+  NETWORK_COMMAND_STATUS_PENDING = 2;
+  // A snapshot shows the requested state. A method return is not Applied.
+  NETWORK_COMMAND_STATUS_APPLIED = 3;
+  NETWORK_COMMAND_STATUS_CANCELLED = 4;
+  NETWORK_COMMAND_STATUS_SUPERSEDED = 5;
+  NETWORK_COMMAND_STATUS_FAILED = 6;
+  NETWORK_COMMAND_STATUS_BLOCKED_BY_POLICY = 7;
+  NETWORK_COMMAND_STATUS_BLOCKED_BY_OS = 8;
+}
+
+message NetworkCommandResult {
+  string request_id = 1;
+  uint64 seen_revision = 2;
+  NetworkCommandStatus status = 3;
+  // Generation this result names. Zero names none, so it matches no cleanup.
+  uint64 resource_generation = 4;
+  // Snapshot revision published with this result. Zero means no snapshot yet.
+  uint64 state_revision = 5;
+}
+
+enum PeerContact {
+  // Missing. Not a live handshake.
+  PEER_CONTACT_UNSPECIFIED = 0;
+  PEER_CONTACT_NONE = 1;
+  // Current handshake only. Not route usability and not resolver health.
+  PEER_CONTACT_HANDSHAKE = 2;
+  // Kept after the service stopped. Not a live peer.
+  PEER_CONTACT_HISTORICAL = 3;
+  PEER_CONTACT_LOST = 4;
+}
+
+enum CaptureState {
+  CAPTURE_STATE_UNSPECIFIED = 0;
+  CAPTURE_STATE_ABSENT = 1;
+  CAPTURE_STATE_ESTABLISHING = 2;
+  CAPTURE_STATE_UP = 3;
+  CAPTURE_STATE_PERMISSION_REQUIRED = 4;
+  CAPTURE_STATE_REVOKED = 5;
+}
+
+enum RouteUsability {
+  // Missing evidence. Not Verified.
+  ROUTE_USABILITY_UNSPECIFIED = 0;
+  ROUTE_USABILITY_UNKNOWN = 1;
+  ROUTE_USABILITY_UNVERIFIED = 2;
+  ROUTE_USABILITY_VERIFIED = 3;
+  ROUTE_USABILITY_FAILED = 4;
+}
+
+enum ResolverHealth {
+  // Missing. Not ready.
+  RESOLVER_HEALTH_UNSPECIFIED = 0;
+  RESOLVER_HEALTH_NOT_IN_USE = 1;
+  RESOLVER_HEALTH_READY = 2;
+  RESOLVER_HEALTH_FAILING = 3;
+}
+
+enum FilteringActivation {
+  // Missing. Not active.
+  FILTERING_ACTIVATION_UNSPECIFIED = 0;
+  FILTERING_ACTIVATION_INACTIVE = 1;
+  FILTERING_ACTIVATION_ACTIVE = 2;
+}
+
+enum AlwaysOnObservation {
+  // Missing. Not off.
+  ALWAYS_ON_OBSERVATION_UNSPECIFIED = 0;
+  ALWAYS_ON_OBSERVATION_OFF = 1;
+  ALWAYS_ON_OBSERVATION_ON = 2;
+}
+
+enum LockdownObservation {
+  // Missing. Not off.
+  LOCKDOWN_OBSERVATION_UNSPECIFIED = 0;
+  LOCKDOWN_OBSERVATION_OFF = 1;
+  LOCKDOWN_OBSERVATION_ON = 2;
+}
+
+enum ObservedEgress {
+  // Missing.
+  OBSERVED_EGRESS_UNSPECIFIED = 0;
+  OBSERVED_EGRESS_LOCAL_DIRECT = 1;
+  OBSERVED_EGRESS_BLOCK = 2;
+  OBSERVED_EGRESS_PRIVACY_HOP = 3;
+}
+
+enum OperationPhase {
+  // Missing. Not connected.
+  OPERATION_PHASE_UNSPECIFIED = 0;
+  OPERATION_PHASE_DISABLED = 1;
+  OPERATION_PHASE_PERMISSION_REQUIRED = 2;
+  // The operation exists before capture is up, so cancel can name it.
+  OPERATION_PHASE_STARTING = 3;
+  // Local engine is up and no WireGuard hop is connected.
+  OPERATION_PHASE_LOCAL_READY = 4;
+  OPERATION_PHASE_CONNECTING = 5;
+  // Capture and the hop are established. Not route usability and not resolver health.
+  OPERATION_PHASE_CONNECTED = 6;
+  OPERATION_PHASE_SWITCHING = 7;
+  OPERATION_PHASE_RECONNECTING = 8;
+  OPERATION_PHASE_STOPPING = 9;
+  OPERATION_PHASE_BLOCKED_BY_POLICY = 10;
+  OPERATION_PHASE_CAPTIVE_PORTAL = 11;
+  OPERATION_PHASE_DEGRADED = 12;
+  OPERATION_PHASE_REVOKED = 13;
+  OPERATION_PHASE_ERROR = 14;
+}
+
+// One coherent publication. Each fact below is independent.
+message NetworkRuntimeState {
+  // Process session. Zero is not a session. Another epoch is stale even with a higher revision.
+  uint64 session_epoch = 1;
+  // Monotonic within session_epoch. Zero has not been published.
+  uint64 state_revision = 2;
+  // A later cleanup must present this same value. Zero names no generation. Cleanup is not defined here.
+  uint64 resource_generation = 3;
+  // NetworkCommand.request_id this snapshot reports. Empty when none is current.
+  string command_id = 4;
+  // Monotonic coordinator milliseconds. Not wall time, and not a handshake time.
+  uint64 observed_monotonic_ms = 5;
+  NetworkConfig intent = 6;
+  PeerContact peer_contact = 7;
+  CaptureState android_capture = 8;
+  RouteUsability route_usability = 9;
+  // Independent of peer_contact and route_usability.
+  ResolverHealth resolver_health = 10;
+  // Privacy lists. Not accountability protection.
+  FilteringActivation filtering_activation = 11;
+  AlwaysOnObservation os_always_on = 12;
+  LockdownObservation os_lockdown = 13;
+  // Observed operation. NetworkCommandStatus is the command result, not this phase.
+  OperationPhase operation_phase = 14;
+  // Older generations that may still own resources. Empty is unknown, not proof they are gone.
+  repeated uint64 draining_generation = 15;
+  // Not route_usability. Unset is not direct.
+  ObservedEgress egress = 16;
+}

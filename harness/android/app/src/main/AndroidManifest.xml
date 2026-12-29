@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <!-- Same package as targetPackage: one APK, no androidTest APK. -->
+    <instrumentation
+        android:name="androidx.test.runner.AndroidJUnitRunner"
+        android:targetPackage="dev.lockin.v2.harness"
+        android:handleProfiling="false"
+        android:functionalTest="false"
+        android:label="Lock-In v2 scenarios" />
+    <application
+        android:label="Lock-In v2 scenarios"
+        android:theme="@android:style/Theme.DeviceDefault">
+        <activity
+            android:name=".fixture.AllowedActivity"
+            android:exported="true" />
+        <activity
+            android:name=".fixture.BlockedActivity"
+            android:exported="true" />
+        <activity
+            android:name=".fixture.SurfaceActivity"
+            android:exported="true" />
+        <activity
+            android:name=".MediaPlayActivity"
+            android:exported="true" />
+        <service
+            android:name=".FakeAccessibilityService"
+            android:exported="true"
+            android:label="harness-fake-a11y"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/fake_accessibility_service" />
+        </service>
+    </application>
+</manifest>

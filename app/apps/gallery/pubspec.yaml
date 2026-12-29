@@ -1,0 +1,25 @@
+name: gallery
+description: Widgetbook for Lock-In screens and components, run against mocks.
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  lockin_proto:
+    path: ../../packages/lockin_proto
+  lockin_ui:
+    path: ../../packages/lockin_ui
+  widgetbook: ^3.25.0
+
+dev_dependencies:
+  alchemist: ^0.13.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

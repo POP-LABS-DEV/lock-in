@@ -1,0 +1,1034 @@
+{
+  "id": "lock-in.extension.social.instagram",
+  "version": "2",
+  "display_name": "Instagram",
+  "description": "Granular Instagram control across Android and Web: page allowlists with multi-hop navigation, inline Home Reels & Stories hiding, profiles, DMs, Follow Requests, and Android push notifications.",
+  "origin": "user",
+  "class": "social_app",
+  "permissions": [],
+  "package_ids": [
+    "com.instagram.android"
+  ],
+  "web_hosts": [
+    "instagram.com"
+  ],
+  "default_redirect_surface": "direct_inbox",
+  "priority_view_id_hints": [
+    "feed_tab",
+    "clips_tab",
+    "search_tab",
+    "direct_tab",
+    "profile_tab",
+    "reels_tray_container",
+    "root_clips_layout",
+    "clips_viewer_container",
+    "reel_viewer_root",
+    "comment_overswipe_dismiss_container",
+    "quick_capture_root_container",
+    "user_detail_fragment",
+    "profile_header_follow_button",
+    "activity_feed_root",
+    "direct_inbox_action_bar",
+    "direct_thread_header",
+    "header_title",
+    "header_subtitle",
+    "recommended_user_row_content_identifier",
+    "explore_action_bar",
+    "action_bar_search_edit_text",
+    "row_thread_composer_edittext"
+  ],
+  "actuators": [
+    "overlay",
+    "hide_surface",
+    "redirect",
+    "browser_page"
+  ],
+  "selectors": [
+    {
+      "kind": "surface",
+      "display_name": "Instagram page",
+      "match": "exact",
+      "key_example": "reels"
+    },
+    {
+      "kind": "element",
+      "display_name": "Instagram UI element",
+      "match": "exact",
+      "key_example": "home_reels_card"
+    },
+    {
+      "kind": "profile",
+      "display_name": "Instagram account",
+      "match": "exact_ignore_case",
+      "key_example": "username"
+    },
+    {
+      "kind": "dm_thread",
+      "display_name": "DM conversation",
+      "match": "exact_ignore_case",
+      "key_example": "Mom"
+    },
+    {
+      "kind": "story_author",
+      "display_name": "Story account",
+      "match": "exact_ignore_case",
+      "key_example": "username"
+    },
+    {
+      "kind": "notif_category",
+      "display_name": "Push notification type",
+      "match": "exact",
+      "key_example": "likes"
+    },
+    {
+      "kind": "notif_sender",
+      "display_name": "Push notification sender",
+      "match": "exact_ignore_case",
+      "key_example": "Mom"
+    }
+  ],
+  "surfaces": [
+    {
+      "key": "reels",
+      "display_name": "Reels",
+      "group": "Stories & Reels",
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/root_clips_layout",
+        "com.instagram.android:id/clips_viewer_container",
+        "com.instagram.android:id/clips_viewer_view_pager"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "hide_view_ids": [
+        "com.instagram.android:id/clips_tab"
+      ],
+      "redirect_view_ids": [
+        "com.instagram.android:id/direct_tab"
+      ],
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "direct_inbox", "action": "click_view_id", "target": "com.instagram.android:id/direct_tab", "cost": 1 },
+        { "to_surface": "home_feed", "action": "click_view_id", "target": "com.instagram.android:id/feed_tab", "cost": 1 },
+        { "to_surface": "own_profile", "action": "click_view_id", "target": "com.instagram.android:id/profile_tab", "cost": 1 },
+        { "to_surface": "*", "action": "back", "target": "", "cost": 2 }
+      ],
+      "web_path_prefixes": [
+        "instagram.com/reels",
+        "instagram.com/reel"
+      ],
+      "web_canonical_url": "https://www.instagram.com/reels/",
+      "web_hide_selectors": [
+        "a[href='/reels/']",
+        "a[href^='/reels/']"
+      ]
+    },
+    {
+      "key": "home_feed",
+      "display_name": "Home Feed",
+      "group": "Feed & Discovery",
+      "allow_as_redirect_target": true,
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/main_feed_action_bar",
+        "com.instagram.android:id/reels_tray_container"
+      ],
+      "selected_view_ids": [
+        "com.instagram.android:id/feed_tab"
+      ],
+      "exclude_view_ids": [
+        "com.instagram.android:id/activity_feed_root",
+        "com.instagram.android:id/reel_viewer_root",
+        "com.instagram.android:id/quick_capture_root_container",
+        "com.instagram.android:id/comment_overswipe_dismiss_container",
+        "com.instagram.android:id/root_clips_layout",
+        "com.instagram.android:id/layout_listview_parent_container"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "hide_view_ids": [
+        "com.instagram.android:id/feed_tab"
+      ],
+      "redirect_view_ids": [
+        "com.instagram.android:id/direct_tab"
+      ],
+      "nav_edges": [
+        { "to_surface": "direct_inbox", "action": "click_view_id", "target": "com.instagram.android:id/direct_tab", "cost": 1 },
+        { "to_surface": "own_profile", "action": "click_view_id", "target": "com.instagram.android:id/profile_tab", "cost": 1 },
+        { "to_surface": "explore", "action": "click_view_id", "target": "com.instagram.android:id/search_tab", "cost": 1 }
+      ],
+      "deep_link_uris": [
+        "instagram://mainfeed"
+      ],
+      "web_path_prefixes": [
+        "instagram.com/"
+      ],
+      "web_canonical_url": "https://www.instagram.com/",
+      "web_hide_selectors": [
+        "main[role='main'] article"
+      ]
+    },
+    {
+      "key": "explore",
+      "display_name": "Explore",
+      "group": "Feed & Discovery",
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/explore_action_bar",
+        "com.instagram.android:id/grid_card_layout_container"
+      ],
+      "exclude_view_ids": [
+        "com.instagram.android:id/action_bar_button_back",
+        "com.instagram.android:id/root_clips_layout",
+        "com.instagram.android:id/comment_overswipe_dismiss_container",
+        "com.instagram.android:id/reel_viewer_root"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "hide_view_ids": [
+        "com.instagram.android:id/search_tab"
+      ],
+      "redirect_view_ids": [
+        "com.instagram.android:id/direct_tab"
+      ],
+      "nav_edges": [
+        { "to_surface": "direct_inbox", "action": "click_view_id", "target": "com.instagram.android:id/direct_tab", "cost": 1 },
+        { "to_surface": "home_feed", "action": "click_view_id", "target": "com.instagram.android:id/feed_tab", "cost": 1 },
+        { "to_surface": "own_profile", "action": "click_view_id", "target": "com.instagram.android:id/profile_tab", "cost": 1 }
+      ],
+      "web_path_prefixes": [
+        "instagram.com/explore"
+      ],
+      "web_canonical_url": "https://www.instagram.com/explore/",
+      "web_hide_selectors": [
+        "a[href='/explore/']"
+      ]
+    },
+    {
+      "key": "search",
+      "display_name": "Search",
+      "group": "Feed & Discovery",
+      "is_modal": true,
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/action_bar_search_edit_text"
+      ],
+      "exclude_view_ids": [
+        "com.instagram.android:id/explore_action_bar",
+        "com.instagram.android:id/root_clips_layout"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "redirect_view_ids": [
+        "com.instagram.android:id/direct_tab"
+      ],
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "direct_inbox", "action": "click_view_id", "target": "com.instagram.android:id/direct_tab", "cost": 1 },
+        { "to_surface": "explore", "action": "back", "target": "", "cost": 2 }
+      ]
+    },
+    {
+      "key": "stories",
+      "display_name": "Stories Viewer",
+      "group": "Stories & Reels",
+      "is_modal": true,
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/reel_viewer_root",
+        "com.instagram.android:id/reel_viewer_progress_bar",
+        "com.instagram.android:id/reel_viewer_media_container"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "hide_view_ids": [
+        "com.instagram.android:id/reels_tray_container"
+      ],
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "home_feed", "action": "back", "target": "", "cost": 1 },
+        { "to_surface": "direct_inbox", "action": "deep_link", "target": "instagram://direct-inbox", "cost": 2 }
+      ],
+      "web_path_prefixes": [
+        "instagram.com/stories"
+      ],
+      "web_canonical_url": "https://www.instagram.com/stories/",
+      "web_hide_selectors": [
+        "[role='menu'] a[href^='/stories/']"
+      ]
+    },
+    {
+      "key": "stories_tray",
+      "display_name": "Stories Tray",
+      "group": "Stories & Reels",
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/reels_tray_container"
+      ],
+      "exclude_view_ids": [
+        "com.instagram.android:id/reel_viewer_root",
+        "com.instagram.android:id/activity_feed_root",
+        "com.instagram.android:id/quick_capture_root_container"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "hide_view_ids": [
+        "com.instagram.android:id/reels_tray_container"
+      ],
+      "web_hide_selectors": [
+        "div[role='menu'] > div > ul",
+        "[data-pagelet='story_tray']"
+      ]
+    },
+    {
+      "key": "direct",
+      "display_name": "All Direct Messages",
+      "group": "Direct Messages",
+      "allow_as_redirect_target": true,
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/direct_inbox_action_bar",
+        "com.instagram.android:id/inbox_refreshable_thread_list_recyclerview",
+        "com.instagram.android:id/direct_thread_header",
+        "com.instagram.android:id/row_thread_composer_edittext"
+      ],
+      "exclude_view_ids": [
+        "com.instagram.android:id/root_clips_layout",
+        "com.instagram.android:id/reel_viewer_root",
+        "com.instagram.android:id/quick_capture_root_container"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "hide_view_ids": [
+        "com.instagram.android:id/direct_tab"
+      ],
+      "deep_link_uris": [
+        "instagram://direct-inbox"
+      ],
+      "web_path_prefixes": [
+        "instagram.com/direct"
+      ],
+      "web_canonical_url": "https://www.instagram.com/direct/inbox/",
+      "web_hide_selectors": [
+        "a[href='/direct/inbox/']"
+      ]
+    },
+    {
+      "key": "direct_inbox",
+      "display_name": "DM Inbox List",
+      "group": "Direct Messages",
+      "allow_as_redirect_target": true,
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/direct_inbox_action_bar"
+      ],
+      "selected_view_ids": [
+        "com.instagram.android:id/direct_tab"
+      ],
+      "exclude_view_ids": [
+        "com.instagram.android:id/direct_thread_header",
+        "com.instagram.android:id/root_clips_layout",
+        "com.instagram.android:id/reel_viewer_root"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "deep_link_uris": [
+        "instagram://direct-inbox"
+      ],
+      "nav_edges": [
+        { "to_surface": "home_feed", "action": "click_view_id", "target": "com.instagram.android:id/feed_tab", "cost": 1 },
+        { "to_surface": "own_profile", "action": "click_view_id", "target": "com.instagram.android:id/profile_tab", "cost": 1 }
+      ],
+      "web_path_prefixes": [
+        "instagram.com/direct/inbox"
+      ],
+      "web_canonical_url": "https://www.instagram.com/direct/inbox/"
+    },
+    {
+      "key": "direct_thread",
+      "display_name": "DM Conversations",
+      "group": "Direct Messages",
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/direct_thread_header",
+        "com.instagram.android:id/thread_view_root",
+        "com.instagram.android:id/row_thread_composer_edittext"
+      ],
+      "exclude_view_ids": [
+        "com.instagram.android:id/root_clips_layout",
+        "com.instagram.android:id/reel_viewer_root"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "direct_inbox", "action": "back", "target": "", "cost": 1 }
+      ],
+      "web_path_prefixes": [
+        "instagram.com/direct/t"
+      ],
+      "web_canonical_url": "https://www.instagram.com/direct/inbox/"
+    },
+    {
+      "key": "direct_requests",
+      "display_name": "DM Message Requests",
+      "group": "Direct Messages",
+      "is_modal": true,
+      "match_text": [
+        "Message requests"
+      ],
+      "match_view_ids": [
+        "com.instagram.android:id/pending_threads_spam_rename_banner",
+        "com.instagram.android:id/action_bar_title"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "direct_inbox", "action": "back", "target": "", "cost": 1 }
+      ],
+      "web_path_prefixes": [
+        "instagram.com/direct/requests"
+      ],
+      "web_canonical_url": "https://www.instagram.com/direct/requests/"
+    },
+    {
+      "key": "comments",
+      "display_name": "Comments",
+      "group": "Feed & Discovery",
+      "is_modal": true,
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/comment_overswipe_dismiss_container",
+        "com.instagram.android:id/layout_comment_composer_parent"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "home_feed", "action": "back", "target": "", "cost": 1 }
+      ]
+    },
+    {
+      "key": "notifications",
+      "display_name": "Notifications Feed",
+      "group": "Notifications & Follow Requests",
+      "is_modal": true,
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/activity_feed_root",
+        "com.instagram.android:id/newsfeed_you"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "home_feed", "action": "back", "target": "", "cost": 1 },
+        { "to_surface": "direct_inbox", "action": "deep_link", "target": "instagram://direct-inbox", "cost": 2 }
+      ]
+    },
+    {
+      "key": "notifications_activity",
+      "display_name": "Notifications (with Follow Requests row)",
+      "group": "Notifications & Follow Requests",
+      "is_modal": true,
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/activity_feed_root",
+        "com.instagram.android:id/newsfeed_you"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "home_feed", "action": "back", "target": "", "cost": 1 }
+      ]
+    },
+    {
+      "key": "follow_requests",
+      "display_name": "Follow Requests",
+      "group": "Notifications & Follow Requests",
+      "is_modal": true,
+      "match_text": [
+        "Follow requests"
+      ],
+      "match_view_ids": [
+        "com.instagram.android:id/layout_listview_parent_container",
+        "com.instagram.android:id/action_bar_title"
+      ],
+      "exclude_view_ids": [
+        "com.instagram.android:id/activity_feed_root"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "notifications", "action": "back", "target": "", "cost": 1 }
+      ]
+    },
+    {
+      "key": "suggested_accounts",
+      "display_name": "Suggested Accounts Rows",
+      "group": "UI Elements to Hide",
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/recommended_user_row_content_identifier"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "hide_view_ids": [
+        "com.instagram.android:id/recommended_user_row_content_identifier",
+        "com.instagram.android:id/frame_header"
+      ]
+    },
+    {
+      "key": "profile",
+      "display_name": "All Profiles",
+      "group": "Profiles",
+      "allow_as_redirect_target": true,
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/user_detail_fragment",
+        "com.instagram.android:id/profile_header_container"
+      ],
+      "exclude_view_ids": [
+        "com.instagram.android:id/root_clips_layout",
+        "com.instagram.android:id/reel_viewer_root",
+        "com.instagram.android:id/comment_overswipe_dismiss_container"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "hide_view_ids": [
+        "com.instagram.android:id/profile_tab"
+      ],
+      "redirect_view_ids": [
+        "com.instagram.android:id/direct_tab"
+      ],
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "direct_inbox", "action": "click_view_id", "target": "com.instagram.android:id/direct_tab", "cost": 1 },
+        { "to_surface": "home_feed", "action": "back", "target": "", "cost": 2 }
+      ],
+      "web_canonical_url": "https://www.instagram.com/accounts/edit/"
+    },
+    {
+      "key": "own_profile",
+      "display_name": "Your Own Profile",
+      "group": "Profiles",
+      "allow_as_redirect_target": true,
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/user_detail_fragment",
+        "com.instagram.android:id/profile_header_container"
+      ],
+      "selected_view_ids": [
+        "com.instagram.android:id/profile_tab"
+      ],
+      "exclude_view_ids": [
+        "com.instagram.android:id/profile_header_follow_button",
+        "com.instagram.android:id/profile_header_user_action_follow_button",
+        "com.instagram.android:id/root_clips_layout",
+        "com.instagram.android:id/reel_viewer_root"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "hide_view_ids": [
+        "com.instagram.android:id/profile_tab"
+      ],
+      "redirect_view_ids": [
+        "com.instagram.android:id/direct_tab"
+      ],
+      "nav_edges": [
+        { "to_surface": "direct_inbox", "action": "click_view_id", "target": "com.instagram.android:id/direct_tab", "cost": 1 },
+        { "to_surface": "home_feed", "action": "click_view_id", "target": "com.instagram.android:id/feed_tab", "cost": 1 }
+      ]
+    },
+    {
+      "key": "other_profile",
+      "display_name": "Other Accounts' Profiles",
+      "group": "Profiles",
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/profile_header_follow_button",
+        "com.instagram.android:id/profile_header_user_action_follow_button"
+      ],
+      "exclude_view_ids": [
+        "com.instagram.android:id/root_clips_layout",
+        "com.instagram.android:id/reel_viewer_root",
+        "com.instagram.android:id/comment_overswipe_dismiss_container"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "direct_inbox", "action": "click_view_id", "target": "com.instagram.android:id/direct_tab", "cost": 1 },
+        { "to_surface": "home_feed", "action": "back", "target": "", "cost": 1 }
+      ]
+    },
+    {
+      "key": "create",
+      "display_name": "Create & Camera",
+      "group": "Feed & Discovery",
+      "is_modal": true,
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/quick_capture_root_container",
+        "com.instagram.android:id/camera_shutter_button"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "hide_view_ids": [
+        "com.instagram.android:id/action_bar_left_button"
+      ],
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "home_feed", "action": "back", "target": "", "cost": 1 }
+      ]
+    },
+    {
+      "key": "non_dm",
+      "display_name": "Everything except DMs",
+      "group": "Feed & Discovery",
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/main_feed_action_bar",
+        "com.instagram.android:id/root_clips_layout",
+        "com.instagram.android:id/explore_action_bar",
+        "com.instagram.android:id/action_bar_search_edit_text",
+        "com.instagram.android:id/reel_viewer_root",
+        "com.instagram.android:id/user_detail_fragment",
+        "com.instagram.android:id/profile_header_container",
+        "com.instagram.android:id/activity_feed_root",
+        "com.instagram.android:id/layout_listview_parent_container",
+        "com.instagram.android:id/quick_capture_root_container",
+        "com.instagram.android:id/comment_overswipe_dismiss_container"
+      ],
+      "exclude_view_ids": [
+        "com.instagram.android:id/direct_inbox_action_bar",
+        "com.instagram.android:id/direct_thread_header",
+        "com.instagram.android:id/row_thread_composer_edittext"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "redirect_view_ids": [
+        "com.instagram.android:id/direct_tab"
+      ],
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "direct_inbox", "action": "click_view_id", "target": "com.instagram.android:id/direct_tab", "cost": 1 },
+        { "to_surface": "direct_inbox", "action": "deep_link", "target": "instagram://direct-inbox", "cost": 2 }
+      ],
+      "web_path_prefixes": [
+        "instagram.com/reels",
+        "instagram.com/reel",
+        "instagram.com/explore",
+        "instagram.com/stories"
+      ]
+    },
+    {
+      "key": "reels_button",
+      "display_name": "Reels Tab Button",
+      "group": "UI Elements to Hide",
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/clips_tab"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "hide_view_ids": [
+        "com.instagram.android:id/clips_tab"
+      ],
+      "web_hide_selectors": [
+        "a[href='/reels/']",
+        "a[href^='/reels/']"
+      ]
+    },
+    {
+      "key": "explore_button",
+      "display_name": "Explore Tab Button",
+      "group": "UI Elements to Hide",
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/search_tab"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "hide_view_ids": [
+        "com.instagram.android:id/search_tab"
+      ],
+      "web_hide_selectors": [
+        "a[href='/explore/']"
+      ]
+    },
+    {
+      "key": "quick_snap_preview",
+      "display_name": "DM Notes / Quick Snap",
+      "group": "UI Elements to Hide",
+      "match_text": [],
+      "match_view_ids": [
+        "com.instagram.android:id/direct_quick_snap_consumption_preview"
+      ],
+      "activity_classes": [],
+      "require_visible": true,
+      "hide_view_ids": [
+        "com.instagram.android:id/direct_quick_snap_consumption_preview"
+      ]
+    }
+  ],
+  "elements": [
+    {
+      "key": "reels_tab",
+      "display_name": "Reels Tab Button",
+      "group": "Navigation Chrome",
+      "match_view_ids": [
+        "com.instagram.android:id/clips_tab"
+      ],
+      "web_hide_selectors": [
+        "a[href='/reels/']",
+        "a[href^='/reels/']"
+      ],
+      "legacy_surface_key": "reels_button"
+    },
+    {
+      "key": "explore_tab",
+      "display_name": "Explore Tab Button",
+      "group": "Navigation Chrome",
+      "match_view_ids": [
+        "com.instagram.android:id/search_tab"
+      ],
+      "web_hide_selectors": [
+        "a[href='/explore/']"
+      ],
+      "legacy_surface_key": "explore_button"
+    },
+    {
+      "key": "home_reels_card",
+      "display_name": "Reels Inside Home Feed",
+      "group": "Feed Cards",
+      "required_surface_keys": [
+        "home_feed"
+      ],
+      "match_view_ids": [
+        "com.instagram.android:id/clips_media_component",
+        "com.instagram.android:id/row_feed_photo_profile_header"
+      ],
+      "match_text": [
+        "Reels"
+      ],
+      "ancestor_view_ids": [
+        "com.instagram.android:id/zoomable_view_container",
+        "com.instagram.android:id/media_group"
+      ],
+      "nudge_scroll": true,
+      "web_hide_selectors": [
+        "main[role='main'] article:has(a[href*='/reel/'])",
+        "main[role='main'] article:has(a[href*='/reels/'])"
+      ],
+      "web_ancestor_selector": "main[role='main'] article",
+      "web_match_text": [
+        "Reels"
+      ]
+    },
+    {
+      "key": "suggested_posts",
+      "display_name": "Suggested Posts in Feed",
+      "group": "Feed Cards",
+      "required_surface_keys": [
+        "home_feed"
+      ],
+      "match_text": [
+        "Suggested for you"
+      ],
+      "nudge_scroll": true,
+      "web_ancestor_selector": "main[role='main'] article",
+      "web_match_text": [
+        "Suggested for you"
+      ]
+    },
+    {
+      "key": "stories_tray",
+      "display_name": "Stories Tray",
+      "group": "Stories & Reels",
+      "required_surface_keys": [
+        "home_feed"
+      ],
+      "match_view_ids": [
+        "com.instagram.android:id/reels_tray_container"
+      ],
+      "web_hide_selectors": [
+        "div[role='menu'] > div > ul",
+        "[data-pagelet='story_tray']"
+      ],
+      "legacy_surface_key": "stories_tray"
+    },
+    {
+      "key": "dm_notes",
+      "display_name": "DM Notes / Quick Snap",
+      "group": "Direct Messages",
+      "required_surface_keys": [
+        "direct_inbox"
+      ],
+      "match_view_ids": [
+        "com.instagram.android:id/direct_quick_snap_consumption_preview"
+      ],
+      "legacy_surface_key": "quick_snap_preview"
+    }
+  ],
+  "entity_extractors": [
+    {
+      "selector_kind": "profile",
+      "required_surface_keys": [
+        "other_profile",
+        "profile"
+      ],
+      "view_ids": [
+        "com.instagram.android:id/action_bar_title"
+      ],
+      "read_content_desc": true,
+      "strip_prefix": "@",
+      "ignore_values": [
+        "Notifications",
+        "Follow requests",
+        "Search",
+        "Explore",
+        "Reels",
+        "Messages"
+      ]
+    },
+    {
+      "selector_kind": "dm_thread",
+      "required_surface_keys": [
+        "direct_thread"
+      ],
+      "view_ids": [
+        "com.instagram.android:id/header_title",
+        "com.instagram.android:id/header_subtitle"
+      ],
+      "read_content_desc": true,
+      "strip_prefix": "@",
+      "ignore_values": [
+        "Messages",
+        "Requests"
+      ]
+    },
+    {
+      "selector_kind": "story_author",
+      "required_surface_keys": [
+        "stories"
+      ],
+      "view_ids": [
+        "com.instagram.android:id/reel_viewer_title"
+      ],
+      "read_content_desc": false,
+      "strip_prefix": "@",
+      "ignore_values": []
+    }
+  ],
+  "web_entity_rules": [
+    {
+      "selector_kind": "story_author",
+      "hosts": [
+        "instagram.com"
+      ],
+      "required_surface_keys": [
+        "stories"
+      ],
+      "url_path_regex": "^/stories/([^/?#]+)",
+      "capture_group": 1,
+      "strip_prefix": "@",
+      "ignore_values": [
+        "highlights"
+      ]
+    },
+    {
+      "selector_kind": "profile",
+      "hosts": [
+        "instagram.com"
+      ],
+      "url_path_regex": "^/([^/?#]+)",
+      "capture_group": 1,
+      "strip_prefix": "@",
+      "ignore_values": [
+        "reels",
+        "reel",
+        "explore",
+        "direct",
+        "stories",
+        "accounts",
+        "p",
+        "tv",
+        "create",
+        "about",
+        "legal",
+        "developer",
+        "directory"
+      ]
+    }
+  ],
+  "row_hide_rules": [
+    {
+      "surface_key": "direct_inbox",
+      "row_view_ids": [],
+      "after_anchor_text": "Messages",
+      "min_height": 110,
+      "max_height": 260,
+      "entity_kind": "dm_thread",
+      "keep_text_contains": [],
+      "keep_when_surface_excepted": ""
+    },
+    {
+      "surface_key": "notifications",
+      "row_view_ids": [
+        "activity_feed_newsfeed_story_row",
+        "activity_feed_header_row"
+      ],
+      "after_anchor_text": "",
+      "min_height": 0,
+      "max_height": 0,
+      "entity_kind": "",
+      "keep_text_contains": [
+        "Follow requests"
+      ],
+      "keep_when_surface_excepted": "follow_requests"
+    },
+    {
+      "surface_key": "notifications_activity",
+      "row_view_ids": [
+        "activity_feed_newsfeed_story_row",
+        "activity_feed_header_row"
+      ],
+      "after_anchor_text": "",
+      "min_height": 0,
+      "max_height": 0,
+      "entity_kind": "",
+      "keep_text_contains": [
+        "Follow requests"
+      ],
+      "keep_when_surface_excepted": "follow_requests"
+    }
+  ],
+  "notification_patterns": [
+    {
+      "category_key": "follow_requests",
+      "display_name": "Follow Requests & New Followers",
+      "channel_ids": [
+        "ig_private_user_follow_request",
+        "ig_new_followers",
+        "ig_connections"
+      ],
+      "text_contains": [
+        "requested to follow",
+        "started following"
+      ],
+      "extract_sender": true
+    },
+    {
+      "category_key": "direct_message",
+      "display_name": "Direct Messages",
+      "channel_ids": [
+        "ig_direct",
+        "ig_direct_video_chat"
+      ],
+      "text_contains": [
+        "sent a message",
+        "sent a photo",
+        "sent a reel"
+      ],
+      "extract_sender": true
+    },
+    {
+      "category_key": "direct_requests",
+      "display_name": "Message Requests",
+      "channel_ids": [
+        "ig_direct_requests"
+      ],
+      "text_contains": [
+        "wants to send you a message"
+      ],
+      "extract_sender": true
+    },
+    {
+      "category_key": "likes",
+      "display_name": "Likes & Views",
+      "channel_ids": [
+        "ig_likes",
+        "ig_comment_likes",
+        "ig_likes_and_comments_on_photos_of_you",
+        "ig_view_counts"
+      ],
+      "text_contains": [
+        "liked your"
+      ],
+      "extract_sender": true
+    },
+    {
+      "category_key": "comments",
+      "display_name": "Comments & Mentions",
+      "channel_ids": [
+        "ig_heads_up_comments",
+        "ig_mentions_in_bio",
+        "ig_photos_of_you"
+      ],
+      "text_contains": [
+        "commented:",
+        "mentioned you",
+        "tagged you"
+      ],
+      "extract_sender": true
+    },
+    {
+      "category_key": "stories_and_live",
+      "display_name": "Stories & Live Videos",
+      "channel_ids": [
+        "ig_live_videos",
+        "ig_first_posts_and_stories",
+        "ig_highlights"
+      ],
+      "text_contains": [
+        "went live",
+        "added to their story"
+      ],
+      "extract_sender": true
+    },
+    {
+      "category_key": "reels_and_suggested",
+      "display_name": "Suggestions & Reminders",
+      "channel_ids": [
+        "ig_product_announcements",
+        "ig_friends_on_instagram",
+        "ig_heads_up_reminders_with_vibrations",
+        "ig_shopping_drops",
+        "ig_other"
+      ],
+      "text_contains": [
+        "suggested",
+        "reel"
+      ],
+      "extract_sender": false
+    }
+  ],
+  "choices": [
+    { "key": "reels", "label": "Reels" },
+    { "key": "home_feed", "label": "Home Feed" },
+    { "key": "explore", "label": "Explore" },
+    { "key": "search", "label": "Search" },
+    { "key": "stories", "label": "Stories Viewer" },
+    { "key": "stories_tray", "label": "Stories Tray (hide)" },
+    { "key": "direct", "label": "All Direct Messages" },
+    { "key": "direct_inbox", "label": "DM Inbox List (row filter)" },
+    { "key": "direct_thread", "label": "DM Conversations" },
+    { "key": "direct_requests", "label": "DM Message Requests" },
+    { "key": "comments", "label": "Comments" },
+    { "key": "notifications_activity", "label": "Notifications Feed" },
+    { "key": "follow_requests", "label": "Follow Requests" },
+    { "key": "suggested_accounts", "label": "Suggested Accounts (hide)" },
+    { "key": "own_profile", "label": "Your Own Profile" },
+    { "key": "other_profile", "label": "Other Accounts' Profiles" },
+    { "key": "profile", "label": "All Profiles" },
+    { "key": "create", "label": "Create & Camera" },
+    { "key": "non_dm", "label": "Everything except DMs (DM-only)" },
+    { "key": "reels_button", "label": "Reels Tab Button (hide)" },
+    { "key": "explore_button", "label": "Explore Tab Button (hide)" },
+    { "key": "quick_snap_preview", "label": "DM Notes / Quick Snap (hide)" }
+  ]
+}

@@ -1,0 +1,4 @@
+decision = "block"
+flow = "qs-vpn"
+surface = "qs-vpn"
+skin = "sdk_gphone64_x86_64"

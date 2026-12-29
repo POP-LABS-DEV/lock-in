@@ -1,0 +1,182 @@
+syntax = "proto3";
+
+package lockin.policy.v1;
+
+import "lockin/policy/v1/context.proto";
+import "lockin/policy/v1/event.proto";
+import "lockin/policy/v1/flow.proto";
+import "lockin/policy/v1/response.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "SimulationProto";
+option java_package = "dev.lockin.proto.policy.v1";
+
+// Now, replay, and scenario share one request. Effects stay in the result.
+enum SimulationMode {
+  SIMULATION_MODE_UNSPECIFIED = 0;
+  SIMULATION_MODE_NOW = 1;
+  SIMULATION_MODE_REPLAY = 2;
+  SIMULATION_MODE_SCENARIO = 3;
+}
+
+// A fork of policy and state. Nothing here is written to the live store.
+message SimulationRequest {
+  string request_id = 1;
+  SimulationMode mode = 2;
+  int64 draft_epoch = 3;
+  Flow candidate_flow = 4;
+  // Empty adds the candidate. Set it to replace that flow's committed revision.
+  string replace_flow_id = 5;
+  // Encoded RuntimeState the simulator forks. Not a live handle.
+  bytes runtime_wire = 6;
+  repeated Event events = 7;
+  // Replay starts from a complete checkpoint only. False means the caller has none.
+  bool checkpoint_complete = 8;
+  // Known usage at the start. Omitted field 9 means the total is unknown.
+  // A present field 9 is a known snapshot. A zero-length field 9 is a known zero.
+  // Those are different wire values. This does not move the counters through time.
+  // Hypothetical fork input. Not a field of PolicyBundle, EvalContext, or RuntimeState.
+  UsageFork initial_usage = 9;
+  // Elapsed foreground observations. lower_hypothetical_use feeds these to
+  // usage::fold_counters. Nothing adds them onto initial_usage.
+  repeated UsageObservation observations = 10;
+  // Hypothetical "use app X for N minutes". Not a live counter.
+  repeated HypotheticalUse hypothetical_use = 11;
+}
+
+message SimulationResult {
+  string request_id = 1;
+  int64 draft_epoch = 2;
+  // True when the fork started without a complete checkpoint or a required input.
+  bool incomplete = 3;
+  repeated Transition transitions = 4;
+  repeated Diagnostic diagnostics = 5;
+  // One rule whose quota or cooldown had no known usage. Other rules still transition.
+  // This does not set incomplete and is not a known zero. It replaces the whole-request
+  // usage halt in simulate. simulate.rs is unchanged in this contract.
+  repeated UsageUnknown usage_unknown = 6;
+  // Point events lower_hypothetical_use emitted, in virtual-time order.
+  repeated LoweredPoint lowered = 7;
+}
+
+// Outcome of one pure step. Unspecified is not a hold and not an allow.
+enum TransitionStatus {
+  TRANSITION_STATUS_UNSPECIFIED = 0;
+  TRANSITION_STATUS_APPLIED = 1;
+  TRANSITION_STATUS_REJECTED_STALE = 2;
+  TRANSITION_STATUS_REJECTED_TIME = 3;
+  TRANSITION_STATUS_HELD = 4;
+}
+
+// One pure step. The intents and wake-ups are recorded, not dispatched.
+message Transition {
+  string event_id = 1;
+  int64 at_unix_ms = 2;
+  repeated EffectIntent effects = 3;
+  repeated WakeUp wake_ups = 4;
+  bytes runtime_wire = 5;
+  // Held, rejected, or applied. Unspecified is neither a hold nor an allow.
+  TransitionStatus status = 6;
+  // Compiler and step diagnostics for this step. Not a second rule document.
+  repeated Diagnostic trace = 7;
+}
+
+message EffectIntent {
+  string id = 1;
+  string flow_id = 2;
+  string node_id = 3;
+  int64 at_unix_ms = 4;
+  ResponseStep step = 5;
+}
+
+message WakeUp {
+  string wake_id = 1;
+  int64 at_unix_ms = 2;
+  string reason = 3;
+  int64 scheduled_revision = 4;
+}
+
+// Known counters and continuous use at the start.
+// A present empty message is a known zero. Absence on the request is unknown.
+message UsageFork {
+  repeated UsageCounter counters = 1;
+  // 0 inside a present fork is a known zero stretch, not an unknown stretch.
+  int32 session_minutes = 2;
+  int32 utc_offset_minutes = 3;
+  int32 day_starts_minute = 4;
+}
+
+// Elapsed foreground time fold_counters already accepts as a sample.
+// Not a live activity row and not stored on the runtime.
+message UsageObservation {
+  string app_id = 1;
+  int64 start_unix_ms = 2;
+  int64 foreground_ms = 3;
+}
+
+// Hypothetical. "Use app X for N minutes" is an assumption, not a live counter.
+//
+// lower_hypothetical_use walks the stretch. From the stretch start, take the earliest
+// following cut, append one LoweredPoint, advance virtual time to that cut, and repeat
+// until the stretch end. USAGE_CUT_END is last. One quota point, one wake, and END is
+// not this walk. next_wake returns one timestamp, and transition labels that wake
+// schedule even when the time is a lockout, so the walk does not ask next_wake for
+// the cuts.
+//
+// The next quota cut is the next quota_passes flip after the current virtual time.
+// Gates::quota_passes does not read QuotaPool. QUOTA_POOL_PER_TARGET is not a separate
+// budget in this contract. The lowering must not invent one.
+// The next cooldown cut is the next time ContinuousUse::note stores session_minutes
+// at the gate's use_minutes. The next schedule cut is next_boundary from the current
+// virtual time. The next hold cut is the next lockout deadline from that time.
+// The next reset is the next usage-day edge fold_counters already uses, or the next
+// time ladder::attempt resets. A reset inside the stretch can be followed by another
+// quota cut.
+//
+// Prior minutes are a UsageObservation in that usage day, folded with the stretch
+// clipped to the current virtual time. UsageFork.counters are not a second total and
+// are not incremented. Eighteen minutes already used, then more use against a
+// 20-minute day limit, is a USAGE_CUT_QUOTA at minute 2 of that added use when the
+// stretch continues past it.
+//
+// Each cut calls usage::fold_counters, gate::ContinuousUse::note, and
+// transition::transition with that one point event. transition does not add minutes.
+// preview_now stays a pure call. No commit.
+message HypotheticalUse {
+  string app_id = 1;
+  int64 start_unix_ms = 2;
+  // Hypothetical minutes app_id stays in front.
+  int32 minutes = 3;
+}
+
+// Why virtual time stopped inside one hypothetical stretch.
+enum UsageCut {
+  USAGE_CUT_UNSPECIFIED = 0;
+  USAGE_CUT_START = 1;
+  // Next quota_passes flip after the current virtual time.
+  // Gates::quota_passes does not read QuotaPool. QUOTA_POOL_PER_TARGET is not a
+  // separate budget in this contract. The lowering must not invent one.
+  USAGE_CUT_QUOTA = 2;
+  USAGE_CUT_COOLDOWN = 3;
+  USAGE_CUT_SCHEDULE = 4;
+  USAGE_CUT_HOLD = 5;
+  USAGE_CUT_RESET = 6;
+  // Last. The walk appends this only after every earlier cut.
+  USAGE_CUT_END = 7;
+}
+
+// One point event lower_hypothetical_use hands to transition.
+message LoweredPoint {
+  int64 at_unix_ms = 1;
+  UsageCut cut = 2;
+  // Foreground SelectorHit for start, quota, and cooldown.
+  // ClockBoundary for schedule, hold, and reset.
+  Event event = 3;
+}
+
+// The named rule needed usage and initial_usage was absent. Not a known zero.
+message UsageUnknown {
+  string flow_id = 1;
+  // "usage".
+  string code = 2;
+}

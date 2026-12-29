@@ -1,0 +1,35 @@
+name: lockin_enforcer
+description: Bridge from Flutter to the native enforcer and the Rust policy core.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  fixnum: ^1.1.1
+  flutter:
+    sdk: flutter
+  grpc: ^5.2.0
+  lockin_proto:
+    path: ../lockin_proto
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  pigeon: ^29.1.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.lockin.enforcer
+        pluginClass: LockinEnforcerPlugin
+      linux:
+        dartPluginClass: LockinEnforcerLinux
+      macos:
+        dartPluginClass: LockinEnforcerMacos
+      ios:
+        pluginClass: LockinEnforcerPlugin

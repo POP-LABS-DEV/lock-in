@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lock-In
+Comment=Accountability and device-boundary enforcement
+Exec=/usr/bin/lockin %u
+Icon=lockin
+Categories=Utility;Security;
+StartupWMClass=lockin
+Terminal=false

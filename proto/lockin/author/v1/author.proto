@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+package lockin.author.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "AuthorServiceProto";
+option java_package = "dev.lockin.proto.author.v1";
+
+// Drafts or helps edit rules, and classifies an unrecognized app.
+// Runtime signal values stay on the device.
+service AuthorService {
+  rpc DraftRule(DraftRuleRequest) returns (DraftRuleResponse);
+  rpc AssistFlow(AssistFlowRequest) returns (AssistFlowResponse);
+  rpc ClassifySubject(ClassifySubjectRequest) returns (ClassifySubjectResponse);
+  // Posted speed limit via relay → vendor. Phone never calls the vendor directly.
+  rpc LookupSpeedLimit(LookupSpeedLimitRequest) returns (LookupSpeedLimitResponse);
+}
+
+message InstalledExtension {
+  string id = 1;
+  string version = 2;
+}
+
+message DraftRuleRequest {
+  string sentence = 1;
+  repeated InstalledExtension installed = 2;
+  string current_json = 3;
+  bytes author_ticket = 4;
+  // Optional current rule in Lock-In Flow DSL (.lfl) when editing an existing flow.
+  string current_dsl = 5;
+}
+
+message DraftRuleResponse {
+  string kind = 1;
+  string id = 2;
+  string title = 3;
+  string summary = 4;
+  string rule_json = 5;
+  // Canonical Lock-In Flow DSL (.lfl) source for Flow drafts, editable directly by the user.
+  string rule_dsl = 6;
+}
+
+message AssistFlowRequest {
+  repeated AssistFlowMessage messages = 1;
+  repeated InstalledExtension installed = 2;
+  // Bounded editor projection. Never a policy bundle or runtime state.
+  string draft_context_json = 3;
+  bytes author_ticket = 4;
+  // Optional sanitized Lock-In Flow DSL (.lfl) of the current draft for full-flow AI edits.
+  string current_dsl = 5;
+}
+
+enum AssistFlowRole {
+  ASSIST_FLOW_ROLE_UNSPECIFIED = 0;
+  ASSIST_FLOW_ROLE_USER = 1;
+  ASSIST_FLOW_ROLE_ASSISTANT = 2;
+}
+
+message AssistFlowMessage {
+  AssistFlowRole role = 1;
+  string text = 2;
+}
+
+message AssistFlowResponse {
+  string reply = 1;
+  repeated AssistFlowEdit edits = 2;
+  // Optional validated Lock-In Flow DSL (.lfl) proposed by the assistant.
+  string proposed_dsl = 3;
+}
+
+message AssistFlowEdit {
+  // An editor-local handle listed in draft_context_json; "rule" for Basic or
+  // the title, otherwise the ID of an explicitly supported Advanced node.
+  string handle = 1;
+  oneof change {
+    string title = 2;
+    uint32 quota_minutes = 3;
+    AssistFlowSchedule schedule = 4;
+    AssistFlowTarget add_target = 5;
+    AssistFlowTarget remove_target = 6;
+    AssistFlowAction action = 7;
+  }
+}
+
+message AssistFlowSchedule {
+  uint32 start_minute = 1;
+  uint32 end_minute = 2;
+  repeated uint32 weekdays = 3; // Monday=1, Sunday=7; empty means every day.
+}
+
+enum AssistFlowTargetKind {
+  ASSIST_FLOW_TARGET_KIND_UNSPECIFIED = 0;
+  ASSIST_FLOW_TARGET_KIND_APP = 1;
+  ASSIST_FLOW_TARGET_KIND_HOST = 2;
+}
+
+message AssistFlowTarget {
+  AssistFlowTargetKind kind = 1;
+  string key = 2;
+}
+
+enum AssistFlowAction {
+  ASSIST_FLOW_ACTION_UNSPECIFIED = 0;
+  ASSIST_FLOW_ACTION_BLOCK = 1;
+  ASSIST_FLOW_ACTION_CLOSE = 2;
+}
+
+message ClassifySubjectRequest {
+  string subject = 1;
+  string kind = 2;
+  string store_id = 3;
+  bytes author_ticket = 4;
+}
+
+message ClassifySubjectResponse {
+  string kind = 1;
+  string subject = 2;
+  string store_id = 3;
+  string label = 4;
+  bool block = 5;
+  string reason = 6;
+  string category = 7;
+  // Closed set shared with the phone chips. `category` is the first.
+  repeated string category_ids = 8;
+  // Canonical service IDs from catalog/services.json when the app is a client/frontend for them.
+  repeated string service_ids = 9;
+}
+
+// Coarse query only. Round coords on the phone before send.
+message LookupSpeedLimitRequest {
+  double latitude = 1;
+  double longitude = 2;
+  // Degrees, 0 when unknown.
+  float bearing_deg = 3;
+  bytes author_ticket = 4;
+}
+
+message LookupSpeedLimitResponse {
+  // False when the vendor key is missing, the call failed, or the limit is unknown.
+  bool known = 1;
+  int32 limit_kmh = 2;
+}

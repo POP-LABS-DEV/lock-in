@@ -1,0 +1,61 @@
+[package]
+name = "lockin-crypto"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["verify"]
+verify = []
+admin = ["dep:lockin-proto", "dep:tokio", "dep:tonic", "lockin-proto/grpc"]
+meta = ["dep:chacha20poly1305"]
+full = [
+    "verify",
+    "meta",
+    "dep:argon2",
+    "dep:hkdf",
+    "dep:kem",
+    "dep:ml-kem",
+    "dep:serde_json",
+    "dep:x25519-dalek",
+]
+
+[dependencies]
+lockin-proto = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true }
+tonic = { workspace = true, optional = true }
+argon2 = { version = "0.5", optional = true }
+chacha20poly1305 = { version = "0.10", optional = true, features = ["std"] }
+data-encoding = "2"
+ed25519-dalek = { version = "3", features = ["rand_core", "zeroize"] }
+hkdf = { version = "0.12", optional = true }
+ml-kem = { version = "0.2", optional = true }
+rand = "0.8.5"
+serde_json = { version = "1", optional = true }
+sha2 = "0.10"
+subtle = "2"
+thiserror.workspace = true
+kem = { version = "=0.3.0-pre.0", optional = true }
+x25519-dalek = { version = "3", optional = true, features = ["static_secrets", "zeroize"] }
+zeroize = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+proptest = "1"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "lockin-admin"
+path = "src/bin/lockin-admin.rs"
+
+[[bin]]
+name = "lockin-envelope"
+path = "src/bin/lockin-envelope.rs"
+required-features = ["full"]
+
+[[bin]]
+name = "lockin-release-sign"
+path = "src/bin/lockin-release-sign.rs"

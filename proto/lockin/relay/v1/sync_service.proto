@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package lockin.relay.v1;
+
+import "lockin/relay/v1/relay.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "SyncServiceProto";
+option java_package = "dev.lockin.proto.relay.v1";
+
+service SyncService {
+  // To a partner. Holds an encrypted buddy.v1.AccountabilityPayload.
+  rpc PutBlob(PutBlobRequest) returns (PutBlobResponse);
+  rpc ListBlobs(ListBlobsRequest) returns (ListBlobsResponse);
+  // To this account's own devices. Holds an encrypted sync.v1.PolicyBundle.
+  rpc PutSelfBlob(PutSelfBlobRequest) returns (PutSelfBlobResponse);
+  rpc GetSelfBlob(GetSelfBlobRequest) returns (GetSelfBlobResponse);
+  // Namespaced E2EE account state blobs ("buddy_vault", "runtime_state", "usage:<day>", "asset:<sha256>").
+  rpc PutStateBlob(PutStateBlobRequest) returns (PutStateBlobResponse);
+  rpc GetStateBlob(GetStateBlobRequest) returns (GetStateBlobResponse);
+  // Real-time server push stream notifying linked devices whenever account ciphertext changes.
+  rpc WatchAccount(WatchAccountRequest) returns (stream WatchAccountResponse);
+}
+
+message StoredBlob {
+  string blob_id = 1;
+  string partnership_id = 2;
+  string from_device_id = 3;
+  SealedEnvelope envelope = 4;
+  int64 stored_at_unix_ms = 5;
+}
+
+message PutBlobRequest {
+  string partnership_id = 1;
+  SealedEnvelope envelope = 2;
+}
+
+message PutBlobResponse {
+  string blob_id = 1;
+}
+
+message ListBlobsRequest {
+  string partnership_id = 1;
+  int64 since_unix_ms = 2;
+}
+
+message ListBlobsResponse {
+  repeated StoredBlob blobs = 1;
+}
+
+message PutSelfBlobRequest {
+  SealedEnvelope envelope = 1;
+  // Compare-and-swap so two devices cannot silently overwrite each other.
+  int64 expected_version = 2;
+}
+
+message PutSelfBlobResponse {
+  int64 version = 1;
+}
+
+message GetSelfBlobRequest {}
+
+message GetSelfBlobResponse {
+  SealedEnvelope envelope = 1;
+  int64 version = 2;
+  string from_device_id = 3;
+}
+
+message PutStateBlobRequest {
+  string namespace = 1;
+  SealedEnvelope envelope = 2;
+  int64 expected_version = 3;
+}
+
+message PutStateBlobResponse {
+  int64 version = 1;
+}
+
+message GetStateBlobRequest {
+  string namespace = 1;
+}
+
+message GetStateBlobResponse {
+  SealedEnvelope envelope = 1;
+  int64 version = 2;
+  string from_device_id = 3;
+}
+
+enum AccountChangeKind {
+  ACCOUNT_CHANGE_KIND_UNSPECIFIED = 0;
+  ACCOUNT_CHANGE_KIND_SELF_BLOB = 1;
+  ACCOUNT_CHANGE_KIND_STATE_BLOB = 2;
+  ACCOUNT_CHANGE_KIND_BUDDY_BLOB = 3;
+  ACCOUNT_CHANGE_KIND_KEY_TRANSFER = 4;
+  ACCOUNT_CHANGE_KIND_DEVICE_LIST = 5;
+  ACCOUNT_CHANGE_KIND_EMERGENCY = 6;
+}
+
+message WatchAccountRequest {}
+
+message WatchAccountResponse {
+  AccountChangeKind kind = 1;
+  string namespace = 2;
+  int64 version = 3;
+  string from_device_id = 4;
+  int64 at_unix_ms = 5;
+}

@@ -1,0 +1,29 @@
+[Unit]
+Description=Lock-In blind relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=lockin
+Group=lockin
+Environment=LOCKIN_STATE_DIR=/var/lib/lockin
+Environment=LOCKIN_RELAY_ADDR=127.0.0.1:8790
+Environment=LOCKIN_ATTEST=off
+EnvironmentFile=-/etc/lockin/relay.env
+ExecStart=/usr/local/bin/lockin-relay
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6
+SystemCallFilter=@system-service
+UMask=0027
+ReadWritePaths=/var/lib/lockin
+
+[Install]
+WantedBy=multi-user.target

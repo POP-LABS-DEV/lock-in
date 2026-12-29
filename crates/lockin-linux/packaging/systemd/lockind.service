@@ -1,0 +1,22 @@
+[Unit]
+Description=Lock-In v2 Linux Enforcer Daemon
+After=network-online.target systemd-user-sessions.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/lockind
+ExecStopPost=/usr/lib/lockin/lockind-stop-post.sh
+Restart=always
+RestartSec=2
+LimitNOFILE=65536
+Environment=MALLOC_ARENA_MAX=2
+StateDirectory=lockin
+StateDirectoryMode=0755
+RuntimeDirectory=lockin
+RuntimeDirectoryMode=0755
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW CAP_KILL CAP_LINUX_IMMUTABLE CAP_DAC_OVERRIDE CAP_SETUID CAP_SETGID CAP_SYS_PTRACE
+NoNewPrivileges=no
+
+[Install]
+WantedBy=multi-user.target

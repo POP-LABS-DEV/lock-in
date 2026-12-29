@@ -1,0 +1,298 @@
+syntax = "proto3";
+
+package lockin.browser.v1;
+
+import "lockin/builtin/v1/phone_ui.proto";
+import "lockin/detect/v1/detection.proto";
+import "lockin/extension/v1/selector.proto";
+import "lockin/policy/v1/flow.proto";
+import "lockin/policy/v1/verdict.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "WireProto";
+option java_package = "dev.lockin.proto.browser.v1";
+
+// Browser extension to the device host. JSON over native messaging, binary over the loopback socket.
+message ExtensionToHost {
+  string request_id = 1;
+  oneof kind {
+    BrowserHello hello = 2;
+    BrowserHeartbeat heartbeat = 3;
+    PolicyPull policy_pull = 4;
+    PageCheck page_check = 5;
+    PageUsage usage = 6;
+    PageMedia media = 7;
+    CapabilityReport capability_report = 8;
+    ActionStatusReport action_status = 9;
+    ViewportCaptureResult viewport_capture_result = 10;
+    ScreenBlockResult screen_block_result = 11;
+    PageBlockResult page_block_result = 12;
+    NightRouteRequest night_route_request = 13;
+    FrontendDetected frontend_detected = 14;
+    AppSignalReport app_signal = 15;
+    BrowserProxyReport proxy_report = 16;
+    NetworkControlRequest network_control = 17;
+  }
+}
+
+message HostToExtension {
+  string request_id = 1;
+  oneof kind {
+    BrowserWelcome welcome = 2;
+    PolicyPush policy_push = 3;
+    PageCheckResult page_check_result = 4;
+    LockStatePush lock_state = 5;
+    ViewportCaptureRequest viewport_capture = 6;
+    ScreenBlockRequest screen_block = 7;
+    NightRecheck night_recheck = 8;
+    NetworkControlResult network_control_result = 9;
+  }
+}
+
+// Other enabled add-ons that can take over the browser proxy.
+message BrowserProxyReport {
+  repeated string proxy_extension_ids = 1;
+  bool controlled_by_other = 2;
+}
+
+// Popup request. Protected actions open Lock-In instead of running here.
+message NetworkControlRequest {
+  // status, start, activate, direct, or open.
+  string action = 1;
+  string upstream_id = 2;
+  string route = 3;
+}
+
+message NetworkServer {
+  string id = 1;
+  string name = 2;
+}
+
+message NetworkControlResult {
+  bool ok = 1;
+  string reason = 2;
+  bool running = 3;
+  string active_upstream_id = 4;
+  repeated NetworkServer servers = 5;
+}
+
+// Desktop-only actions; neither message changes policy.
+message NightRouteRequest {}
+message NightRecheck {}
+
+message FrontendDetected {
+  string url = 1;
+  string host = 2;
+  string service_id = 3;
+  string frontend = 4;
+  int32 tab_id = 5;
+}
+
+message ServiceHostGroup {
+  string service_id = 1;
+  repeated string canonical_hosts = 2;
+  repeated string alias_hosts = 3;
+}
+
+message BrowserHello {
+  string app_id = 1;
+  string extension_version = 2;
+  string user_agent = 3;
+  // Only on the loopback transport. Lock-In shows it when it opens the pairing page.
+  bytes pairing_token = 4;
+}
+
+message BrowserWelcome {
+  string device_id = 1;
+  int32 heartbeat_seconds = 2;
+}
+
+message BrowserHeartbeat {
+  uint64 nonce = 1;
+}
+
+message PolicyPull {
+  int64 since_revision = 1;
+}
+
+// Only the flows with web selectors, so the extension can answer most checks without a round trip.
+message PolicyPush {
+  int64 revision = 1;
+  repeated lockin.policy.v1.Flow flows = 2;
+  bool locked = 3;
+  bool force_safe_search = 4;
+  bool youtube_restricted_mode = 5;
+  bool require_private_browsing = 6;
+  repeated PageAction page_actions = 7;
+  repeated ServiceHostGroup service_hosts = 8;
+  repeated WebAppPack web_app_packs = 9;
+}
+
+// Compact browser projection of an enabled SocialApp ExtensionPack.
+message WebAppPack {
+  string extension_id = 1;
+  string display_name = 2;
+  repeated string hosts = 3;
+  string default_redirect_surface = 4;
+  repeated WebSurfaceRule surfaces = 5;
+  repeated lockin.builtin.v1.WebEntityRule entity_rules = 6;
+  repeated lockin.builtin.v1.WebControlPattern controls = 7;
+  repeated lockin.builtin.v1.CallSignalPattern call_signals = 8;
+}
+
+message WebSurfaceRule {
+  string key = 1;
+  repeated string web_path_prefixes = 2;
+  string web_canonical_url = 3;
+  bool is_modal = 4;
+}
+
+// Constrained page action: hide, remove, filter cards, or apply a web control on an origin.
+message PageAction {
+  string id = 1;
+  string origin = 2; // e.g. "https://youtube.com"
+  int64 revision = 3;
+  int64 expires_at_unix_ms = 4;
+  oneof action {
+    HideElement hide = 10;
+    RemoveElement remove = 11;
+    FilterCards filter_cards = 12;
+    ApplyControl control = 13;
+  }
+}
+
+message HideElement {
+  string selector = 1;
+  string ancestor_selector = 2;
+  repeated string match_text = 3;
+  repeated string path_prefixes = 4;
+}
+
+message RemoveElement {
+  string selector = 1;
+}
+
+// Hides feed/list/search cards whose extracted entity key matches (or does not match in allowlist mode).
+message FilterCards {
+  string extension_id = 1;
+  string entity_kind = 2;
+  string card_selector = 3;
+  repeated string entity_selectors = 4;
+  string entity_attr = 5;
+  string entity_regex = 6;
+  string strip_prefix = 7;
+  bool allowlist_mode = 8;
+  repeated string keys = 9;
+  repeated string required_path_prefixes = 10;
+}
+
+// Activates a declarative web auto-control on matching hosts/surfaces.
+message ApplyControl {
+  string extension_id = 1;
+  string control_key = 2;
+  lockin.builtin.v1.WebControlKind control_kind = 3;
+  repeated string path_prefixes = 4;
+  map<string, string> params = 5;
+}
+
+// Live browser-detected signal fact (for example Discord Web voice call active/inactive).
+message AppSignalReport {
+  string extension_id = 1;
+  string signal_prefix = 2;
+  bool active = 3;
+  string target = 4;
+  int64 elapsed_ms = 5;
+  int64 at_unix_ms = 6;
+}
+
+// Extension reports capability status to host.
+message CapabilityReport {
+  string extension_version = 1;
+  bool private_browsing_supported = 2;
+  bool private_browsing_granted = 3;
+  bool dnr_supported = 4;
+  bool dnr_with_host_access = 5;
+  bool offscreen_documents = 6;
+  repeated string unsupported_actions = 7; // action IDs that failed
+  // True when tabs.captureVisibleTab exists (browser screen-watch path).
+  bool viewport_capture = 8;
+  // This extension can cover a Night-blocked tab in place and recheck it.
+  bool night_cover = 9;
+}
+
+// Host asks the extension for a JPEG of the visible tab (browsers only).
+message ViewportCaptureRequest {
+  int32 tab_hint = 1;
+  int32 max_edge_px = 2;
+  int32 jpeg_quality = 3;
+}
+
+// Extension reply. jpeg_bytes are on-device enforcement only; never telemetry.
+message ViewportCaptureResult {
+  bool ok = 1;
+  string mime = 2;
+  int32 width = 3;
+  int32 height = 4;
+  bytes jpeg_bytes = 5;
+  string error = 6;
+}
+
+// Ask the browser extension to redirect the tab that supplied a viewport capture.
+message ScreenBlockRequest {
+  string viewport_request_id = 1;
+  string flow_id = 2;
+  string headline = 3;
+  string detail = 4;
+}
+
+message ScreenBlockResult {
+  bool redirected = 1;
+  string reason = 2;
+}
+
+// Extension confirms or rejects a URL/keyword block redirect initiated by navigation policy.
+message PageBlockResult {
+  string flow_id = 1;
+  bool redirected = 2;
+  string reason = 3;
+}
+
+// Extension reports page action application status.
+message ActionStatusReport {
+  string action_id = 1;
+  bool supported = 2;
+  string error = 3;
+}
+
+message PageCheck {
+  string url = 1;
+  int32 tab_id = 2;
+  bool top_frame = 3;
+  // DOM/URL-extracted surface and entity selectors observed on the page.
+  repeated lockin.extension.v1.SelectorRef page_selectors = 4;
+}
+
+message PageCheckResult {
+  lockin.policy.v1.Verdict verdict = 1;
+}
+
+message PageUsage {
+  string host = 1;
+  string path = 2;
+  int64 foreground_ms = 3;
+  int64 at_unix_ms = 4;
+  bool is_private = 5;
+}
+
+// Optional page-classifier output. Only detections cross, never content. Android currently uses
+// its on-device screen classifier instead of consuming this message.
+message PageMedia {
+  string url = 1;
+  int32 tab_id = 2;
+  repeated lockin.detect.v1.Detection detections = 3;
+}
+
+message LockStatePush {
+  bool locked = 1;
+  string level_id = 2;
+}

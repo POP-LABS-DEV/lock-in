@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package lockin.commitment.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "ProvisioningProto";
+option java_package = "dev.lockin.proto.commitment.v1";
+
+// What scripts/provision-device-owner and the setup screen report.
+message ProvisioningStatus {
+  repeated ProvisioningStep steps = 1;
+  bool device_owner = 2;
+  bool accessibility_enabled = 3;
+  bool vpn_always_on = 4;
+}
+
+message ProvisioningStep {
+  string id = 1;
+  string title = 2;
+  // Plain explanation of why this step exists.
+  string detail = 3;
+  ProvisioningStepState state = 4;
+  // The command the script runs, shown so the user can run it by hand.
+  string command = 5;
+}
+
+enum ProvisioningStepState {
+  PROVISIONING_STEP_STATE_UNSPECIFIED = 0;
+  PROVISIONING_STEP_STATE_TODO = 1;
+  PROVISIONING_STEP_STATE_DONE = 2;
+  PROVISIONING_STEP_STATE_FAILED = 3;
+  PROVISIONING_STEP_STATE_SKIPPED = 4;
+}

@@ -1,0 +1,5 @@
+kind = "pause"
+decision = "friction"
+flow = "com.example.app"
+surface = "com.example.app"
+seconds = 15

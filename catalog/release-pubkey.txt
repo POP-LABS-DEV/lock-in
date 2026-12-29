@@ -1,0 +1,2 @@
+# Ed25519 public key (64 hex chars) used by Lock-In to verify release.json.sig.
+e1b8057f2fbbce4381cc0ef8380d0ae157af6ebc982e9915ca7e24c8d0783c83

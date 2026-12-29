@@ -1,0 +1,4 @@
+<hierarchy activity="com.android.settings.applications.specialaccess.deviceadmin.DeviceAdminAdd">
+  <node text="Lock-In v2" resource-id="com.android.settings:id/admin_name" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="Deactivate this device admin app" resource-id="com.android.settings:id/action_button" class="android.widget.Button" package="com.android.settings" content-desc="" focused="false" />
+</hierarchy>

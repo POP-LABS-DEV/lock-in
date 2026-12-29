@@ -1,0 +1,7 @@
+kind = "social_app"
+extension_id = "lock-in.extension.social.instagram"
+package = "com.instagram.android"
+decision = "block"
+surface = "follow_requests"
+expected_matches = ["follow_requests", "non_dm"]
+forbidden_matches = ["notifications", "home_feed", "reels", "direct", "explore", "search", "stories", "profile"]

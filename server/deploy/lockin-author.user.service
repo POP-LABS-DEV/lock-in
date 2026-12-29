@@ -1,0 +1,15 @@
+[Unit]
+Description=Lock-In rule author
+After=network-online.target lockin-relay.service
+
+[Service]
+Environment=LOCKIN_STATE_DIR=%h/.local/share/lockin
+Environment=LOCKIN_AUTHOR_ADDR=127.0.0.1:8791
+Environment=LOCKIN_LLM_PROVIDER=fake
+Environment=LOCKIN_RELAY_PUBKEY_FILE=%h/.local/share/lockin/relay.ed25519.pub
+Environment=LOCKIN_AUTHOR_ALLOW_FILE=%h/.local/share/lockin/author-allow.txt
+ExecStart=%h/.local/share/lockin/bin/lockin-author
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,4 @@
+decision = "block"
+flow = "device_admin"
+surface = "device_admin"
+skin = "sdk_gphone64_x86_64"

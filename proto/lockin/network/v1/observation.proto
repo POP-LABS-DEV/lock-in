@@ -1,0 +1,144 @@
+syntax = "proto3";
+
+package lockin.network.v1;
+
+import "lockin/network/v1/policy.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "ObservationProto";
+option java_package = "dev.lockin.proto.network.v1";
+
+// One connection the netcore saw, attributed to an app.
+message NetworkFlow {
+  int64 at_unix_ms = 1;
+  uint32 uid = 2;
+  string app_id = 3;
+  Transport transport = 4;
+  string sni = 5;
+  // The name Lock-In resolved to this address. Empty when Lock-In never resolved it.
+  string resolved_name = 6;
+  bytes destination_ip = 7;
+  uint32 destination_port = 8;
+  FlowOutcome outcome = 9;
+}
+
+enum Transport {
+  TRANSPORT_UNSPECIFIED = 0;
+  TRANSPORT_TCP = 1;
+  TRANSPORT_UDP = 2;
+  TRANSPORT_QUIC = 3;
+}
+
+enum FlowOutcome {
+  FLOW_OUTCOME_UNSPECIFIED = 0;
+  FLOW_OUTCOME_ALLOWED = 1;
+  FLOW_OUTCOME_BLOCKED = 2;
+  FLOW_OUTCOME_BYPASS_BLOCKED = 3;
+}
+
+message BypassAttempt {
+  int64 at_unix_ms = 1;
+  string app_id = 2;
+  BypassKind kind = 3;
+  bytes destination_ip = 4;
+  uint32 destination_port = 5;
+}
+
+enum BypassKind {
+  BYPASS_KIND_UNSPECIFIED = 0;
+  BYPASS_KIND_UNRESOLVED_DESTINATION = 1;
+  BYPASS_KIND_NO_SNI = 2;
+  // Encrypted ClientHello (extension 0xfe0d). Outer SNI is not a reason to allow.
+  BYPASS_KIND_ECH = 3;
+  BYPASS_KIND_VPN_DOWN = 4;
+  BYPASS_KIND_UPSTREAM_UNSIGNED = 5;
+  // A split ClientHello was held and expired or overflowed before a name was known.
+  BYPASS_KIND_CLIENT_HELLO_TIMEOUT = 6;
+  // A browser connected to a VPN or proxy add-on server while that block is on.
+  BYPASS_KIND_BROWSER_VPN = 7;
+}
+
+// How a Linux packet was attributed. Policy still uses binary_name and desktop_id.
+enum AttributionKind {
+  ATTRIBUTION_KIND_UNSPECIFIED = 0;
+  ATTRIBUTION_KIND_DESKTOP_APP = 1;
+  ATTRIBUTION_KIND_CLI_TOOL = 2;
+  ATTRIBUTION_KIND_RUNTIME = 3;
+  ATTRIBUTION_KIND_UID_ONLY = 4;
+  ATTRIBUTION_KIND_UNIDENTIFIED = 5;
+  ATTRIBUTION_KIND_NON_SOCKET = 6;
+}
+
+// Which filter path produced a blocked row. Does not change the decision.
+enum InspectFilterMode {
+  INSPECT_FILTER_MODE_UNSPECIFIED = 0;
+  INSPECT_FILTER_MODE_FULL_VPN_LIVE = 1;
+  INSPECT_FILTER_MODE_FULL_VPN_DOWN = 2;
+  INSPECT_FILTER_MODE_LOCAL_DIRECT = 3;
+}
+
+// What the TLS parser saw on the inspected segment. Unspecified means not parsed.
+enum TlsParseOutcome {
+  TLS_PARSE_OUTCOME_UNSPECIFIED = 0;
+  TLS_PARSE_OUTCOME_FOUND = 1;
+  TLS_PARSE_OUTCOME_EMPTY_PAYLOAD = 2;
+  TLS_PARSE_OUTCOME_TRUNCATED_CLIENT_HELLO = 3;
+  TLS_PARSE_OUTCOME_ECH_DETECTED = 4;
+  TLS_PARSE_OUTCOME_MALFORMED_TLS = 5;
+  TLS_PARSE_OUTCOME_NOT_TLS = 6;
+}
+
+message NetworkHealth {
+  // What is actually running, which can differ from NetworkPolicy.mode.
+  NetworkMode running_mode = 1;
+  bool upstream_connected = 2;
+  int64 last_handshake_unix_ms = 3;
+  // Empty when healthy. Sent to the buddy when set.
+  string degraded_reason = 4;
+}
+
+// One grouped blocked network request recorded by the VPN session.
+message BlockedRequest {
+  // Domain (DNS question, resolved name, or TLS/QUIC SNI). Empty for raw IP/bypass drops.
+  string host = 1;
+  // Destination IP string (e.g. "203.0.113.10") when available.
+  string destination_ip = 2;
+  uint32 destination_port = 3;
+  uint32 uid = 4;
+  // Originating package name or process id when known.
+  string app_id = 5;
+  Transport transport = 6;
+  FlowOutcome outcome = 7;
+  BypassKind bypass_kind = 8;
+  // Human-readable source that blocked it (e.g. "Site list: ads", "Host rule", "Unresolved IP").
+  string reason = 9;
+  // Last occurrence unix ms.
+  int64 last_at_unix_ms = 10;
+  // Number of blocked hits grouped into this entry.
+  uint32 hit_count = 11;
+  // True when blocked at DNS query time (vs TCP/UDP/QUIC packet time).
+  bool is_dns = 12;
+  // Executable basename. Kept even when desktop_id is also known. Empty on a miss.
+  string binary_name = 13;
+  // Desktop entry id (StartupWMClass or file stem). Empty when there is no desktop app.
+  string desktop_id = 14;
+  AttributionKind attribution_kind = 15;
+  // Human label. Never a raw command line.
+  string display_name = 16;
+  // Sanitized runtime target such as "vite" or "inline". Empty for desktop apps and CLI tools.
+  string safe_target = 17;
+  // Desktop Icon= key. Set only for a desktop app.
+  string icon_key = 18;
+  InspectFilterMode filter_mode = 19;
+  bool is_tcp_syn = 20;
+  bool is_tls_handshake_0x16 = 21;
+  // Handshake type byte when a TLS record was long enough to read it. Absent otherwise.
+  optional uint32 tls_handshake_type = 22;
+  uint32 payload_len = 23;
+  bool remembered_dns_hit = 24;
+  TlsParseOutcome parse_outcome = 25;
+}
+
+message BlockedRequests {
+  repeated BlockedRequest entries = 1;
+}

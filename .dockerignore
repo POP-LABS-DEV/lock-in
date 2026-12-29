@@ -1,0 +1,12 @@
+target/
+.git/
+app/
+v1/
+extensions/
+.dart_tool/
+.vision-models/
+.harness-runs/
+harness/
+journal/
+dev-dumps/
+crash-logs/

@@ -1,0 +1,12 @@
+[[scenario]]
+id = "settings"
+class = "dev.lockin.v2.harness.SettingsTest"
+vectors = ["settings"]
+tags = ["tamper"]
+
+[[scenario]]
+id = "settings"
+class = "dev.lockin.v2.harness.Dup"
+vectors = []
+tags = []
+last = true

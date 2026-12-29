@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package lockin.relay.v1;
+
+import "lockin/relay/v1/relay.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "ShareServiceProto";
+option java_package = "dev.lockin.proto.relay.v1";
+
+// Key shares stay sealed to a buddy. The relay cannot combine them.
+service ShareService {
+  rpc PutShares(PutSharesRequest) returns (PutSharesResponse);
+  rpc RequestRelease(RequestReleaseRequest) returns (RequestReleaseResponse);
+  rpc ListReleaseRequests(ListReleaseRequestsRequest) returns (ListReleaseRequestsResponse);
+  rpc PostReleasedShare(PostReleasedShareRequest) returns (PostReleasedShareResponse);
+  rpc GetReleasedShares(GetReleasedSharesRequest) returns (GetReleasedSharesResponse);
+}
+
+message PutSharesRequest {
+  string partnership_id = 1;
+  SealedEnvelope envelope = 2;
+}
+
+message PutSharesResponse {
+  string share_id = 1;
+}
+
+message RequestReleaseRequest {
+  string partnership_id = 1;
+  SealedEnvelope envelope = 2;
+}
+
+message RequestReleaseResponse {
+  string request_id = 1;
+}
+
+message ReleaseRequest {
+  string request_id = 1;
+  string from_device_id = 2;
+  SealedEnvelope envelope = 3;
+}
+
+message ListReleaseRequestsRequest {
+  string partnership_id = 1;
+}
+
+message ListReleaseRequestsResponse {
+  repeated ReleaseRequest requests = 1;
+}
+
+message PostReleasedShareRequest {
+  string request_id = 1;
+  SealedEnvelope envelope = 2;
+}
+
+message PostReleasedShareResponse {}
+
+message ReleasedShare {
+  string from_device_id = 1;
+  SealedEnvelope envelope = 2;
+}
+
+message GetReleasedSharesRequest {
+  string request_id = 1;
+}
+
+message GetReleasedSharesResponse {
+  repeated ReleasedShare shares = 1;
+}

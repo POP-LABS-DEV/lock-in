@@ -1,0 +1,14 @@
+[Unit]
+Description=Lock-In test buddy (000000 invite)
+After=network-online.target lockin-relay.service
+Wants=lockin-relay.service
+
+[Service]
+Environment=LOCKIN_STATE_DIR=%h/.local/share/lockin
+Environment=LOCKIN_RELAY_ADDR=127.0.0.1:8790
+Environment=LOCKIN_TEST_BUDDY_HTTP=127.0.0.1:8793
+ExecStart=%h/.local/share/lockin/bin/lockin-test-buddy
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

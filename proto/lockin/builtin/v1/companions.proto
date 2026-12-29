@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package lockin.builtin.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "CompanionsProto";
+option java_package = "dev.lockin.proto.builtin.v1";
+
+// Companion extensions publish signals. Flows gate on those signals, so the old per-companion
+// "lock" types are just flows.
+
+// lockin.builtin.context publishes "inside_place" (keyed by place id),
+// "place_dwell_minutes_today" (keyed by place id), "network_connected" (keyed by network id),
+// "unknown_wifi", "network_offline", "bluetooth_connected" (keyed by device id), and "speed_kmh".
+message ContextConfig {
+  repeated Place places = 1;
+  repeated SavedNetwork networks = 2;
+  repeated SavedBluetoothDevice bluetooth = 3;
+  // Speed must hold this long before speed_kmh changes.
+  int32 speed_sustain_seconds = 4;
+}
+
+message Place {
+  string id = 1;
+  string name = 2;
+  double latitude = 3;
+  double longitude = 4;
+  int32 radius_meters = 5;
+}
+
+enum NetworkKind {
+  NETWORK_KIND_UNSPECIFIED = 0;
+  NETWORK_KIND_WIFI = 1;
+  NETWORK_KIND_CELLULAR_ANY = 2;
+  NETWORK_KIND_CELLULAR_SUBSCRIPTION = 3;
+}
+
+message SavedNetwork {
+  string id = 1;
+  string name = 2;
+  string ssid = 3;
+  NetworkKind kind = 4;
+  int32 subscription_id = 5;
+  int32 sim_slot_index = 6;
+  bool is_embedded = 7;
+}
+
+message SavedBluetoothDevice {
+  string id = 1;
+  string name = 2;
+  string address = 3;
+}
+
+// lockin.builtin.animal publishes "kcal_delta" (today's intake minus target).
+message AnimalConfig {
+  string provider_package = 1;
+}
+
+// lockin.builtin.health publishes "active_minutes_window" over window_days.
+message HealthConfig {
+  int32 window_days = 1;
+  int32 min_session_minutes = 2;
+  repeated string activity_kinds = 3;
+}
+
+// lockin.builtin.namida publishes nothing and offers actuators for the Namida music app.
+message NamidaConfig {
+  string app_id = 1;
+  bool audio_only = 2;
+  bool delete_video_downloads = 3;
+}

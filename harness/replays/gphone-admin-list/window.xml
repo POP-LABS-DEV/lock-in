@@ -1,0 +1,5 @@
+<hierarchy activity="com.android.settings.Settings$DeviceAdminSettingsActivity">
+  <node text="" resource-id="" class="android.widget.TextView" package="com.android.settings" content-desc="Device admin apps" focused="false" />
+  <node text="Find My Device" resource-id="" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="Lock-In v2" resource-id="" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+</hierarchy>

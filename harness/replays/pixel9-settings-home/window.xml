@@ -1,0 +1,5 @@
+<hierarchy activity="com.android.settings.homepage.SettingsHomepageActivity">
+  <node text="Caută în setări" resource-id="com.android.settings:id/search_bar_title" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="Rețea și internet" resource-id="android:id/title" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="Aplicații" resource-id="android:id/title" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+</hierarchy>

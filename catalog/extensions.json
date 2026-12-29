@@ -1,0 +1,4564 @@
+{
+  "extensions": [
+    {
+      "id": "lockin.user.browser.firefox",
+      "version": "1",
+      "display_name": "Firefox",
+      "description": "Pages in Firefox. Reads the address bar and supports keyword detection on Firefox UI.",
+      "origin": "user",
+      "class": "browser",
+      "permissions": [
+        "android.permission.INTERNET"
+      ],
+      "package_ids": [
+        "org.mozilla.firefox",
+        "org.mozilla.firefox_beta",
+        "org.mozilla.fenix",
+        "org.mozilla.fenix.debug",
+        "org.mozilla.fenix.nightly",
+        "org.mozilla.fennec",
+        "org.mozilla.fennec_aurora",
+        "org.mozilla.fennec_fdroid",
+        "org.mozilla.focus",
+        "org.mozilla.focus.beta",
+        "org.mozilla.focus.debug",
+        "org.mozilla.focus.nightly",
+        "org.mozilla.klar",
+        "org.mozilla.reference.browser",
+        "org.mozilla.reference.browser.debug",
+        "org.torproject.torbrowser",
+        "org.torproject.torbrowser_alpha",
+        "org.gnu.icecat",
+        "us.spotco.fennec_dos",
+        "io.github.forkmaintainers.iceraven",
+        "com.iode.firefox",
+        "com.cookiejarapps.android.smartcookieweb",
+        "com.qwant.liberty"
+      ],
+      "selectors": [
+        {
+          "kind": "page",
+          "display_name": "Page",
+          "match": "exact",
+          "key_example": ""
+        }
+      ],
+      "surfaces": [
+        {
+          "key": "screen_watch",
+          "display_name": "Firefox UI",
+          "match_text": [],
+          "match_view_ids": [
+            "org.mozilla.firefox:id/mozac_browser_toolbar_url_view",
+            "org.mozilla.firefox:id/toolbar_text",
+            "com.qwant.liberty:id/url_bar_title",
+            "ADDRESSBAR_URL_BOX"
+          ],
+          "activity_classes": []
+        }
+      ],
+      "choices": [
+        {
+          "key": "walk",
+          "label": "URL walk"
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.list.abuse",
+      "version": "1",
+      "display_name": "Abuse",
+      "description": "Deceptive and abusive sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "abuse"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.ads",
+      "version": "1",
+      "display_name": "Ads",
+      "description": "Ad servers.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "ads"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.porn",
+      "version": "1",
+      "display_name": "Adult",
+      "description": "Adult sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "porn"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.crypto",
+      "version": "1",
+      "display_name": "Crypto",
+      "description": "Cryptojacking and crypto scams.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "crypto"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.drugs",
+      "version": "1",
+      "display_name": "Drugs",
+      "description": "Illegal drug sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "drugs"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.facebook",
+      "version": "1",
+      "display_name": "Facebook",
+      "description": "Facebook and Meta.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "facebook"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.fraud",
+      "version": "1",
+      "display_name": "Fraud",
+      "description": "Fraud sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "fraud"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.gambling",
+      "version": "1",
+      "display_name": "Gambling",
+      "description": "Gambling sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "gambling"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.malware",
+      "version": "1",
+      "display_name": "Malware",
+      "description": "Malware sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "malware"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.phishing",
+      "version": "1",
+      "display_name": "Phishing",
+      "description": "Phishing sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "phishing"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.piracy",
+      "version": "1",
+      "display_name": "Piracy",
+      "description": "Piracy sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "piracy"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.ransomware",
+      "version": "1",
+      "display_name": "Ransomware",
+      "description": "Ransomware sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "ransomware"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.redirect",
+      "version": "1",
+      "display_name": "Redirect",
+      "description": "Redirect sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "redirect"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.scam",
+      "version": "1",
+      "display_name": "Scam",
+      "description": "Scam sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "scam"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.tiktok",
+      "version": "1",
+      "display_name": "TikTok",
+      "description": "TikTok sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "tiktok"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.torrent",
+      "version": "1",
+      "display_name": "Torrent",
+      "description": "Torrent sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "torrent"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.tracking",
+      "version": "1",
+      "display_name": "Tracking",
+      "description": "Tracking sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "tracking"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.twitter",
+      "version": "1",
+      "display_name": "Twitter",
+      "description": "Twitter and X.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "twitter"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.basic",
+      "version": "1",
+      "display_name": "Basic",
+      "description": "Starter protection list.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "basic"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.smart-tv",
+      "version": "1",
+      "display_name": "Smart TV",
+      "description": "Smart TV telemetry.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "smart-tv"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.vaping",
+      "version": "1",
+      "display_name": "Vaping",
+      "description": "Vaping sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "vaping"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.whatsapp",
+      "version": "1",
+      "display_name": "WhatsApp",
+      "description": "WhatsApp sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "whatsapp"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.streaming-sites",
+      "version": "1",
+      "display_name": "Streaming Sites",
+      "description": "Movie and video streaming aggregators and servers.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "streaming-sites"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.anime-sites",
+      "version": "1",
+      "display_name": "Anime Sites",
+      "description": "Anime streaming and download sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "anime-sites"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.cartoon-sites",
+      "version": "1",
+      "display_name": "Cartoon Sites",
+      "description": "Cartoon streaming sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "cartoon-sites"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.tv-drama-sites",
+      "version": "1",
+      "display_name": "TV & Drama Sites",
+      "description": "TV series, drama streaming, and film archives.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "tv-drama-sites"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.live-tv-sports",
+      "version": "1",
+      "display_name": "Live TV & Sports",
+      "description": "Live television, sports streams, replays, and IPTV.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "live-tv-sports"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.torrent-sites",
+      "version": "1",
+      "display_name": "Torrent Sites",
+      "description": "Torrent trackers, aggregators, and debrid sites.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "torrent-sites"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.list.download-sites",
+      "version": "1",
+      "display_name": "Download Sites",
+      "description": "Direct download directories and media archives.",
+      "origin": "user",
+      "class": "site_list",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [
+        {
+          "kind": "list",
+          "display_name": "Block site list",
+          "match": "exact",
+          "key_example": "download-sites"
+        }
+      ],
+      "surfaces": [],
+      "choices": []
+    },
+    {
+      "id": "lock-in.extension.browser.chromium",
+      "version": "1",
+      "display_name": "Chromium walk",
+      "description": "Read the address bar in Chromium-class browsers.",
+      "origin": "user",
+      "class": "browser",
+      "permissions": [],
+      "package_ids": [
+        "com.android.chrome",
+        "com.chrome.beta",
+        "com.chrome.canary",
+        "com.chrome.dev",
+        "com.google.android.apps.chrome",
+        "com.google.android.apps.chrome_dev",
+        "com.brave.browser",
+        "com.brave.browser_beta",
+        "com.brave.browser_default",
+        "com.brave.browser_dev",
+        "com.brave.browser_nightly",
+        "com.microsoft.emmx",
+        "com.microsoft.emmx.beta",
+        "com.microsoft.emmx.canary",
+        "com.microsoft.emmx.dev",
+        "com.kiwibrowser.browser",
+        "com.kiwibrowser.browser.dev",
+        "com.vivaldi.browser",
+        "com.vivaldi.browser.snapshot",
+        "com.vivaldi.browser.sopranos",
+        "com.ecosia.android",
+        "com.naver.whale",
+        "com.neeva.app",
+        "com.yandex.browser",
+        "org.chromium.chrome",
+        "org.cromite.cromite",
+        "org.bromite.bromite",
+        "org.bromite.chromium",
+        "org.ungoogled.chromium.stable",
+        "org.ungoogled.chromium.extensions.stable",
+        "org.adblockplus.browser",
+        "org.adblockplus.browser.beta",
+        "org.iron.srware",
+        "org.codeaurora.swe.browser",
+        "app.vanadium.browser",
+        "com.lemurbrowser.exts",
+        "com.lemurbrowser.exts.beta",
+        "net.dezor.browser",
+        "net.quetta.browser",
+        "site.mises.browser",
+        "site.mises.browser_stable"
+      ],
+      "selectors": [
+        {
+          "kind": "page",
+          "display_name": "Page",
+          "match": "exact",
+          "key_example": ""
+        }
+      ],
+      "surfaces": [
+        {
+          "key": "screen_watch",
+          "display_name": "Chromium UI",
+          "match_text": [],
+          "match_view_ids": [
+            "com.android.chrome:id/url_bar"
+          ],
+          "activity_classes": []
+        }
+      ],
+      "choices": [
+        {
+          "key": "walk",
+          "label": "URL walk"
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.browser.samsung",
+      "version": "1",
+      "display_name": "Samsung Internet walk",
+      "description": "Read the address bar in Samsung Internet.",
+      "origin": "user",
+      "class": "browser",
+      "permissions": [],
+      "package_ids": [
+        "com.sec.android.app.sbrowser",
+        "com.sec.android.app.sbrowser.beta"
+      ],
+      "selectors": [
+        {
+          "kind": "page",
+          "display_name": "Page",
+          "match": "exact",
+          "key_example": ""
+        }
+      ],
+      "surfaces": [
+        {
+          "key": "screen_watch",
+          "display_name": "Samsung Internet UI",
+          "match_text": [],
+          "match_view_ids": [
+            "com.sec.android.app.sbrowser:id/location_bar_edit_text",
+            "com.sec.android.app.sbrowser.beta:id/location_bar_edit_text"
+          ],
+          "activity_classes": []
+        }
+      ],
+      "choices": [
+        {
+          "key": "walk",
+          "label": "URL walk"
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.browser.opera",
+      "version": "1",
+      "display_name": "Opera walk",
+      "description": "Read the address bar in Opera.",
+      "origin": "user",
+      "class": "browser",
+      "permissions": [],
+      "package_ids": [
+        "com.opera.browser",
+        "com.opera.browser.beta",
+        "com.opera.mini.native",
+        "com.opera.mini.native.beta"
+      ],
+      "selectors": [
+        {
+          "kind": "page",
+          "display_name": "Page",
+          "match": "exact",
+          "key_example": ""
+        }
+      ],
+      "surfaces": [
+        {
+          "key": "screen_watch",
+          "display_name": "Opera UI",
+          "match_text": [],
+          "match_view_ids": [
+            "com.opera.browser:id/url_field",
+            "com.opera.browser.beta:id/url_field",
+            "com.opera.mini.native:id/url_field",
+            "com.opera.mini.native.beta:id/url_field"
+          ],
+          "activity_classes": []
+        }
+      ],
+      "choices": [
+        {
+          "key": "walk",
+          "label": "URL walk"
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.browser.opera-touch",
+      "version": "1",
+      "display_name": "Opera Touch walk",
+      "description": "Read the address bar in Opera Touch and Opera GX.",
+      "origin": "user",
+      "class": "browser",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [],
+      "surfaces": [],
+      "choices": [
+        {
+          "key": "walk",
+          "label": "URL walk"
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.browser.duckduckgo",
+      "version": "1",
+      "display_name": "DuckDuckGo walk",
+      "description": "Read the address bar in DuckDuckGo.",
+      "origin": "user",
+      "class": "browser",
+      "permissions": [],
+      "package_ids": [
+        "com.duckduckgo.mobile.android"
+      ],
+      "selectors": [
+        {
+          "kind": "page",
+          "display_name": "Page",
+          "match": "exact",
+          "key_example": ""
+        }
+      ],
+      "surfaces": [
+        {
+          "key": "screen_watch",
+          "display_name": "DuckDuckGo UI",
+          "match_text": [],
+          "match_view_ids": [
+            "com.duckduckgo.mobile.android:id/omnibarTextInput",
+            "com.duckduckgo.mobile.android:id/omnibarTextInputBottom"
+          ],
+          "activity_classes": []
+        }
+      ],
+      "choices": [
+        {
+          "key": "walk",
+          "label": "URL walk"
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.browser.jelly",
+      "version": "1",
+      "display_name": "Jelly walk",
+      "description": "Read the address bar in LineageOS Jelly.",
+      "origin": "user",
+      "class": "browser",
+      "permissions": [],
+      "package_ids": [
+        "org.lineageos.jelly"
+      ],
+      "selectors": [
+        {
+          "kind": "page",
+          "display_name": "Page",
+          "match": "exact",
+          "key_example": ""
+        }
+      ],
+      "surfaces": [
+        {
+          "key": "screen_watch",
+          "display_name": "Jelly UI",
+          "match_text": [],
+          "match_view_ids": [
+            "org.lineageos.jelly:id/autoCompleteTextView"
+          ],
+          "activity_classes": []
+        }
+      ],
+      "choices": [
+        {
+          "key": "walk",
+          "label": "URL walk"
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.browser.linux",
+      "version": "1",
+      "display_name": "Linux browser walk",
+      "description": "Linux browsers have no phone address bar. The switch is stored.",
+      "origin": "user",
+      "class": "browser",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [],
+      "surfaces": [],
+      "choices": [
+        {
+          "key": "walk",
+          "label": "URL walk"
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.vision.adult",
+      "version": "1",
+      "display_name": "Adult screen check",
+      "description": "On-device check of what is on screen. One precision at a time.",
+      "origin": "user",
+      "class": "app",
+      "config_type": "lockin.extension.v1.AdultScreenInstall",
+      "permissions": [],
+      "package_id": "",
+      "selectors": [],
+      "surfaces": [],
+      "choices": [
+        {
+          "key": "int8",
+          "label": "int8"
+        },
+        {
+          "key": "fp16",
+          "label": "fp16"
+        },
+        {
+          "key": "fp32",
+          "label": "fp32"
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.chrisalexanderpop.lychnikon",
+      "version": "1",
+      "display_name": "Lychnikon",
+      "description": "Prayer completion from Lychnikon. A rule decides what these facts do.",
+      "origin": "user",
+      "class": "app",
+      "permissions": [],
+      "package_ids": [
+        "com.chrisalexanderpop.lychnikon"
+      ],
+      "selectors": [],
+      "surfaces": [],
+      "choices": [],
+      "signals": [
+        {
+          "id": "morning_done",
+          "display_name": "Morning done",
+          "description": "The morning routine is done for this prayer day.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "morning_enabled",
+          "display_name": "Morning enabled",
+          "description": "The morning routine is on.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "morning_days_since_miss",
+          "display_name": "Days since a missed morning",
+          "description": "Prayer days since the morning routine was still open at 06:00. -1 means that has not happened.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "evening_done",
+          "display_name": "Evening done",
+          "description": "The evening routine is done for this prayer day.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "previous_evening_done",
+          "display_name": "Previous evening done",
+          "description": "The prior prayer day's evening routine is done.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "evening_enabled",
+          "display_name": "Evening enabled",
+          "description": "The evening routine is on.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "evening_days_since_miss",
+          "display_name": "Days since a missed evening",
+          "description": "Prayer days since the evening routine was still open at 06:00. -1 means that has not happened.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "readings_done",
+          "display_name": "Readings done",
+          "description": "Today's readings are done. The day rolls at midnight.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "readings_enabled",
+          "display_name": "Readings enabled",
+          "description": "A current completion snapshot is available.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "readings_days_since_miss",
+          "display_name": "Days since missed readings",
+          "description": "Calendar days since readings were still open at midnight. -1 means that has not happened.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "weekday_prayers_done",
+          "display_name": "Weekday prayers done",
+          "description": "Today's weekday prayers are done.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "weekday_prayers_enabled",
+          "display_name": "Weekday prayers enabled",
+          "description": "Weekday prayers are on for this prayer day.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "weekday_prayers_days_since_miss",
+          "display_name": "Days since missed weekday prayers",
+          "description": "Prayer days since weekday prayers were still open at 06:00. -1 means that has not happened.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "evening_plains_done",
+          "display_name": "Evening plains done",
+          "description": "Today's evening plains are done.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "evening_plains_enabled",
+          "display_name": "Evening plains enabled",
+          "description": "Evening plains are on for this prayer day.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "evening_plains_days_since_miss",
+          "display_name": "Days since missed evening plains",
+          "description": "Prayer days since evening plains were still open at 06:00. -1 means that has not happened.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.health_connect",
+      "version": "1",
+      "display_name": "Health Connect",
+      "description": "Calories and workouts from Health Connect. A rule decides what these facts do.",
+      "origin": "user",
+      "class": "app",
+      "permissions": [],
+      "package_ids": [],
+      "selectors": [],
+      "surfaces": [],
+      "choices": [],
+      "signals": [
+        {
+          "id": "nutrition_kcal_1d",
+          "display_name": "Eaten kcal, 1d",
+          "description": "Kilocalories eaten today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "nutrition_kcal_3d",
+          "display_name": "Eaten kcal, 3d",
+          "description": "Kilocalories eaten over the last 3 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "nutrition_kcal_7d",
+          "display_name": "Eaten kcal, 7d",
+          "description": "Kilocalories eaten over the last 7 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "nutrition_kcal_14d",
+          "display_name": "Eaten kcal, 14d",
+          "description": "Kilocalories eaten over the last 14 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "nutrition_kcal_30d",
+          "display_name": "Eaten kcal, 30d",
+          "description": "Kilocalories eaten over the last 30 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "active_kcal_1d",
+          "display_name": "Active kcal, 1d",
+          "description": "Active kilocalories burned today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "active_kcal_3d",
+          "display_name": "Active kcal, 3d",
+          "description": "Active kilocalories burned over the last 3 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "active_kcal_7d",
+          "display_name": "Active kcal, 7d",
+          "description": "Active kilocalories burned over the last 7 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "active_kcal_14d",
+          "display_name": "Active kcal, 14d",
+          "description": "Active kilocalories burned over the last 14 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "active_kcal_30d",
+          "display_name": "Active kcal, 30d",
+          "description": "Active kilocalories burned over the last 30 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "total_kcal_1d",
+          "display_name": "Total kcal, 1d",
+          "description": "Total kilocalories burned today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "total_kcal_3d",
+          "display_name": "Total kcal, 3d",
+          "description": "Total kilocalories burned over the last 3 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "total_kcal_7d",
+          "display_name": "Total kcal, 7d",
+          "description": "Total kilocalories burned over the last 7 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "total_kcal_14d",
+          "display_name": "Total kcal, 14d",
+          "description": "Total kilocalories burned over the last 14 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "total_kcal_30d",
+          "display_name": "Total kcal, 30d",
+          "description": "Total kilocalories burned over the last 30 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "days_since_workout",
+          "display_name": "Days since a workout",
+          "description": "Calendar days since the last exercise session. -1 means none in the last 30 days.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "workouts_7d",
+          "display_name": "Workouts, 7d",
+          "description": "Exercise sessions in the last 7 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "workouts_14d",
+          "display_name": "Workouts, 14d",
+          "description": "Exercise sessions in the last 14 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "workouts_30d",
+          "display_name": "Workouts, 30d",
+          "description": "Exercise sessions in the last 30 calendar days, including today.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.wearable",
+      "version": "1",
+      "display_name": "Wearable",
+      "description": "Heart rate from a paired Wear OS watch. A rule decides what these facts do.",
+      "origin": "user",
+      "class": "app",
+      "permissions": [],
+      "package_ids": [
+        "chrisalexanderpop.lockin.wear"
+      ],
+      "selectors": [],
+      "surfaces": [],
+      "choices": [],
+      "signals": [
+        {
+          "id": "hr_bpm",
+          "display_name": "Heart rate",
+          "description": "Latest heart-rate sample from the watch.",
+          "type": "int",
+          "unit": "bpm",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "hr_max_15m",
+          "display_name": "Max heart rate, 15m",
+          "description": "Highest heart rate with a sample in the last 15 minutes. 0 when that window is empty.",
+          "type": "int",
+          "unit": "bpm",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "hr_max_60m",
+          "display_name": "Max heart rate, 60m",
+          "description": "Highest heart rate with a sample in the last 60 minutes.",
+          "type": "int",
+          "unit": "bpm",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "sample_age_s",
+          "display_name": "Sample age",
+          "description": "Seconds since the newest heart-rate sample. -1 means none in the last 60 minutes.",
+          "type": "int",
+          "unit": "s",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "watch_linked",
+          "display_name": "Watch linked",
+          "description": "True when a Wear OS node is connected.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.calendar",
+      "version": "1",
+      "display_name": "Calendar",
+      "description": "Broad activity blocks on a separate Actuals calendar, plus gap facts a rule can block on. Phone writes now. Desktop lockind must later write the same calendar with source=phone|desktop.",
+      "origin": "user",
+      "class": "app",
+      "permissions": [],
+      "package_ids": [],
+      "selectors": [],
+      "surfaces": [],
+      "choices": [],
+      "signals": [
+        {
+          "id": "unlogged_minutes_today",
+          "display_name": "Unlogged minutes today",
+          "description": "Blank minutes from day start through now minus grace.",
+          "type": "int",
+          "unit": "min",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "largest_gap_minutes",
+          "display_name": "Largest gap",
+          "description": "Longest unlogged gap today.",
+          "type": "int",
+          "unit": "min",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "minutes_since_last_entry",
+          "display_name": "Minutes since last entry",
+          "description": "Minutes since the last Actuals entry ended. -1 means none today.",
+          "type": "int",
+          "unit": "min",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "unlogged_gap_count",
+          "display_name": "Unlogged gaps",
+          "description": "Gaps at least min_block long.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.driving",
+      "version": "1",
+      "display_name": "Driving",
+      "description": "Speed and posted-limit hold times from GPS. A rule decides what these facts do. Distracted driving is stubbed.",
+      "origin": "user",
+      "class": "app",
+      "permissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      ],
+      "package_ids": [],
+      "selectors": [],
+      "surfaces": [],
+      "choices": [],
+      "signals": [
+        {
+          "id": "speed_kmh",
+          "display_name": "Speed",
+          "description": "Trusted GPS speed in km/h. 0 when GPS is not trusted.",
+          "type": "int",
+          "unit": "km/h",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "gps_ok",
+          "display_name": "GPS ok",
+          "description": "True when the latest fix is trusted for speed.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "trip_active",
+          "display_name": "Trip active",
+          "description": "Speed hysteresis or manual driving override.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "limit_kmh",
+          "display_name": "Posted limit",
+          "description": "Posted speed limit in km/h when known.",
+          "type": "int",
+          "unit": "km/h",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "limit_known",
+          "display_name": "Limit known",
+          "description": "True when a posted limit was resolved.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "over_cap_for_s",
+          "display_name": "Over cap for",
+          "description": "Seconds continuously over the absolute cap plus grace.",
+          "type": "int",
+          "unit": "s",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "over_limit_by_kmh",
+          "display_name": "Over limit by",
+          "description": "km/h over the posted limit after grace. 0 when limit unknown.",
+          "type": "int",
+          "unit": "km/h",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "over_limit_for_s",
+          "display_name": "Over limit for",
+          "description": "Seconds continuously over the posted limit plus grace.",
+          "type": "int",
+          "unit": "s",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "distracted_for_s",
+          "display_name": "Distracted for",
+          "description": "Stub. Seconds of phone use while moving. Always 0 until implemented.",
+          "type": "int",
+          "unit": "s",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "phone_interaction_while_moving",
+          "display_name": "Phone use while moving",
+          "description": "Stub. True when a distraction surface is in use while moving. Always false until implemented.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.com.msob7y.namida",
+      "version": "1",
+      "display_name": "Namida",
+      "description": "Pins Namida YouTube to audio-only via Shizuku, sweeps Downloads (audio-only or none), and lets streaming hosts through VPN DNS while YouTube stays blocked elsewhere.",
+      "origin": "user",
+      "class": "app",
+      "config_type": "lockin.extension.v1.NamidaInstall",
+      "permissions": [],
+      "package_ids": [
+        "com.msob7y.namida"
+      ],
+      "selectors": [],
+      "surfaces": [],
+      "choices": [],
+      "signals": []
+    },
+    {
+      "id": "lock-in.extension.download_protection",
+      "version": "1",
+      "display_name": "Download Protection",
+      "description": "Watches downloads and MediaStore for review. A rule can block while unreviewed or risky files remain. Optional Shizuku elevates library scans.",
+      "origin": "user",
+      "class": "app",
+      "permissions": [],
+      "package_ids": [],
+      "selectors": [],
+      "surfaces": [],
+      "choices": [],
+      "signals": [
+        {
+          "id": "unreviewed_count",
+          "display_name": "Unreviewed downloads",
+          "description": "Files waiting in the review queue.",
+          "type": "int",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "risky_present",
+          "display_name": "Risky file present",
+          "description": "True when any queue item has a restricted-content tag.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "minutes_since_last_ingress",
+          "display_name": "Minutes since last download",
+          "description": "Minutes since the last watched download or MediaStore insert. -1 means none yet.",
+          "type": "int",
+          "unit": "min",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "watcher_ok",
+          "display_name": "Watcher healthy",
+          "description": "Permissions and observers are up. When Use Shizuku is on, Shizuku must be up too.",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.social.instagram",
+      "version": "2",
+      "display_name": "Instagram",
+      "description": "Granular Instagram control across Android and Web: page allowlists with multi-hop navigation, inline Home Reels & Stories hiding, profiles, DMs, Follow Requests, and Android push notifications.",
+      "origin": "user",
+      "class": "social_app",
+      "permissions": [],
+      "package_ids": [
+        "com.instagram.android"
+      ],
+      "web_hosts": [
+        "instagram.com"
+      ],
+      "default_redirect_surface": "direct_inbox",
+      "priority_view_id_hints": [
+        "feed_tab",
+        "clips_tab",
+        "search_tab",
+        "direct_tab",
+        "profile_tab",
+        "reels_tray_container",
+        "root_clips_layout",
+        "clips_viewer_container",
+        "reel_viewer_root",
+        "comment_overswipe_dismiss_container",
+        "quick_capture_root_container",
+        "user_detail_fragment",
+        "profile_header_follow_button",
+        "activity_feed_root",
+        "direct_inbox_action_bar",
+        "direct_thread_header",
+        "header_title",
+        "header_subtitle",
+        "recommended_user_row_content_identifier",
+        "explore_action_bar",
+        "action_bar_search_edit_text",
+        "row_thread_composer_edittext"
+      ],
+      "actuators": [
+        "overlay",
+        "hide_surface",
+        "redirect",
+        "browser_page"
+      ],
+      "selectors": [
+        {
+          "kind": "surface",
+          "display_name": "Instagram page",
+          "match": "exact",
+          "key_example": "reels"
+        },
+        {
+          "kind": "element",
+          "display_name": "Instagram UI element",
+          "match": "exact",
+          "key_example": "home_reels_card"
+        },
+        {
+          "kind": "profile",
+          "display_name": "Instagram account",
+          "match": "exact_ignore_case",
+          "key_example": "username"
+        },
+        {
+          "kind": "dm_thread",
+          "display_name": "DM conversation",
+          "match": "exact_ignore_case",
+          "key_example": "Mom"
+        },
+        {
+          "kind": "story_author",
+          "display_name": "Story account",
+          "match": "exact_ignore_case",
+          "key_example": "username"
+        },
+        {
+          "kind": "notif_category",
+          "display_name": "Push notification type",
+          "match": "exact",
+          "key_example": "likes"
+        },
+        {
+          "kind": "notif_sender",
+          "display_name": "Push notification sender",
+          "match": "exact_ignore_case",
+          "key_example": "Mom"
+        }
+      ],
+      "surfaces": [
+        {
+          "key": "reels",
+          "display_name": "Reels",
+          "group": "Stories & Reels",
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/root_clips_layout",
+            "com.instagram.android:id/clips_viewer_container",
+            "com.instagram.android:id/clips_viewer_view_pager"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "hide_view_ids": [
+            "com.instagram.android:id/clips_tab"
+          ],
+          "redirect_view_ids": [
+            "com.instagram.android:id/direct_tab"
+          ],
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "direct_inbox",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/direct_tab",
+              "cost": 1
+            },
+            {
+              "to_surface": "home_feed",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/feed_tab",
+              "cost": 1
+            },
+            {
+              "to_surface": "own_profile",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/profile_tab",
+              "cost": 1
+            },
+            {
+              "to_surface": "*",
+              "action": "back",
+              "target": "",
+              "cost": 2
+            }
+          ],
+          "web_path_prefixes": [
+            "instagram.com/reels",
+            "instagram.com/reel"
+          ],
+          "web_canonical_url": "https://www.instagram.com/reels/",
+          "web_hide_selectors": [
+            "a[href='/reels/']",
+            "a[href^='/reels/']"
+          ]
+        },
+        {
+          "key": "home_feed",
+          "display_name": "Home Feed",
+          "group": "Feed & Discovery",
+          "allow_as_redirect_target": true,
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/main_feed_action_bar",
+            "com.instagram.android:id/reels_tray_container"
+          ],
+          "selected_view_ids": [
+            "com.instagram.android:id/feed_tab"
+          ],
+          "exclude_view_ids": [
+            "com.instagram.android:id/activity_feed_root",
+            "com.instagram.android:id/reel_viewer_root",
+            "com.instagram.android:id/quick_capture_root_container",
+            "com.instagram.android:id/comment_overswipe_dismiss_container",
+            "com.instagram.android:id/root_clips_layout",
+            "com.instagram.android:id/layout_listview_parent_container"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "hide_view_ids": [
+            "com.instagram.android:id/feed_tab"
+          ],
+          "redirect_view_ids": [
+            "com.instagram.android:id/direct_tab"
+          ],
+          "nav_edges": [
+            {
+              "to_surface": "direct_inbox",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/direct_tab",
+              "cost": 1
+            },
+            {
+              "to_surface": "own_profile",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/profile_tab",
+              "cost": 1
+            },
+            {
+              "to_surface": "explore",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/search_tab",
+              "cost": 1
+            }
+          ],
+          "deep_link_uris": [
+            "instagram://mainfeed"
+          ],
+          "web_path_prefixes": [
+            "instagram.com/"
+          ],
+          "web_canonical_url": "https://www.instagram.com/",
+          "web_hide_selectors": [
+            "main[role='main'] article"
+          ]
+        },
+        {
+          "key": "explore",
+          "display_name": "Explore",
+          "group": "Feed & Discovery",
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/explore_action_bar",
+            "com.instagram.android:id/grid_card_layout_container"
+          ],
+          "exclude_view_ids": [
+            "com.instagram.android:id/action_bar_button_back",
+            "com.instagram.android:id/root_clips_layout",
+            "com.instagram.android:id/comment_overswipe_dismiss_container",
+            "com.instagram.android:id/reel_viewer_root"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "hide_view_ids": [
+            "com.instagram.android:id/search_tab"
+          ],
+          "redirect_view_ids": [
+            "com.instagram.android:id/direct_tab"
+          ],
+          "nav_edges": [
+            {
+              "to_surface": "direct_inbox",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/direct_tab",
+              "cost": 1
+            },
+            {
+              "to_surface": "home_feed",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/feed_tab",
+              "cost": 1
+            },
+            {
+              "to_surface": "own_profile",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/profile_tab",
+              "cost": 1
+            }
+          ],
+          "web_path_prefixes": [
+            "instagram.com/explore"
+          ],
+          "web_canonical_url": "https://www.instagram.com/explore/",
+          "web_hide_selectors": [
+            "a[href='/explore/']"
+          ]
+        },
+        {
+          "key": "search",
+          "display_name": "Search",
+          "group": "Feed & Discovery",
+          "is_modal": true,
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/action_bar_search_edit_text"
+          ],
+          "exclude_view_ids": [
+            "com.instagram.android:id/explore_action_bar",
+            "com.instagram.android:id/root_clips_layout"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "redirect_view_ids": [
+            "com.instagram.android:id/direct_tab"
+          ],
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "direct_inbox",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/direct_tab",
+              "cost": 1
+            },
+            {
+              "to_surface": "explore",
+              "action": "back",
+              "target": "",
+              "cost": 2
+            }
+          ]
+        },
+        {
+          "key": "stories",
+          "display_name": "Stories Viewer",
+          "group": "Stories & Reels",
+          "is_modal": true,
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/reel_viewer_root",
+            "com.instagram.android:id/reel_viewer_progress_bar",
+            "com.instagram.android:id/reel_viewer_media_container"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "hide_view_ids": [
+            "com.instagram.android:id/reels_tray_container"
+          ],
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "home_feed",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            },
+            {
+              "to_surface": "direct_inbox",
+              "action": "deep_link",
+              "target": "instagram://direct-inbox",
+              "cost": 2
+            }
+          ],
+          "web_path_prefixes": [
+            "instagram.com/stories"
+          ],
+          "web_canonical_url": "https://www.instagram.com/stories/",
+          "web_hide_selectors": [
+            "[role='menu'] a[href^='/stories/']"
+          ]
+        },
+        {
+          "key": "stories_tray",
+          "display_name": "Stories Tray",
+          "group": "Stories & Reels",
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/reels_tray_container"
+          ],
+          "exclude_view_ids": [
+            "com.instagram.android:id/reel_viewer_root",
+            "com.instagram.android:id/activity_feed_root",
+            "com.instagram.android:id/quick_capture_root_container"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "hide_view_ids": [
+            "com.instagram.android:id/reels_tray_container"
+          ],
+          "web_hide_selectors": [
+            "div[role='menu'] > div > ul",
+            "[data-pagelet='story_tray']"
+          ]
+        },
+        {
+          "key": "direct",
+          "display_name": "All Direct Messages",
+          "group": "Direct Messages",
+          "allow_as_redirect_target": true,
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/direct_inbox_action_bar",
+            "com.instagram.android:id/inbox_refreshable_thread_list_recyclerview",
+            "com.instagram.android:id/direct_thread_header",
+            "com.instagram.android:id/row_thread_composer_edittext"
+          ],
+          "exclude_view_ids": [
+            "com.instagram.android:id/root_clips_layout",
+            "com.instagram.android:id/reel_viewer_root",
+            "com.instagram.android:id/quick_capture_root_container"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "hide_view_ids": [
+            "com.instagram.android:id/direct_tab"
+          ],
+          "deep_link_uris": [
+            "instagram://direct-inbox"
+          ],
+          "web_path_prefixes": [
+            "instagram.com/direct"
+          ],
+          "web_canonical_url": "https://www.instagram.com/direct/inbox/",
+          "web_hide_selectors": [
+            "a[href='/direct/inbox/']"
+          ]
+        },
+        {
+          "key": "direct_inbox",
+          "display_name": "DM Inbox List",
+          "group": "Direct Messages",
+          "allow_as_redirect_target": true,
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/direct_inbox_action_bar"
+          ],
+          "selected_view_ids": [
+            "com.instagram.android:id/direct_tab"
+          ],
+          "exclude_view_ids": [
+            "com.instagram.android:id/direct_thread_header",
+            "com.instagram.android:id/root_clips_layout",
+            "com.instagram.android:id/reel_viewer_root"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "deep_link_uris": [
+            "instagram://direct-inbox"
+          ],
+          "nav_edges": [
+            {
+              "to_surface": "home_feed",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/feed_tab",
+              "cost": 1
+            },
+            {
+              "to_surface": "own_profile",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/profile_tab",
+              "cost": 1
+            }
+          ],
+          "web_path_prefixes": [
+            "instagram.com/direct/inbox"
+          ],
+          "web_canonical_url": "https://www.instagram.com/direct/inbox/"
+        },
+        {
+          "key": "direct_thread",
+          "display_name": "DM Conversations",
+          "group": "Direct Messages",
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/direct_thread_header",
+            "com.instagram.android:id/thread_view_root",
+            "com.instagram.android:id/row_thread_composer_edittext"
+          ],
+          "exclude_view_ids": [
+            "com.instagram.android:id/root_clips_layout",
+            "com.instagram.android:id/reel_viewer_root"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "direct_inbox",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ],
+          "web_path_prefixes": [
+            "instagram.com/direct/t"
+          ],
+          "web_canonical_url": "https://www.instagram.com/direct/inbox/"
+        },
+        {
+          "key": "direct_requests",
+          "display_name": "DM Message Requests",
+          "group": "Direct Messages",
+          "is_modal": true,
+          "match_text": [
+            "Message requests"
+          ],
+          "match_view_ids": [
+            "com.instagram.android:id/pending_threads_spam_rename_banner",
+            "com.instagram.android:id/action_bar_title"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "direct_inbox",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ],
+          "web_path_prefixes": [
+            "instagram.com/direct/requests"
+          ],
+          "web_canonical_url": "https://www.instagram.com/direct/requests/"
+        },
+        {
+          "key": "comments",
+          "display_name": "Comments",
+          "group": "Feed & Discovery",
+          "is_modal": true,
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/comment_overswipe_dismiss_container",
+            "com.instagram.android:id/layout_comment_composer_parent"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "home_feed",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ]
+        },
+        {
+          "key": "notifications",
+          "display_name": "Notifications Feed",
+          "group": "Notifications & Follow Requests",
+          "is_modal": true,
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/activity_feed_root",
+            "com.instagram.android:id/newsfeed_you"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "home_feed",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            },
+            {
+              "to_surface": "direct_inbox",
+              "action": "deep_link",
+              "target": "instagram://direct-inbox",
+              "cost": 2
+            }
+          ]
+        },
+        {
+          "key": "notifications_activity",
+          "display_name": "Notifications (with Follow Requests row)",
+          "group": "Notifications & Follow Requests",
+          "is_modal": true,
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/activity_feed_root",
+            "com.instagram.android:id/newsfeed_you"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "home_feed",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ]
+        },
+        {
+          "key": "follow_requests",
+          "display_name": "Follow Requests",
+          "group": "Notifications & Follow Requests",
+          "is_modal": true,
+          "match_text": [
+            "Follow requests"
+          ],
+          "match_view_ids": [
+            "com.instagram.android:id/layout_listview_parent_container",
+            "com.instagram.android:id/action_bar_title"
+          ],
+          "exclude_view_ids": [
+            "com.instagram.android:id/activity_feed_root"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "notifications",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ]
+        },
+        {
+          "key": "suggested_accounts",
+          "display_name": "Suggested Accounts Rows",
+          "group": "UI Elements to Hide",
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/recommended_user_row_content_identifier"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "hide_view_ids": [
+            "com.instagram.android:id/recommended_user_row_content_identifier",
+            "com.instagram.android:id/frame_header"
+          ]
+        },
+        {
+          "key": "profile",
+          "display_name": "All Profiles",
+          "group": "Profiles",
+          "allow_as_redirect_target": true,
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/user_detail_fragment",
+            "com.instagram.android:id/profile_header_container"
+          ],
+          "exclude_view_ids": [
+            "com.instagram.android:id/root_clips_layout",
+            "com.instagram.android:id/reel_viewer_root",
+            "com.instagram.android:id/comment_overswipe_dismiss_container"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "hide_view_ids": [
+            "com.instagram.android:id/profile_tab"
+          ],
+          "redirect_view_ids": [
+            "com.instagram.android:id/direct_tab"
+          ],
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "direct_inbox",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/direct_tab",
+              "cost": 1
+            },
+            {
+              "to_surface": "home_feed",
+              "action": "back",
+              "target": "",
+              "cost": 2
+            }
+          ],
+          "web_canonical_url": "https://www.instagram.com/accounts/edit/"
+        },
+        {
+          "key": "own_profile",
+          "display_name": "Your Own Profile",
+          "group": "Profiles",
+          "allow_as_redirect_target": true,
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/user_detail_fragment",
+            "com.instagram.android:id/profile_header_container"
+          ],
+          "selected_view_ids": [
+            "com.instagram.android:id/profile_tab"
+          ],
+          "exclude_view_ids": [
+            "com.instagram.android:id/profile_header_follow_button",
+            "com.instagram.android:id/profile_header_user_action_follow_button",
+            "com.instagram.android:id/root_clips_layout",
+            "com.instagram.android:id/reel_viewer_root"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "hide_view_ids": [
+            "com.instagram.android:id/profile_tab"
+          ],
+          "redirect_view_ids": [
+            "com.instagram.android:id/direct_tab"
+          ],
+          "nav_edges": [
+            {
+              "to_surface": "direct_inbox",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/direct_tab",
+              "cost": 1
+            },
+            {
+              "to_surface": "home_feed",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/feed_tab",
+              "cost": 1
+            }
+          ]
+        },
+        {
+          "key": "other_profile",
+          "display_name": "Other Accounts' Profiles",
+          "group": "Profiles",
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/profile_header_follow_button",
+            "com.instagram.android:id/profile_header_user_action_follow_button"
+          ],
+          "exclude_view_ids": [
+            "com.instagram.android:id/root_clips_layout",
+            "com.instagram.android:id/reel_viewer_root",
+            "com.instagram.android:id/comment_overswipe_dismiss_container"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "direct_inbox",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/direct_tab",
+              "cost": 1
+            },
+            {
+              "to_surface": "home_feed",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ]
+        },
+        {
+          "key": "create",
+          "display_name": "Create & Camera",
+          "group": "Feed & Discovery",
+          "is_modal": true,
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/quick_capture_root_container",
+            "com.instagram.android:id/camera_shutter_button"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "hide_view_ids": [
+            "com.instagram.android:id/action_bar_left_button"
+          ],
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "home_feed",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ]
+        },
+        {
+          "key": "non_dm",
+          "display_name": "Everything except DMs",
+          "group": "Feed & Discovery",
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/main_feed_action_bar",
+            "com.instagram.android:id/root_clips_layout",
+            "com.instagram.android:id/explore_action_bar",
+            "com.instagram.android:id/action_bar_search_edit_text",
+            "com.instagram.android:id/reel_viewer_root",
+            "com.instagram.android:id/user_detail_fragment",
+            "com.instagram.android:id/profile_header_container",
+            "com.instagram.android:id/activity_feed_root",
+            "com.instagram.android:id/layout_listview_parent_container",
+            "com.instagram.android:id/quick_capture_root_container",
+            "com.instagram.android:id/comment_overswipe_dismiss_container"
+          ],
+          "exclude_view_ids": [
+            "com.instagram.android:id/direct_inbox_action_bar",
+            "com.instagram.android:id/direct_thread_header",
+            "com.instagram.android:id/row_thread_composer_edittext"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "redirect_view_ids": [
+            "com.instagram.android:id/direct_tab"
+          ],
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "direct_inbox",
+              "action": "click_view_id",
+              "target": "com.instagram.android:id/direct_tab",
+              "cost": 1
+            },
+            {
+              "to_surface": "direct_inbox",
+              "action": "deep_link",
+              "target": "instagram://direct-inbox",
+              "cost": 2
+            }
+          ],
+          "web_path_prefixes": [
+            "instagram.com/reels",
+            "instagram.com/reel",
+            "instagram.com/explore",
+            "instagram.com/stories"
+          ]
+        },
+        {
+          "key": "reels_button",
+          "display_name": "Reels Tab Button",
+          "group": "UI Elements to Hide",
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/clips_tab"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "hide_view_ids": [
+            "com.instagram.android:id/clips_tab"
+          ],
+          "web_hide_selectors": [
+            "a[href='/reels/']",
+            "a[href^='/reels/']"
+          ]
+        },
+        {
+          "key": "explore_button",
+          "display_name": "Explore Tab Button",
+          "group": "UI Elements to Hide",
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/search_tab"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "hide_view_ids": [
+            "com.instagram.android:id/search_tab"
+          ],
+          "web_hide_selectors": [
+            "a[href='/explore/']"
+          ]
+        },
+        {
+          "key": "quick_snap_preview",
+          "display_name": "DM Notes / Quick Snap",
+          "group": "UI Elements to Hide",
+          "match_text": [],
+          "match_view_ids": [
+            "com.instagram.android:id/direct_quick_snap_consumption_preview"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "hide_view_ids": [
+            "com.instagram.android:id/direct_quick_snap_consumption_preview"
+          ]
+        }
+      ],
+      "elements": [
+        {
+          "key": "reels_tab",
+          "display_name": "Reels Tab Button",
+          "group": "Navigation Chrome",
+          "match_view_ids": [
+            "com.instagram.android:id/clips_tab"
+          ],
+          "web_hide_selectors": [
+            "a[href='/reels/']",
+            "a[href^='/reels/']"
+          ],
+          "legacy_surface_key": "reels_button"
+        },
+        {
+          "key": "explore_tab",
+          "display_name": "Explore Tab Button",
+          "group": "Navigation Chrome",
+          "match_view_ids": [
+            "com.instagram.android:id/search_tab"
+          ],
+          "web_hide_selectors": [
+            "a[href='/explore/']"
+          ],
+          "legacy_surface_key": "explore_button"
+        },
+        {
+          "key": "home_reels_card",
+          "display_name": "Reels Inside Home Feed",
+          "group": "Feed Cards",
+          "required_surface_keys": [
+            "home_feed"
+          ],
+          "match_view_ids": [
+            "com.instagram.android:id/clips_media_component",
+            "com.instagram.android:id/row_feed_photo_profile_header"
+          ],
+          "match_text": [
+            "Reels"
+          ],
+          "ancestor_view_ids": [
+            "com.instagram.android:id/zoomable_view_container",
+            "com.instagram.android:id/media_group"
+          ],
+          "nudge_scroll": true,
+          "web_hide_selectors": [
+            "main[role='main'] article:has(a[href*='/reel/'])",
+            "main[role='main'] article:has(a[href*='/reels/'])"
+          ],
+          "web_ancestor_selector": "main[role='main'] article",
+          "web_match_text": [
+            "Reels"
+          ]
+        },
+        {
+          "key": "suggested_posts",
+          "display_name": "Suggested Posts in Feed",
+          "group": "Feed Cards",
+          "required_surface_keys": [
+            "home_feed"
+          ],
+          "match_text": [
+            "Suggested for you"
+          ],
+          "nudge_scroll": true,
+          "web_ancestor_selector": "main[role='main'] article",
+          "web_match_text": [
+            "Suggested for you"
+          ]
+        },
+        {
+          "key": "stories_tray",
+          "display_name": "Stories Tray",
+          "group": "Stories & Reels",
+          "required_surface_keys": [
+            "home_feed"
+          ],
+          "match_view_ids": [
+            "com.instagram.android:id/reels_tray_container"
+          ],
+          "web_hide_selectors": [
+            "div[role='menu'] > div > ul",
+            "[data-pagelet='story_tray']"
+          ],
+          "legacy_surface_key": "stories_tray"
+        },
+        {
+          "key": "dm_notes",
+          "display_name": "DM Notes / Quick Snap",
+          "group": "Direct Messages",
+          "required_surface_keys": [
+            "direct_inbox"
+          ],
+          "match_view_ids": [
+            "com.instagram.android:id/direct_quick_snap_consumption_preview"
+          ],
+          "legacy_surface_key": "quick_snap_preview"
+        }
+      ],
+      "entity_extractors": [
+        {
+          "selector_kind": "profile",
+          "required_surface_keys": [
+            "other_profile",
+            "profile"
+          ],
+          "view_ids": [
+            "com.instagram.android:id/action_bar_title"
+          ],
+          "read_content_desc": true,
+          "strip_prefix": "@",
+          "ignore_values": [
+            "Notifications",
+            "Follow requests",
+            "Search",
+            "Explore",
+            "Reels",
+            "Messages"
+          ]
+        },
+        {
+          "selector_kind": "dm_thread",
+          "required_surface_keys": [
+            "direct_thread"
+          ],
+          "view_ids": [
+            "com.instagram.android:id/header_title",
+            "com.instagram.android:id/header_subtitle"
+          ],
+          "read_content_desc": true,
+          "strip_prefix": "@",
+          "ignore_values": [
+            "Messages",
+            "Requests"
+          ]
+        },
+        {
+          "selector_kind": "story_author",
+          "required_surface_keys": [
+            "stories"
+          ],
+          "view_ids": [
+            "com.instagram.android:id/reel_viewer_title"
+          ],
+          "read_content_desc": false,
+          "strip_prefix": "@",
+          "ignore_values": []
+        }
+      ],
+      "web_entity_rules": [
+        {
+          "selector_kind": "story_author",
+          "hosts": [
+            "instagram.com"
+          ],
+          "required_surface_keys": [
+            "stories"
+          ],
+          "url_path_regex": "^/stories/([^/?#]+)",
+          "capture_group": 1,
+          "strip_prefix": "@",
+          "ignore_values": [
+            "highlights"
+          ]
+        },
+        {
+          "selector_kind": "profile",
+          "hosts": [
+            "instagram.com"
+          ],
+          "url_path_regex": "^/([^/?#]+)",
+          "capture_group": 1,
+          "strip_prefix": "@",
+          "ignore_values": [
+            "reels",
+            "reel",
+            "explore",
+            "direct",
+            "stories",
+            "accounts",
+            "p",
+            "tv",
+            "create",
+            "about",
+            "legal",
+            "developer",
+            "directory"
+          ]
+        }
+      ],
+      "row_hide_rules": [
+        {
+          "surface_key": "direct_inbox",
+          "row_view_ids": [],
+          "after_anchor_text": "Messages",
+          "min_height": 110,
+          "max_height": 260,
+          "entity_kind": "dm_thread",
+          "keep_text_contains": [],
+          "keep_when_surface_excepted": ""
+        },
+        {
+          "surface_key": "notifications",
+          "row_view_ids": [
+            "activity_feed_newsfeed_story_row",
+            "activity_feed_header_row"
+          ],
+          "after_anchor_text": "",
+          "min_height": 0,
+          "max_height": 0,
+          "entity_kind": "",
+          "keep_text_contains": [
+            "Follow requests"
+          ],
+          "keep_when_surface_excepted": "follow_requests"
+        },
+        {
+          "surface_key": "notifications_activity",
+          "row_view_ids": [
+            "activity_feed_newsfeed_story_row",
+            "activity_feed_header_row"
+          ],
+          "after_anchor_text": "",
+          "min_height": 0,
+          "max_height": 0,
+          "entity_kind": "",
+          "keep_text_contains": [
+            "Follow requests"
+          ],
+          "keep_when_surface_excepted": "follow_requests"
+        }
+      ],
+      "notification_patterns": [
+        {
+          "category_key": "follow_requests",
+          "display_name": "Follow Requests & New Followers",
+          "channel_ids": [
+            "ig_private_user_follow_request",
+            "ig_new_followers",
+            "ig_connections"
+          ],
+          "text_contains": [
+            "requested to follow",
+            "started following"
+          ],
+          "extract_sender": true
+        },
+        {
+          "category_key": "direct_message",
+          "display_name": "Direct Messages",
+          "channel_ids": [
+            "ig_direct",
+            "ig_direct_video_chat"
+          ],
+          "text_contains": [
+            "sent a message",
+            "sent a photo",
+            "sent a reel"
+          ],
+          "extract_sender": true
+        },
+        {
+          "category_key": "direct_requests",
+          "display_name": "Message Requests",
+          "channel_ids": [
+            "ig_direct_requests"
+          ],
+          "text_contains": [
+            "wants to send you a message"
+          ],
+          "extract_sender": true
+        },
+        {
+          "category_key": "likes",
+          "display_name": "Likes & Views",
+          "channel_ids": [
+            "ig_likes",
+            "ig_comment_likes",
+            "ig_likes_and_comments_on_photos_of_you",
+            "ig_view_counts"
+          ],
+          "text_contains": [
+            "liked your"
+          ],
+          "extract_sender": true
+        },
+        {
+          "category_key": "comments",
+          "display_name": "Comments & Mentions",
+          "channel_ids": [
+            "ig_heads_up_comments",
+            "ig_mentions_in_bio",
+            "ig_photos_of_you"
+          ],
+          "text_contains": [
+            "commented:",
+            "mentioned you",
+            "tagged you"
+          ],
+          "extract_sender": true
+        },
+        {
+          "category_key": "stories_and_live",
+          "display_name": "Stories & Live Videos",
+          "channel_ids": [
+            "ig_live_videos",
+            "ig_first_posts_and_stories",
+            "ig_highlights"
+          ],
+          "text_contains": [
+            "went live",
+            "added to their story"
+          ],
+          "extract_sender": true
+        },
+        {
+          "category_key": "reels_and_suggested",
+          "display_name": "Suggestions & Reminders",
+          "channel_ids": [
+            "ig_product_announcements",
+            "ig_friends_on_instagram",
+            "ig_heads_up_reminders_with_vibrations",
+            "ig_shopping_drops",
+            "ig_other"
+          ],
+          "text_contains": [
+            "suggested",
+            "reel"
+          ],
+          "extract_sender": false
+        }
+      ],
+      "choices": [
+        {
+          "key": "reels",
+          "label": "Reels"
+        },
+        {
+          "key": "home_feed",
+          "label": "Home Feed"
+        },
+        {
+          "key": "explore",
+          "label": "Explore"
+        },
+        {
+          "key": "search",
+          "label": "Search"
+        },
+        {
+          "key": "stories",
+          "label": "Stories Viewer"
+        },
+        {
+          "key": "stories_tray",
+          "label": "Stories Tray (hide)"
+        },
+        {
+          "key": "direct",
+          "label": "All Direct Messages"
+        },
+        {
+          "key": "direct_inbox",
+          "label": "DM Inbox List (row filter)"
+        },
+        {
+          "key": "direct_thread",
+          "label": "DM Conversations"
+        },
+        {
+          "key": "direct_requests",
+          "label": "DM Message Requests"
+        },
+        {
+          "key": "comments",
+          "label": "Comments"
+        },
+        {
+          "key": "notifications_activity",
+          "label": "Notifications Feed"
+        },
+        {
+          "key": "follow_requests",
+          "label": "Follow Requests"
+        },
+        {
+          "key": "suggested_accounts",
+          "label": "Suggested Accounts (hide)"
+        },
+        {
+          "key": "own_profile",
+          "label": "Your Own Profile"
+        },
+        {
+          "key": "other_profile",
+          "label": "Other Accounts' Profiles"
+        },
+        {
+          "key": "profile",
+          "label": "All Profiles"
+        },
+        {
+          "key": "create",
+          "label": "Create & Camera"
+        },
+        {
+          "key": "non_dm",
+          "label": "Everything except DMs (DM-only)"
+        },
+        {
+          "key": "reels_button",
+          "label": "Reels Tab Button (hide)"
+        },
+        {
+          "key": "explore_button",
+          "label": "Explore Tab Button (hide)"
+        },
+        {
+          "key": "quick_snap_preview",
+          "label": "DM Notes / Quick Snap (hide)"
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.social.discord",
+      "version": "1",
+      "display_name": "Discord",
+      "description": "Granular Discord control across Android and Web: block or allowlist specific servers, channels, DMs, and group chats, hide Nitro/Shop/Discover/Activities, and publish live voice/video call detection signals (in_call, call_minutes_today, call_session_minutes, call_target) for any Lock-In rule or quota.",
+      "origin": "user",
+      "class": "social_app",
+      "permissions": [],
+      "package_ids": [
+        "com.discord"
+      ],
+      "web_hosts": [
+        "discord.com",
+        "canary.discord.com",
+        "ptb.discord.com"
+      ],
+      "default_redirect_surface": "dm_list",
+      "priority_view_id_hints": [
+        "chat_input",
+        "channel_header",
+        "voice_connected",
+        "call_container",
+        "guilds_list",
+        "private_channels",
+        "friends_list"
+      ],
+      "actuators": [
+        "overlay",
+        "hide_surface",
+        "redirect",
+        "browser_page"
+      ],
+      "selectors": [
+        {
+          "kind": "surface",
+          "display_name": "Discord page",
+          "match": "exact",
+          "key_example": "server_channel"
+        },
+        {
+          "kind": "element",
+          "display_name": "Discord UI element",
+          "match": "exact",
+          "key_example": "nitro_shop_buttons"
+        },
+        {
+          "kind": "server",
+          "display_name": "Discord server",
+          "match": "exact_ignore_case",
+          "key_example": "Study Group"
+        },
+        {
+          "kind": "channel",
+          "display_name": "Server channel",
+          "match": "exact_ignore_case",
+          "key_example": "general"
+        },
+        {
+          "kind": "dm_user",
+          "display_name": "Direct message user",
+          "match": "exact_ignore_case",
+          "key_example": "alice"
+        },
+        {
+          "kind": "group_dm",
+          "display_name": "Group chat (GC)",
+          "match": "exact_ignore_case",
+          "key_example": "Weekend Squad"
+        },
+        {
+          "kind": "notif_category",
+          "display_name": "Push notification type",
+          "match": "exact",
+          "key_example": "direct_messages"
+        },
+        {
+          "kind": "notif_sender",
+          "display_name": "Push notification sender",
+          "match": "exact_ignore_case",
+          "key_example": "alice"
+        }
+      ],
+      "signals": [
+        {
+          "id": "in_call",
+          "display_name": "In a Discord call",
+          "description": "True while connected to any Discord voice channel, DM call, or group call (including in the background or with screen off).",
+          "type": "bool",
+          "operators": [
+            "eq",
+            "ne"
+          ]
+        },
+        {
+          "id": "call_minutes_today",
+          "display_name": "Discord call minutes today",
+          "description": "Cumulative minutes spent in Discord voice or video calls today (resets at your configured day start).",
+          "type": "double",
+          "unit": "min",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "call_session_minutes",
+          "display_name": "Current Discord call duration",
+          "description": "Continuous minutes in the currently active Discord call.",
+          "type": "double",
+          "unit": "min",
+          "operators": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        {
+          "id": "call_target",
+          "display_name": "Active Discord call channel or user",
+          "description": "Name of the active voice channel, DM, or group chat call when detectable.",
+          "type": "string",
+          "operators": [
+            "eq",
+            "ne",
+            "contains"
+          ]
+        }
+      ],
+      "surfaces": [
+        {
+          "key": "dm_list",
+          "display_name": "Direct Messages List",
+          "group": "Direct Messages",
+          "allow_as_redirect_target": true,
+          "match_text": [
+            "Messages"
+          ],
+          "exclude_text": [
+            "Voice Connected"
+          ],
+          "require_visible": true,
+          "deep_link_uris": [
+            "https://discord.com/channels/@me"
+          ],
+          "web_path_prefixes": [
+            "discord.com/channels/@me/"
+          ],
+          "web_canonical_url": "https://discord.com/channels/@me"
+        },
+        {
+          "key": "dm_thread",
+          "display_name": "Direct Message Conversation",
+          "group": "Direct Messages",
+          "match_text": [
+            "Message @"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "dm_list",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ],
+          "web_path_prefixes": [
+            "discord.com/channels/@me"
+          ],
+          "web_canonical_url": "https://discord.com/channels/@me"
+        },
+        {
+          "key": "group_dm",
+          "display_name": "Group Chat (GC)",
+          "group": "Direct Messages",
+          "match_text": [
+            "Members",
+            "Message "
+          ],
+          "exclude_text": [
+            "Message @"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "dm_list",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ]
+        },
+        {
+          "key": "server_channel",
+          "display_name": "Server Channels",
+          "group": "Servers",
+          "match_text": [
+            "Message #"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "dm_list",
+              "action": "click_content_desc",
+              "target": "Direct Messages",
+              "cost": 1
+            },
+            {
+              "to_surface": "dm_list",
+              "action": "deep_link",
+              "target": "https://discord.com/channels/@me",
+              "cost": 2
+            },
+            {
+              "to_surface": "*",
+              "action": "back",
+              "target": "",
+              "cost": 2
+            }
+          ],
+          "web_path_prefixes": [
+            "discord.com/channels"
+          ],
+          "web_canonical_url": "https://discord.com/channels/@me"
+        },
+        {
+          "key": "voice_call",
+          "display_name": "Voice & Video Call Screen",
+          "group": "Voice & Calls",
+          "is_modal": true,
+          "match_text": [
+            "Disconnect"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "dm_list",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ]
+        },
+        {
+          "key": "friends",
+          "display_name": "Friends List",
+          "group": "Direct Messages",
+          "allow_as_redirect_target": true,
+          "match_text": [
+            "Friends",
+            "Add Friend"
+          ],
+          "require_visible": true,
+          "web_path_prefixes": [
+            "discord.com/channels/@me"
+          ],
+          "web_canonical_url": "https://discord.com/channels/@me"
+        },
+        {
+          "key": "discover",
+          "display_name": "Discover & Quests",
+          "group": "Discovery & Store",
+          "match_text": [
+            "Discover"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "dm_list",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ],
+          "web_path_prefixes": [
+            "discord.com/guild-discovery",
+            "discord.com/discovery",
+            "discord.com/quest-home"
+          ]
+        },
+        {
+          "key": "shop_nitro",
+          "display_name": "Shop & Nitro",
+          "group": "Discovery & Store",
+          "match_text": [
+            "Shop"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "dm_list",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ],
+          "web_path_prefixes": [
+            "discord.com/store",
+            "discord.com/shop"
+          ]
+        },
+        {
+          "key": "notifications_tab",
+          "display_name": "Notifications",
+          "group": "Navigation",
+          "match_text": [
+            "Notifications"
+          ],
+          "require_visible": true,
+          "redirect_back": true
+        },
+        {
+          "key": "profile_you",
+          "display_name": "Your Profile",
+          "group": "Navigation",
+          "match_text": [
+            "Edit Profile"
+          ],
+          "require_visible": true,
+          "redirect_back": true
+        }
+      ],
+      "elements": [
+        {
+          "key": "nitro_shop_buttons",
+          "display_name": "Nitro & Shop Sidebar Links",
+          "group": "Discovery & Store",
+          "web_hide_selectors": [
+            "a[href='/store']",
+            "a[href='/shop']",
+            "a[href='/quest-home']",
+            "[data-list-item-id*='nitro']",
+            "[data-list-item-id*='shop']"
+          ]
+        },
+        {
+          "key": "discover_tab",
+          "display_name": "Server Discovery Button",
+          "group": "Discovery & Store",
+          "web_hide_selectors": [
+            "[data-list-item-id='guildsnav___guild-discover-button']",
+            "a[href='/discovery/servers']"
+          ]
+        },
+        {
+          "key": "active_now_sidebar",
+          "display_name": "Active Now Friends Activity",
+          "group": "Direct Messages",
+          "web_hide_selectors": [
+            "[aria-label='Active Now']",
+            "aside[aria-label*='Active Now']"
+          ]
+        },
+        {
+          "key": "activities_button",
+          "display_name": "Activities / Games Launcher",
+          "group": "Voice & Calls",
+          "web_hide_selectors": [
+            "button[aria-label='Start An Activity']",
+            "button[aria-label='Apps']"
+          ]
+        },
+        {
+          "key": "gif_sticker_picker",
+          "display_name": "GIF & Sticker Buttons",
+          "group": "Chat",
+          "web_hide_selectors": [
+            "button[aria-label='Open GIF picker']",
+            "button[aria-label='Open sticker picker']"
+          ]
+        },
+        {
+          "key": "members_list",
+          "display_name": "Server Members Sidebar",
+          "group": "Servers",
+          "web_hide_selectors": [
+            "aside[aria-label^='Members list']",
+            "[aria-label='Members']"
+          ]
+        }
+      ],
+      "entity_extractors": [
+        {
+          "selector_kind": "dm_user",
+          "required_surface_keys": [
+            "dm_thread"
+          ],
+          "view_ids": [
+            "com.discord:id/channel_header_title"
+          ],
+          "read_content_desc": true,
+          "strip_prefix": "@",
+          "ignore_values": [
+            "Messages",
+            "Friends"
+          ]
+        },
+        {
+          "selector_kind": "channel",
+          "required_surface_keys": [
+            "server_channel"
+          ],
+          "view_ids": [
+            "com.discord:id/channel_header_title"
+          ],
+          "read_content_desc": true,
+          "strip_prefix": "#",
+          "ignore_values": []
+        }
+      ],
+      "web_entity_rules": [
+        {
+          "selector_kind": "server",
+          "hosts": [
+            "discord.com",
+            "canary.discord.com",
+            "ptb.discord.com"
+          ],
+          "url_path_regex": "^/channels/(\\d+)",
+          "capture_group": 1,
+          "ignore_values": [
+            "@me"
+          ]
+        },
+        {
+          "selector_kind": "server",
+          "hosts": [
+            "discord.com",
+            "canary.discord.com",
+            "ptb.discord.com"
+          ],
+          "required_surface_keys": [
+            "server_channel"
+          ],
+          "dom_selectors": [
+            "nav[aria-label$='(server)'] header h1",
+            "nav[aria-label$='(server)'] header h2"
+          ],
+          "dom_attr": "text",
+          "ignore_values": []
+        },
+        {
+          "selector_kind": "channel",
+          "hosts": [
+            "discord.com",
+            "canary.discord.com",
+            "ptb.discord.com"
+          ],
+          "url_path_regex": "^/channels/\\d+/(\\d+)",
+          "capture_group": 1,
+          "ignore_values": []
+        },
+        {
+          "selector_kind": "dm_user",
+          "hosts": [
+            "discord.com",
+            "canary.discord.com",
+            "ptb.discord.com"
+          ],
+          "required_surface_keys": [
+            "dm_thread"
+          ],
+          "url_path_regex": "^/channels/@me/(\\d+)",
+          "capture_group": 1,
+          "dom_selectors": [
+            "section[aria-label='Channel header'] h1",
+            "main[aria-label*='(channel)'] h1"
+          ],
+          "dom_attr": "text",
+          "strip_prefix": "@",
+          "ignore_values": [
+            "Friends",
+            "Direct Messages"
+          ]
+        },
+        {
+          "selector_kind": "group_dm",
+          "hosts": [
+            "discord.com",
+            "canary.discord.com",
+            "ptb.discord.com"
+          ],
+          "required_surface_keys": [
+            "dm_thread"
+          ],
+          "dom_selectors": [
+            "section[aria-label='Channel header'] input[aria-label='Channel Name']"
+          ],
+          "dom_attr": "value",
+          "ignore_values": []
+        },
+        {
+          "selector_kind": "server",
+          "hosts": [
+            "discord.com",
+            "canary.discord.com",
+            "ptb.discord.com"
+          ],
+          "dom_selectors": [
+            "[data-list-id='guildsnav'] [role='treeitem']||[data-dnd-name]"
+          ],
+          "dom_attr": "data-dnd-name",
+          "ignore_values": []
+        },
+        {
+          "selector_kind": "dm_user",
+          "hosts": [
+            "discord.com",
+            "canary.discord.com",
+            "ptb.discord.com"
+          ],
+          "dom_selectors": [
+            "nav[aria-label='Private channels'] li[role='listitem']||a[href^='/channels/@me/']"
+          ],
+          "dom_attr": "text",
+          "strip_prefix": "@",
+          "ignore_values": [
+            "Friends",
+            "Nitro",
+            "Shop"
+          ]
+        }
+      ],
+      "call_signals": [
+        {
+          "signal_prefix": "",
+          "notification_channel_ids": [
+            "media_connections",
+            "call_channel",
+            "voice_channel",
+            "Discord_Call"
+          ],
+          "notification_text_contains": [
+            "Voice Connected",
+            "Connected to",
+            "Ongoing call",
+            "In a call"
+          ],
+          "ongoing_only": true,
+          "foreground_view_ids": [
+            "com.discord:id/voice_connected_bar",
+            "com.discord:id/call_disconnect_button"
+          ],
+          "foreground_text_contains": [
+            "Voice Connected",
+            "RTC Connected"
+          ],
+          "target_view_ids": [
+            "com.discord:id/voice_channel_name",
+            "com.discord:id/call_title"
+          ],
+          "web_hosts": [
+            "discord.com",
+            "canary.discord.com",
+            "ptb.discord.com"
+          ],
+          "web_active_selectors": [
+            "button[aria-label='Disconnect']",
+            "[aria-label='Voice Connected']",
+            "section[aria-label='User area'] a[href^='/channels/'] + div button[aria-label='Disconnect']"
+          ],
+          "web_target_selectors": [
+            "section[aria-label='User area'] a[href^='/channels/'] div",
+            "[aria-label='Voice Connected'] + a"
+          ]
+        }
+      ],
+      "notification_patterns": [
+        {
+          "category_key": "direct_messages",
+          "display_name": "Direct Messages",
+          "channel_ids": [
+            "direct_messages",
+            "Messages"
+          ],
+          "text_contains": [
+            "sent you a message"
+          ],
+          "extract_sender": true
+        },
+        {
+          "category_key": "calls",
+          "display_name": "Incoming & Ongoing Calls",
+          "channel_ids": [
+            "media_connections",
+            "call_channel"
+          ],
+          "text_contains": [
+            "Incoming call",
+            "Voice Connected"
+          ],
+          "extract_sender": true
+        },
+        {
+          "category_key": "server_mentions",
+          "display_name": "Server Mentions & Replies",
+          "channel_ids": [
+            "mentions",
+            "messages"
+          ],
+          "text_contains": [
+            "mentioned you",
+            "replied to you"
+          ],
+          "extract_sender": true
+        }
+      ],
+      "choices": [
+        {
+          "key": "dm_list",
+          "label": "Direct Messages List"
+        },
+        {
+          "key": "dm_thread",
+          "label": "Direct Message Conversations"
+        },
+        {
+          "key": "group_dm",
+          "label": "Group Chats (GCs)"
+        },
+        {
+          "key": "server_channel",
+          "label": "Server Channels"
+        },
+        {
+          "key": "voice_call",
+          "label": "Voice & Video Call Screen"
+        },
+        {
+          "key": "friends",
+          "label": "Friends List"
+        },
+        {
+          "key": "discover",
+          "label": "Discover & Quests"
+        },
+        {
+          "key": "shop_nitro",
+          "label": "Shop & Nitro"
+        },
+        {
+          "key": "notifications_tab",
+          "label": "Notifications"
+        },
+        {
+          "key": "profile_you",
+          "label": "Your Profile"
+        }
+      ]
+    },
+    {
+      "id": "lock-in.extension.social.youtube",
+      "version": "1",
+      "display_name": "YouTube",
+      "description": "Granular YouTube control across Android and Web: block or rewrite Shorts, allowlist or blocklist channels, hide algorithmic feeds, comments, thumbnails, sidebars, Playables, and enforce auto-controls like Disable Autoplay and Audio-Only.",
+      "origin": "user",
+      "class": "social_app",
+      "permissions": [],
+      "package_ids": [
+        "com.google.android.youtube"
+      ],
+      "web_hosts": [
+        "youtube.com",
+        "m.youtube.com",
+        "youtu.be"
+      ],
+      "default_redirect_surface": "subscriptions",
+      "priority_view_id_hints": [
+        "reel_recycler",
+        "reel_player_page_container",
+        "reel_watch_player",
+        "pivot_bar",
+        "results",
+        "watch_player",
+        "next_gen_watch_layout",
+        "channel_name",
+        "owner_container",
+        "search_edit_text",
+        "comments_entry_point",
+        "engagement_panel"
+      ],
+      "actuators": [
+        "overlay",
+        "hide_surface",
+        "redirect",
+        "browser_page"
+      ],
+      "selectors": [
+        {
+          "kind": "surface",
+          "display_name": "YouTube page",
+          "match": "exact",
+          "key_example": "shorts"
+        },
+        {
+          "kind": "element",
+          "display_name": "YouTube UI element",
+          "match": "exact",
+          "key_example": "shorts_shelf"
+        },
+        {
+          "kind": "channel",
+          "display_name": "YouTube channel",
+          "match": "exact_ignore_case",
+          "key_example": "veritasium"
+        },
+        {
+          "kind": "control",
+          "display_name": "YouTube auto-control",
+          "match": "exact",
+          "key_example": "disable_autoplay"
+        },
+        {
+          "kind": "notif_category",
+          "display_name": "Push notification type",
+          "match": "exact",
+          "key_example": "recommendations"
+        }
+      ],
+      "surfaces": [
+        {
+          "key": "shorts",
+          "display_name": "Shorts",
+          "group": "Shorts & Discovery",
+          "match_text": [],
+          "match_view_ids": [
+            "com.google.android.youtube:id/reel_recycler",
+            "com.google.android.youtube:id/reel_player_page_container",
+            "com.google.android.youtube:id/reel_watch_player"
+          ],
+          "activity_classes": [],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "subscriptions",
+              "action": "click_content_desc",
+              "target": "Subscriptions",
+              "cost": 1
+            },
+            {
+              "to_surface": "home",
+              "action": "click_content_desc",
+              "target": "Home",
+              "cost": 1
+            },
+            {
+              "to_surface": "subscriptions",
+              "action": "deep_link",
+              "target": "https://www.youtube.com/feed/subscriptions",
+              "cost": 2
+            },
+            {
+              "to_surface": "*",
+              "action": "back",
+              "target": "",
+              "cost": 2
+            }
+          ],
+          "web_path_prefixes": [
+            "youtube.com/shorts",
+            "m.youtube.com/shorts"
+          ],
+          "web_canonical_url": "https://www.youtube.com/shorts",
+          "web_hide_selectors": [
+            "a[title='Shorts']",
+            "ytd-guide-entry-renderer:has(a[title='Shorts'])",
+            "ytd-mini-guide-entry-renderer:has(a[title='Shorts'])"
+          ]
+        },
+        {
+          "key": "home",
+          "display_name": "Home Feed",
+          "group": "Feed & Discovery",
+          "allow_as_redirect_target": true,
+          "match_text": [
+            "Home"
+          ],
+          "match_view_ids": [
+            "com.google.android.youtube:id/results",
+            "com.google.android.youtube:id/pivot_bar"
+          ],
+          "exclude_view_ids": [
+            "com.google.android.youtube:id/reel_player_page_container",
+            "com.google.android.youtube:id/search_edit_text",
+            "com.google.android.youtube:id/next_gen_watch_layout"
+          ],
+          "require_visible": true,
+          "nav_edges": [
+            {
+              "to_surface": "subscriptions",
+              "action": "click_content_desc",
+              "target": "Subscriptions",
+              "cost": 1
+            },
+            {
+              "to_surface": "library_you",
+              "action": "click_content_desc",
+              "target": "You",
+              "cost": 1
+            }
+          ],
+          "deep_link_uris": [
+            "https://www.youtube.com/"
+          ],
+          "web_path_prefixes": [
+            "youtube.com/",
+            "m.youtube.com/"
+          ],
+          "web_canonical_url": "https://www.youtube.com/"
+        },
+        {
+          "key": "subscriptions",
+          "display_name": "Subscriptions",
+          "group": "Subscriptions & Library",
+          "allow_as_redirect_target": true,
+          "match_text": [
+            "Subscriptions"
+          ],
+          "match_view_ids": [
+            "com.google.android.youtube:id/results"
+          ],
+          "exclude_view_ids": [
+            "com.google.android.youtube:id/reel_player_page_container",
+            "com.google.android.youtube:id/search_edit_text"
+          ],
+          "require_visible": true,
+          "deep_link_uris": [
+            "https://www.youtube.com/feed/subscriptions"
+          ],
+          "nav_edges": [
+            {
+              "to_surface": "home",
+              "action": "click_content_desc",
+              "target": "Home",
+              "cost": 1
+            },
+            {
+              "to_surface": "library_you",
+              "action": "click_content_desc",
+              "target": "You",
+              "cost": 1
+            }
+          ],
+          "web_path_prefixes": [
+            "youtube.com/feed/subscriptions",
+            "m.youtube.com/feed/subscriptions"
+          ],
+          "web_canonical_url": "https://www.youtube.com/feed/subscriptions"
+        },
+        {
+          "key": "watch",
+          "display_name": "Video Player",
+          "group": "Playback",
+          "match_view_ids": [
+            "com.google.android.youtube:id/next_gen_watch_layout",
+            "com.google.android.youtube:id/watch_player"
+          ],
+          "exclude_view_ids": [
+            "com.google.android.youtube:id/reel_player_page_container"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "subscriptions",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            },
+            {
+              "to_surface": "subscriptions",
+              "action": "deep_link",
+              "target": "https://www.youtube.com/feed/subscriptions",
+              "cost": 2
+            }
+          ],
+          "web_path_prefixes": [
+            "youtube.com/watch",
+            "m.youtube.com/watch",
+            "youtu.be/"
+          ],
+          "web_canonical_url": "https://www.youtube.com/feed/subscriptions"
+        },
+        {
+          "key": "channel",
+          "display_name": "Channel Pages",
+          "group": "Channels",
+          "match_view_ids": [
+            "com.google.android.youtube:id/channel_header",
+            "com.google.android.youtube:id/channel_name"
+          ],
+          "exclude_view_ids": [
+            "com.google.android.youtube:id/next_gen_watch_layout",
+            "com.google.android.youtube:id/reel_player_page_container"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "subscriptions",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ],
+          "web_path_prefixes": [
+            "youtube.com/@",
+            "youtube.com/channel",
+            "youtube.com/c",
+            "youtube.com/user",
+            "m.youtube.com/@",
+            "m.youtube.com/channel"
+          ]
+        },
+        {
+          "key": "search",
+          "display_name": "Search",
+          "group": "Feed & Discovery",
+          "allow_as_redirect_target": true,
+          "is_modal": true,
+          "match_view_ids": [
+            "com.google.android.youtube:id/search_edit_text"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "subscriptions",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ],
+          "web_path_prefixes": [
+            "youtube.com/results",
+            "m.youtube.com/results"
+          ],
+          "web_canonical_url": "https://www.youtube.com/results"
+        },
+        {
+          "key": "library_you",
+          "display_name": "You / Library & History",
+          "group": "Subscriptions & Library",
+          "allow_as_redirect_target": true,
+          "match_text": [
+            "History"
+          ],
+          "match_view_ids": [
+            "com.google.android.youtube:id/results"
+          ],
+          "exclude_view_ids": [
+            "com.google.android.youtube:id/reel_player_page_container"
+          ],
+          "require_visible": true,
+          "deep_link_uris": [
+            "https://www.youtube.com/feed/you"
+          ],
+          "web_path_prefixes": [
+            "youtube.com/feed/you",
+            "youtube.com/feed/library",
+            "youtube.com/feed/history",
+            "youtube.com/playlist"
+          ],
+          "web_canonical_url": "https://www.youtube.com/feed/you"
+        },
+        {
+          "key": "comments",
+          "display_name": "Comments Panel",
+          "group": "Playback",
+          "is_modal": true,
+          "match_text": [
+            "Comments"
+          ],
+          "match_view_ids": [
+            "com.google.android.youtube:id/engagement_panel"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "watch",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ]
+        },
+        {
+          "key": "explore_trending",
+          "display_name": "Explore & Trending",
+          "group": "Shorts & Discovery",
+          "match_text": [
+            "Trending"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "subscriptions",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ],
+          "web_path_prefixes": [
+            "youtube.com/feed/trending",
+            "youtube.com/feed/explore",
+            "youtube.com/gaming",
+            "youtube.com/news"
+          ]
+        },
+        {
+          "key": "playables",
+          "display_name": "YouTube Playables",
+          "group": "Shorts & Discovery",
+          "match_text": [
+            "Playables"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "subscriptions",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ],
+          "web_path_prefixes": [
+            "youtube.com/playables"
+          ]
+        },
+        {
+          "key": "live",
+          "display_name": "Live Streams",
+          "group": "Playback",
+          "match_text": [
+            "Live chat"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "nav_edges": [
+            {
+              "to_surface": "subscriptions",
+              "action": "back",
+              "target": "",
+              "cost": 1
+            }
+          ],
+          "web_path_prefixes": [
+            "youtube.com/live"
+          ]
+        },
+        {
+          "key": "community_posts",
+          "display_name": "Community Posts",
+          "group": "Feed & Discovery",
+          "match_text": [
+            "Posts"
+          ],
+          "require_visible": true,
+          "redirect_back": true,
+          "web_path_prefixes": [
+            "youtube.com/post"
+          ]
+        }
+      ],
+      "elements": [
+        {
+          "key": "shorts_tab",
+          "display_name": "Shorts Tab Button",
+          "group": "Shorts & Discovery",
+          "match_text": [
+            "Shorts"
+          ],
+          "ancestor_view_ids": [
+            "com.google.android.youtube:id/pivot_bar"
+          ],
+          "web_hide_selectors": [
+            "ytd-guide-entry-renderer:has(a[title='Shorts'])",
+            "ytd-mini-guide-entry-renderer:has(a[title='Shorts'])",
+            "ytm-pivot-bar-item-renderer:has(.pivot-shorts)"
+          ]
+        },
+        {
+          "key": "shorts_shelf",
+          "display_name": "Shorts Shelves in Home & Search",
+          "group": "Shorts & Discovery",
+          "match_text": [
+            "Shorts"
+          ],
+          "ancestor_class_names": [
+            "ViewGroup",
+            "LinearLayout"
+          ],
+          "min_height": 260,
+          "max_height": 1400,
+          "nudge_scroll": true,
+          "web_hide_selectors": [
+            "ytd-reel-shelf-renderer",
+            "ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts])",
+            "ytd-rich-shelf-renderer[is-shorts]",
+            "grid-shelf-view-model:has(a[href^='/shorts/'])",
+            "ytm-reel-shelf-renderer"
+          ]
+        },
+        {
+          "key": "home_feed_grid",
+          "display_name": "Algorithmic Home Feed Grid",
+          "group": "Feed & Discovery",
+          "required_surface_keys": [
+            "home"
+          ],
+          "web_hide_selectors": [
+            "ytd-browse[page-subtype='home'] #contents",
+            "ytd-browse[page-subtype='home'] ytd-feed-filter-chip-bar-renderer"
+          ]
+        },
+        {
+          "key": "recommended_sidebar",
+          "display_name": "Up Next & Related Videos Sidebar",
+          "group": "Playback",
+          "required_surface_keys": [
+            "watch"
+          ],
+          "web_hide_selectors": [
+            "#secondary #related",
+            "ytd-watch-next-secondary-results-renderer",
+            "ytm-item-section-renderer[section-identifier='related-items']"
+          ]
+        },
+        {
+          "key": "end_screen_cards",
+          "display_name": "Video End-Screen Cards & Overlay",
+          "group": "Playback",
+          "required_surface_keys": [
+            "watch"
+          ],
+          "web_hide_selectors": [
+            ".ytp-ce-element",
+            ".ytp-endscreen-content",
+            ".ytp-videowall-still",
+            ".html5-endscreen"
+          ]
+        },
+        {
+          "key": "comments_section",
+          "display_name": "Comments Section",
+          "group": "Playback",
+          "required_surface_keys": [
+            "watch"
+          ],
+          "match_view_ids": [
+            "com.google.android.youtube:id/comments_entry_point"
+          ],
+          "web_hide_selectors": [
+            "ytd-comments#comments",
+            "#comments",
+            "ytm-comment-section-renderer"
+          ]
+        },
+        {
+          "key": "live_chat",
+          "display_name": "Live Chat Panel",
+          "group": "Playback",
+          "web_hide_selectors": [
+            "ytd-live-chat-frame",
+            "#chat-container"
+          ]
+        },
+        {
+          "key": "merch_shelf",
+          "display_name": "Merch & Store Shelf",
+          "group": "Playback",
+          "web_hide_selectors": [
+            "ytd-merch-shelf-renderer",
+            "ytd-product-details-renderer"
+          ]
+        },
+        {
+          "key": "mixes_playlists",
+          "display_name": "Auto-Generated Mixes",
+          "group": "Feed & Discovery",
+          "web_hide_selectors": [
+            "ytd-radio-renderer",
+            "ytd-rich-item-renderer:has(a[href*='start_radio=1'])"
+          ]
+        },
+        {
+          "key": "community_posts_shelf",
+          "display_name": "Community Posts in Feed",
+          "group": "Feed & Discovery",
+          "web_hide_selectors": [
+            "ytd-backstage-post-thread-renderer",
+            "ytd-post-renderer"
+          ]
+        },
+        {
+          "key": "playables_shelf",
+          "display_name": "Playables Shelf",
+          "group": "Shorts & Discovery",
+          "web_hide_selectors": [
+            "ytd-rich-section-renderer:has(a[href^='/playables'])"
+          ]
+        },
+        {
+          "key": "search_suggestions",
+          "display_name": "Search Autocomplete Suggestions",
+          "group": "Feed & Discovery",
+          "web_hide_selectors": [
+            ".ytSearchboxComponentSuggestionsContainer",
+            ".gstl_50"
+          ]
+        },
+        {
+          "key": "breaking_news_shelf",
+          "display_name": "Breaking News & Top News Shelves",
+          "group": "Feed & Discovery",
+          "web_ancestor_selector": "ytd-rich-section-renderer",
+          "web_match_text": [
+            "Breaking news"
+          ]
+        }
+      ],
+      "entity_extractors": [
+        {
+          "selector_kind": "channel",
+          "required_surface_keys": [
+            "watch",
+            "channel",
+            "shorts"
+          ],
+          "view_ids": [
+            "com.google.android.youtube:id/channel_name",
+            "com.google.android.youtube:id/owner_name",
+            "com.google.android.youtube:id/reel_channel_name"
+          ],
+          "read_content_desc": true,
+          "strip_prefix": "@",
+          "ignore_values": [
+            "Subscribe",
+            "Subscribed",
+            "YouTube"
+          ]
+        }
+      ],
+      "web_entity_rules": [
+        {
+          "selector_kind": "channel",
+          "hosts": [
+            "youtube.com",
+            "m.youtube.com"
+          ],
+          "url_path_regex": "^/(?:@|channel/|c/|user/)([^/?#]+)",
+          "capture_group": 1,
+          "strip_prefix": "@",
+          "ignore_values": []
+        },
+        {
+          "selector_kind": "channel",
+          "hosts": [
+            "youtube.com",
+            "m.youtube.com"
+          ],
+          "required_surface_keys": [
+            "watch",
+            "shorts"
+          ],
+          "dom_selectors": [
+            "ytd-video-owner-renderer ytd-channel-name a[href^='/@']",
+            "ytd-video-owner-renderer a[href^='/@']",
+            "ytd-video-owner-renderer ytd-channel-name a",
+            "ytd-reel-player-header-renderer a[href^='/@']",
+            "ytm-slim-owner-renderer a[href^='/@']"
+          ],
+          "dom_attr": "href",
+          "dom_value_regex": "/(?:@|channel/|c/|user/)([^/?#]+)",
+          "strip_prefix": "@",
+          "ignore_values": [],
+          "emit_unknown_on_surface": true
+        },
+        {
+          "selector_kind": "channel",
+          "hosts": [
+            "youtube.com"
+          ],
+          "required_surface_keys": [
+            "home",
+            "search",
+            "subscriptions"
+          ],
+          "dom_selectors": [
+            "ytd-rich-item-renderer||ytd-channel-name a[href^='/@']",
+            "ytd-video-renderer||ytd-channel-name a[href^='/@']"
+          ],
+          "dom_attr": "href",
+          "dom_value_regex": "/(?:@|channel/|c/|user/)([^/?#]+)",
+          "strip_prefix": "@",
+          "ignore_values": []
+        }
+      ],
+      "web_controls": [
+        {
+          "key": "rewrite_shorts_to_watch",
+          "display_name": "Rewrite Shorts to Regular Player",
+          "description": "Automatically redirects /shorts/<id> URLs to the standard /watch?v=<id> player instead of the infinite Shorts feed.",
+          "control_kind": "rewrite_url_prefix",
+          "hosts": [
+            "youtube.com",
+            "m.youtube.com"
+          ],
+          "surface_keys": [
+            "shorts"
+          ],
+          "params": {
+            "from_prefix": "/shorts/",
+            "to_template": "/watch?v={id}"
+          }
+        },
+        {
+          "key": "disable_autoplay",
+          "display_name": "Disable Autoplay",
+          "description": "Automatically switches YouTube's Up Next autoplay toggle off on watch pages.",
+          "control_kind": "disable_autoplay",
+          "hosts": [
+            "youtube.com",
+            "m.youtube.com"
+          ],
+          "surface_keys": [
+            "watch"
+          ],
+          "params": {
+            "selector": "button.ytp-autonav-toggle-button[aria-checked='true'], .ytp-autonav-toggle-button[aria-checked='true']"
+          }
+        },
+        {
+          "key": "force_audio_only",
+          "display_name": "Audio-Only Mode (Hide Video)",
+          "description": "Hides the video canvas while letting audio continue playing.",
+          "control_kind": "force_audio_only",
+          "hosts": [
+            "youtube.com",
+            "m.youtube.com"
+          ],
+          "surface_keys": [
+            "watch"
+          ],
+          "params": {
+            "selector": "video.html5-main-video, .html5-video-player video"
+          }
+        },
+        {
+          "key": "hide_thumbnails",
+          "display_name": "Hide Video Thumbnails",
+          "description": "Blanks clickbait thumbnails across feeds, search results, and sidebars.",
+          "control_kind": "hide_thumbnails",
+          "hosts": [
+            "youtube.com",
+            "m.youtube.com"
+          ],
+          "params": {
+            "selector": "ytd-thumbnail, yt-thumbnail-view-model, ytd-playlist-thumbnail, .ytp-videowall-still-image"
+          }
+        },
+        {
+          "key": "mute_previews",
+          "display_name": "Disable Hover Video Previews",
+          "description": "Stops inline silent autoplay previews when hovering over video cards.",
+          "control_kind": "mute_previews",
+          "hosts": [
+            "youtube.com"
+          ],
+          "params": {
+            "selector": "ytd-video-preview, #video-preview, #mouseover-overlay, #hover-overlays"
+          }
+        },
+        {
+          "key": "force_restricted_mode",
+          "display_name": "Force Restricted Mode",
+          "description": "Enforces YouTube Restricted Mode on browser requests.",
+          "control_kind": "force_restricted_mode",
+          "hosts": [
+            "youtube.com",
+            "m.youtube.com"
+          ]
+        }
+      ],
+      "notification_patterns": [
+        {
+          "category_key": "recommendations",
+          "display_name": "Recommended Videos",
+          "channel_ids": [
+            "generic_notifications",
+            "recommendation"
+          ],
+          "text_contains": [
+            "Recommended:",
+            "Because you watched"
+          ],
+          "extract_sender": false
+        },
+        {
+          "category_key": "subscriptions",
+          "display_name": "Channel Uploads & Livestreams",
+          "channel_ids": [
+            "subscriptions",
+            "livestream"
+          ],
+          "text_contains": [
+            "uploaded:",
+            "is live:"
+          ],
+          "extract_sender": true
+        },
+        {
+          "category_key": "comments",
+          "display_name": "Comment Replies",
+          "channel_ids": [
+            "comments"
+          ],
+          "text_contains": [
+            "replied to your comment"
+          ],
+          "extract_sender": true
+        }
+      ],
+      "choices": [
+        {
+          "key": "shorts",
+          "label": "Shorts"
+        },
+        {
+          "key": "home",
+          "label": "Home Feed"
+        },
+        {
+          "key": "subscriptions",
+          "label": "Subscriptions"
+        },
+        {
+          "key": "watch",
+          "label": "Video Player"
+        },
+        {
+          "key": "channel",
+          "label": "Channel Pages"
+        },
+        {
+          "key": "search",
+          "label": "Search"
+        },
+        {
+          "key": "library_you",
+          "label": "You / Library"
+        },
+        {
+          "key": "comments",
+          "label": "Comments"
+        },
+        {
+          "key": "explore_trending",
+          "label": "Explore & Trending"
+        },
+        {
+          "key": "playables",
+          "label": "Playables"
+        },
+        {
+          "key": "live",
+          "label": "Live Streams"
+        },
+        {
+          "key": "community_posts",
+          "label": "Community Posts"
+        }
+      ]
+    }
+  ]
+}

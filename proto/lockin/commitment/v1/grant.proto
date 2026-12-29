@@ -1,0 +1,170 @@
+syntax = "proto3";
+
+package lockin.commitment.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "GrantProto";
+option java_package = "dev.lockin.proto.commitment.v1";
+
+// A time-boxed lease produced by an unlock. Night passes, Edit source, flow pauses, and buddy
+// approvals are all grants.
+message Grant {
+  string id = 1;
+  GrantScope scope = 2;
+  int64 starts_at_unix_ms = 3;
+  int64 ends_at_unix_ms = 4;
+  // UnlockPath ids that passed to produce this grant.
+  repeated string passed_path_ids = 5;
+  string reason = 6;
+  string request_id = 7;
+}
+
+message GrantScope {
+  oneof kind {
+    DeviceGrant device = 1;
+    FlowGrant flow = 2;
+    ProfileGrant profile = 3;
+    ProtectionChangeGrant protection_change = 4;
+    DecommissionGrant decommission = 5;
+    SourceEditGrant source_edit = 6;
+    NightPassGrant night_pass = 7;
+    UpstreamChangeGrant upstream_change = 8;
+    LevelEditGrant level_edit = 9;
+    // One held or outright-blocked package. Does not turn the hold switch off.
+    AppReleaseGrant app_release = 10;
+    // Temporary daytime unlock lease for a specific app package or web domain.
+    GeneralPassGrant general_pass = 11;
+    // Releases one target of one rule until ends_at. An empty target_key releases
+    // the whole rule. A named package or host releases only that target.
+    BlockReleaseGrant block_release = 12;
+  }
+}
+
+// One target of one rule, released until the grant ends. The rule stays on.
+message BlockReleaseGrant {
+  string flow_id = 1;
+  // Empty releases every target of the rule.
+  string target_key = 2;
+}
+
+// One release requested from Active blocks.
+message BlockRelease {
+  string flow_id = 1;
+  string target_key = 2;
+  int64 until_unix_ms = 3;
+  string label = 4;
+}
+
+message BlockReleaseBatch {
+  repeated BlockRelease releases = 1;
+}
+
+// Releases one package from the install hold or from an outright classification block.
+message AppReleaseGrant {
+  string app_id = 1;
+}
+
+// Temporary daytime unlock lease for a specific app package or web domain.
+message GeneralPassGrant {
+  string package_name = 1;
+  string domain = 2;
+}
+
+// A route wait on an app release. The barrier already passed. The release waits until this time.
+message AppReleaseWait {
+  string app_id = 1;
+  int64 eligible_at_unix_ms = 2;
+}
+
+message AppReleaseWaits {
+  repeated AppReleaseWait waits = 1;
+}
+
+// Every flow and protection is suspended.
+message DeviceGrant {}
+
+message FlowGrant {
+  string flow_id = 1;
+}
+
+message ProfileGrant {
+  string profile_id = 1;
+}
+
+message ProtectionChangeGrant {
+  string to_level_id = 1;
+}
+
+message DecommissionGrant {}
+
+// The source roots stay frozen except these. Empty means all roots.
+message SourceEditGrant {
+  repeated string paths = 1;
+}
+
+// Spent from the night plan's pass budget. Never loosens the commitment level.
+message NightPassGrant {
+  string night_plan_id = 1;
+}
+
+message UpstreamChangeGrant {
+  string upstream_id = 1;
+}
+
+// Loosening a level's protections, e.g. adding an accessibility service to the allowed list.
+// Tightening never needs a grant.
+message LevelEditGrant {
+  string level_id = 1;
+}
+
+enum GrantLength {
+  GRANT_LENGTH_UNSPECIFIED = 0;
+  GRANT_LENGTH_HOURS_1 = 1;
+  GRANT_LENGTH_HOURS_2 = 2;
+  GRANT_LENGTH_HOURS_4 = 3;
+  // Until the night plan's wind-down, or 23:00 without one.
+  GRANT_LENGTH_UNTIL_EVENING = 4;
+  GRANT_LENGTH_CUSTOM = 5;
+}
+
+message GrantRequest {
+  string id = 1;
+  GrantScope scope = 2;
+  string reason = 3;
+  GrantLength length = 4;
+  // Only for GRANT_LENGTH_CUSTOM.
+  int32 custom_minutes = 5;
+  int64 requested_at_unix_ms = 6;
+  GrantRequestStatus status = 7;
+}
+
+enum GrantRequestStatus {
+  GRANT_REQUEST_STATUS_UNSPECIFIED = 0;
+  GRANT_REQUEST_STATUS_PENDING = 1;
+  GRANT_REQUEST_STATUS_APPROVED = 2;
+  GRANT_REQUEST_STATUS_DENIED = 3;
+  GRANT_REQUEST_STATUS_DELAYED = 4;
+  GRANT_REQUEST_STATUS_EXPIRED = 5;
+  GRANT_REQUEST_STATUS_CANCELLED = 6;
+}
+
+// A buddy's answer to a request, signed with their Ed25519 key.
+message GrantDecision {
+  string request_id = 1;
+  GrantRequestStatus status = 2;
+  int64 delay_until_unix_ms = 3;
+  // Approver can shorten the request. Never longer than asked.
+  int32 approved_minutes = 4;
+  string note = 5;
+  int64 decided_at_unix_ms = 6;
+  string partnership_id = 7;
+  bytes signature = 8;
+}
+
+// Admin recovery. A device that sees a newer generation drops to the lowest level.
+message EmergencyReset {
+  int64 generation = 1;
+  string request_code = 2;
+  int64 issued_at_unix_ms = 3;
+  bytes signature = 4;
+}

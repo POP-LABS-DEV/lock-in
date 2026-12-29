@@ -1,0 +1,161 @@
+syntax = "proto3";
+
+package lockin.sync.v1;
+
+import "lockin/browser/v1/catalog.proto";
+import "lockin/builtin/v1/calendar.proto";
+import "lockin/builtin/v1/companions.proto";
+import "lockin/builtin/v1/download_protection.proto";
+import "lockin/builtin/v1/driving.proto";
+import "lockin/builtin/v1/surfaces.proto";
+import "lockin/commitment/v1/edit.proto";
+import "lockin/commitment/v1/level.proto";
+import "lockin/detect/v1/catalog.proto";
+import "lockin/detect/v1/category.proto";
+import "lockin/detect/v1/model.proto";
+import "lockin/extension/v1/manifest.proto";
+import "lockin/extension/v1/selector.proto";
+import "lockin/network/v1/policy.proto";
+import "lockin/network/v1/tunnel.proto";
+import "lockin/night/v1/plan.proto";
+import "lockin/policy/v1/context.proto";
+import "lockin/policy/v1/flow.proto";
+import "lockin/policy/v1/profile.proto";
+import "lockin/settings/v1/settings.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "BundleProto";
+option java_package = "dev.lockin.proto.sync.v1";
+
+// The one document the enforcer holds and the relay stores encrypted. The core compiles it into
+// lookup tables when it changes, never per event.
+message PolicyBundle {
+  int64 revision = 1;
+  repeated lockin.policy.v1.Flow flows = 2;
+  repeated lockin.policy.v1.Profile profiles = 3;
+  lockin.commitment.v1.Commitment commitment = 4;
+  repeated lockin.extension.v1.InstalledExtension extensions = 5;
+  lockin.detect.v1.CategorySet categories = 6;
+  lockin.detect.v1.ScreenWatchPolicy screen_watch = 7;
+  lockin.network.v1.NetworkPolicy network = 8;
+  repeated lockin.network.v1.UpstreamTunnel upstreams = 9;
+  repeated lockin.night.v1.NightPlan night_plans = 10;
+  lockin.settings.v1.LockinSettings settings = 11;
+  lockin.browser.v1.BrowserCatalog browsers = 12;
+  repeated ItemClock clocks = 13;
+  repeated Tombstone tombstones = 14;
+  lockin.detect.v1.AppCatalog app_catalog = 15;
+  // Core enforcer config. These are not installed extensions.
+  lockin.builtin.v1.AppsConfig apps = 16;
+  lockin.builtin.v1.WebConfig web = 17;
+  // Set only when no phone skin matched. A matched skin leaves this empty.
+  lockin.builtin.v1.SettingsGuardConfig settings_guard = 18;
+  // Surface definitions (YouTube Shorts, Instagram Reels, etc.).
+  lockin.builtin.v1.SurfacesConfig surfaces = 19;
+  // Saved places, networks, and Bluetooth devices for lockin.builtin.context signals.
+  lockin.builtin.v1.ContextConfig context = 20;
+  // Actuals calendar and activity buckets for lock-in.extension.calendar.
+  // Desktop lockind writes this same calendar. It does not define a second format.
+  lockin.builtin.v1.CalendarConfig calendar = 21;
+  // Download Protection scan and review settings for lock-in.extension.download_protection.
+  lockin.builtin.v1.DownloadProtectionConfig download_protection = 22;
+  // Speed / trip / posted-limit knobs for lock-in.extension.driving.
+  lockin.builtin.v1.DrivingConfig driving = 23;
+  // Per-device local preferences (keyed by device_id) so Android and Linux never clobber each other.
+  map<string, DeviceLocalOverrides> device_overrides = 24;
+}
+
+// Device-specific overrides kept inside the synced bundle under each device's ID.
+message DeviceLocalOverrides {
+  string active_upstream_id = 1;
+  lockin.network.v1.NetworkMode network_mode = 2;
+  repeated lockin.extension.v1.SelectorRef network_exceptions = 3;
+  string link_open_browser_app_id = 4;
+  repeated string essential_app_ids = 5;
+  repeated string pinned_open_app_ids = 6;
+  uint64 lamport = 7;
+}
+
+// Last-writer-wins per item across devices.
+message ItemClock {
+  string item_id = 1;
+  ItemKind kind = 2;
+  uint64 lamport = 3;
+  string origin_device_id = 4;
+  // Trusted time of the edit that produced this body. 0 means this clock
+  // was written before edit times existed, and the lamport counter still decides.
+  int64 updated_at_unix_ms = 5;
+}
+
+message Tombstone {
+  string item_id = 1;
+  ItemKind kind = 2;
+  uint64 lamport = 3;
+  int64 deleted_at_unix_ms = 4;
+}
+
+enum ItemKind {
+  ITEM_KIND_UNSPECIFIED = 0;
+  ITEM_KIND_FLOW = 1;
+  ITEM_KIND_PROFILE = 2;
+  ITEM_KIND_EXTENSION = 3;
+  ITEM_KIND_CATEGORY = 4;
+  ITEM_KIND_UPSTREAM = 5;
+  ITEM_KIND_NIGHT_PLAN = 6;
+  ITEM_KIND_COMMITMENT_LEVEL = 7;
+  ITEM_KIND_APP_LIST = 8;
+  // One settings blob: lockin.section.settings, network, web, and the other singletons.
+  ITEM_KIND_SECTION = 9;
+  // One membership: place:<id>, network:<id>, bluetooth:<id>, or apps.*:<id>.
+  ITEM_KIND_ENTRY = 10;
+}
+
+// Durable policy bytes plus the runtime that has to survive restart.
+// bundle_wire is an encoded PolicyBundle, not a nested message.
+message PolicyStore {
+  bytes bundle_wire = 1;
+  RuntimeState runtime = 2;
+}
+
+// Counts, holds, and the outbox. Not leases and not workflows.
+message RuntimeState {
+  int64 state_revision = 1;
+  repeated lockin.policy.v1.FlowAttempts attempts = 2;
+  repeated lockin.policy.v1.Lockout lockouts = 3;
+  repeated lockin.policy.v1.DelayPause pauses = 4;
+  repeated lockin.policy.v1.ReflectHold reflects = 5;
+  repeated OpenEpisode open_episodes = 6;
+  repeated string applied_event_ids = 7;
+  lockin.commitment.v1.PendingEdits pending = 8;
+  repeated OutboxRecord outbox = 9;
+  // Last allocated outbox sequence, retained even when the queue is empty.
+  uint64 outbox_sequence = 10;
+  // Total pending records evicted before acknowledgement (saturates at uint64 max).
+  uint64 outbox_overflow_count = 11;
+  // Per-package block strike counters and active strike suspensions.
+  repeated lockin.policy.v1.PackageStrike strikes = 12;
+}
+
+message OpenEpisode {
+  string id = 1;
+  string flow_id = 2;
+  string node_id = 3;
+  string target_key = 4;
+  int64 opened_at_unix_ms = 5;
+}
+
+// One committed event or effect intent waiting to leave this device.
+message OutboxRecord {
+  string id = 1;
+  int64 at_unix_ms = 2;
+  oneof body {
+    bytes event = 3;
+    bytes effect_intent = 4;
+    // Sanitized activity.v1.BlockRecord from a buddy-visible block verdict.
+    bytes buddy_block = 5;
+    // Activity record for buddy-visible browsing, search queries, and DNS lookups.
+    bytes buddy_browsing = 7;
+  }
+  // Relay acceptance only, not proof that the buddy received or read it.
+  repeated string dispatched_partnership_ids = 6;
+}

@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package lockin.policy.v1;
+
+import "lockin/detect/v1/detection.proto";
+import "lockin/extension/v1/selector.proto";
+import "lockin/extension/v1/signal.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "EventProto";
+option java_package = "dev.lockin.proto.policy.v1";
+
+// Pushed by a platform source. The engine never polls.
+message Event {
+  int64 at_unix_ms = 1;
+  oneof kind {
+    SelectorHit hit = 2;
+    SignalChanged signal = 3;
+    ClockBoundary clock = 4;
+    GrantChanged grant = 5;
+    ActionAck ack = 9;
+  }
+  // Stable id for this input. Empty means the source did not assign one.
+  string event_id = 6;
+  // Policy revision the caller believes is current. 0 means unset.
+  int64 policy_revision = 7;
+  // Runtime revision the caller believes is current. 0 means unset.
+  int64 state_revision = 8;
+}
+
+// Something the user is about to see or reach.
+message SelectorHit {
+  // Every selector the source resolved for this hit, e.g. the app and the host it is loading.
+  repeated lockin.extension.v1.SelectorRef selectors = 1;
+  // The foreground app or the app that owns the network flow.
+  string app_id = 2;
+  HitSource source = 3;
+  // Screen, network, or trait detections attached to this hit.
+  repeated lockin.detect.v1.Detection detections = 4;
+}
+
+enum HitSource {
+  HIT_SOURCE_UNSPECIFIED = 0;
+  HIT_SOURCE_FOREGROUND = 1;
+  HIT_SOURCE_NETWORK = 2;
+  HIT_SOURCE_SCREEN = 3;
+  HIT_SOURCE_BROWSER = 4;
+  HIT_SOURCE_NOTIFICATION = 5;
+  HIT_SOURCE_INSTALL = 6;
+}
+
+message SignalChanged {
+  lockin.extension.v1.SignalValue value = 1;
+}
+
+// A schedule edge the platform scheduler woke for. Alarms come from the compiled bundle.
+message ClockBoundary {
+  string reason = 1;
+  // Foreground the edge applies to. The core re-evaluates it at the context time.
+  // Empty allows. The enforcer does not wait on a timer for this.
+  SelectorHit foreground = 2;
+  // Id of the scheduled edge. Empty when the platform did not name one.
+  string wake_id = 3;
+  // Policy revision the edge was computed from. 0 means unset.
+  int64 scheduled_revision = 4;
+}
+
+message GrantChanged {
+  string grant_id = 1;
+}
+
+// The platform's report for one effect intent. It does not apply the intent.
+message ActionAck {
+  string intent_id = 1;
+  AckStatus status = 2;
+}
+
+enum AckStatus {
+  ACK_STATUS_UNSPECIFIED = 0;
+  ACK_STATUS_APPLIED = 1;
+  ACK_STATUS_FAILED = 2;
+  ACK_STATUS_UNCERTAIN = 3;
+  ACK_STATUS_DENIED = 4;
+}

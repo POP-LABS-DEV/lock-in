@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Policy state survives a reinstall. The policy files live in device-protected
+  storage, so they use the device_file domain. Android only restores them when
+  the signing key matches, so `make app install` (adb install -r) is the normal
+  update path. An uninstall wipes them.
+
+  Keystore-bound secrets stay out: the Android Keystore key that sealed them
+  does not exist on another device, so the sealed bytes would be unopenable
+  there. Pairing runs again instead of half-restoring.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="device_file" path="policy_bundle.pb" />
+        <include domain="device_file" path="policy_flow_edits.pb" />
+        <include domain="device_file" path="policy_alarms.pb" />
+        <include domain="device_file" path="installed-extensions.pb" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="device_file" path="policy_bundle.pb" />
+        <include domain="device_file" path="policy_flow_edits.pb" />
+        <include domain="device_file" path="policy_alarms.pb" />
+        <include domain="device_file" path="installed-extensions.pb" />
+    </device-transfer>
+</data-extraction-rules>

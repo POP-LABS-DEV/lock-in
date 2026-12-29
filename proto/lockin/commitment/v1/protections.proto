@@ -1,0 +1,168 @@
+syntax = "proto3";
+
+package lockin.commitment.v1;
+
+import "lockin/common/v1/effect.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "ProtectionsProto";
+option java_package = "dev.lockin.proto.commitment.v1";
+
+message Protections {
+  AndroidProtections android = 1;
+  LinuxProtections linux = 2;
+  NetworkProtections network = 3;
+  // What happens when one of Lock-In's own sensors stops working. Losing internet is not a
+  // sensor failure: every verdict is local and keeps working offline.
+  repeated SensorFailure failures = 4;
+  // Locks installed Lock-In binaries, pacman upgrades, and the auto-detected Android release
+  // keystore against overwrites without freezing source repos or blocking ADB/sideloading.
+  bool protect_app_overwrite = 5 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  MacProtections macos = 6;
+  IosProtections ios = 7;
+}
+
+message SensorFailure {
+  Sensor sensor = 1;
+  FailMode mode = 2;
+  // How long the sensor may be down before mode applies. Covers restarts and updates.
+  int32 grace_seconds = 3;
+}
+
+// A Lock-In sensor that has stopped reporting. The platform writes this on EvalContext.
+// Losing the network is not a sensor outage.
+message SensorOutage {
+  Sensor sensor = 1;
+  // When it stopped. Grace is measured from here. 0 means grace has already elapsed.
+  int64 since_unix_ms = 2;
+  // Browser app id or detection model id. Empty when the whole sensor is down.
+  string subject = 3;
+}
+
+enum Sensor {
+  SENSOR_UNSPECIFIED = 0;
+  // The VPN service stopped. Lockdown mode already drops traffic, so this is about reporting.
+  SENSOR_VPN = 1;
+  SENSOR_ACCESSIBILITY = 2;
+  SENSOR_SCREEN_WATCH = 3;
+  SENSOR_NOTIFICATION_LISTENER = 4;
+  // A registered browser missed heartbeats on its local socket.
+  SENSOR_BROWSER_EXTENSION = 5;
+  // A category's model file is missing or failed its hash.
+  SENSOR_DETECTION_MODEL = 6;
+  // The wall clock jumped against the monotonic clock across a reboot.
+  SENSOR_CLOCK = 7;
+  // Linux compositor window tracker (Hyprland IPC / Wayland foreign-toplevel) stopped reporting.
+  SENSOR_WINDOW_TRACKER = 8;
+}
+
+enum FailMode {
+  FAIL_MODE_UNSPECIFIED = 0;
+  // Log it and show it as degraded. Nothing is blocked.
+  FAIL_MODE_REPORT = 1;
+  // Block only what depended on the sensor, e.g. browsers when the extension is stale.
+  FAIL_MODE_BLOCK_DEPENDENTS = 2;
+  // Everything except essentials until the sensor is back.
+  FAIL_MODE_BLOCK_ALL = 3;
+}
+
+// Device Owner restrictions. Each one maps to a DevicePolicyManager call or user restriction.
+message AndroidProtections {
+  bool prevent_uninstall = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool guard_settings = 2 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool lock_adb = 3 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool block_permission_removal = 4 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool freeze_installs = 5 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool block_safe_boot = 6 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool block_factory_reset = 7 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool block_add_user = 8 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Without this, moving the clock defeats schedules.
+  bool lock_date_time = 9 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool block_split_screen = 10 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // App ids hidden from the launcher while this level is active.
+  repeated string hidden_app_ids = 11 [(lockin.common.v1.effect) = EFFECT_SET_GROWTH_TIGHTER];
+  // App ids that cannot be uninstalled while this level is active.
+  repeated string uninstall_protected_app_ids = 12 [(lockin.common.v1.effect) = EFFECT_SET_GROWTH_TIGHTER];
+  // Accessibility services allowed besides Lock-In. Empty means Lock-In only.
+  repeated string permitted_accessibility_services = 13 [(lockin.common.v1.effect) = EFFECT_SET_GROWTH_LOOSER];
+  // Keyboards allowed besides the system ones. A keyboard can read and type into every screen.
+  repeated string permitted_input_methods = 14 [(lockin.common.v1.effect) = EFFECT_SET_GROWTH_LOOSER];
+  // No force stop and no clear data on Lock-In (setUserControlDisabledPackages).
+  bool block_user_control = 15 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool block_work_profile = 16 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool block_clone_profile = 17 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Android 15 private space is a second app list Lock-In does not see into.
+  bool block_private_space = 18 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // No user-installed CA certificates or credential changes.
+  bool block_user_credentials = 19 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool block_usb_file_transfer = 20 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // No cloud backup and restore of app data, so an old Lock-In state cannot be restored.
+  bool disable_backup_service = 21 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // No Smart Lock keeping the phone unlocked on a trusted device or place.
+  bool disable_trust_agents = 22 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+}
+
+// lockind may protect its own lifecycle and these roots. It never blocks general admin.
+message LinuxProtections {
+  bool protect_daemon_lifecycle = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  repeated SourceRoot source_roots = 2 [(lockin.common.v1.effect) = EFFECT_SET_GROWTH_TIGHTER];
+  bool block_unregistered_browsers = 3 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool freeze_policy_files = 4 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool lock_date_time = 5 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool block_torrent_apps = 6 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool enforce_managed_browser_policies = 7 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool block_doh_dot = 8 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+}
+
+// The Mac daemon may protect its own lifecycle and these roots. It never blocks general admin.
+// Freeze flags use Apple-feasible holds (uchg / SIP-scoped paths), not Linux chattr.
+message MacProtections {
+  bool protect_daemon_lifecycle = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  repeated SourceRoot source_roots = 2 [(lockin.common.v1.effect) = EFFECT_SET_GROWTH_TIGHTER];
+  bool block_unregistered_browsers = 3 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool freeze_policy_files = 4 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool lock_date_time = 5 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool enforce_managed_browser_policies = 6 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool block_doh_dot = 7 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool require_accessibility = 8 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool require_screen_recording = 9 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+}
+
+// A tree held with chattr +i while the level is active. Edits need a SourceEditGrant.
+message SourceRoot {
+  string path = 1 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  bool include_git = 2 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+}
+
+// Stock iPhone Screen Time / Family Controls. Supervised flags apply only with MDM.
+message IosProtections {
+  // Family Controls / Screen Time shield while the level is active.
+  bool screen_time_lock = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Honored only on a supervised device. Stock iOS cannot refuse uninstall.
+  bool prevent_uninstall = 2 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Packet Tunnel stays on. Stock iOS cannot take the Android always-on lockdown slot.
+  bool require_vpn = 3 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool safari_extension_required = 4 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Where Screen Time or MDM can hold the clock. Stock iOS may report this as degraded.
+  bool lock_date_time = 5 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Supervised only. Stock iOS cannot force always-on VPN.
+  bool always_on_vpn = 6 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool restrict_account_changes = 7 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool disable_safari_private_browsing = 8 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+}
+
+message NetworkProtections {
+  // Lock-In is the always-on VPN in lockdown mode and VPN settings are locked.
+  bool require_vpn = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  bool lock_private_dns = 2 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Adding or switching an upstream tunnel needs an UpstreamChangeGrant.
+  bool guard_upstreams = 3 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Extra protection for a browser that cannot load the extension. Off means
+  // screen watch alone leaves that browser open, including when the network
+  // mode is not full VPN. On means that browser is allowed only while screen
+  // watch is on and the mode is full VPN.
+  bool fallback_requires_full_vpn = 4 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  // Block browser VPN and proxy add-ons. Off by default so a browser VPN
+  // extension can stay installed. On drops those add-ons and their proxy path.
+  bool block_browser_vpn_extensions = 5 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+}

@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package lockin.settings.v1;
+
+import "lockin/common/v1/time.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "SettingsProto";
+option java_package = "dev.lockin.proto.settings.v1";
+
+message LockinSettings {
+  BlockScreenAppearance block_screen = 1;
+  PsychologySettings psychology = 2;
+  NotificationSettings notifications = 3;
+  // Days of activity kept on the device.
+  int32 retention_days = 4;
+  // Minute of day the usage day rolls over.
+  int32 day_starts_minute = 5;
+  // When true, disables automatic background update checks (manual checks still work).
+  bool disable_auto_update_checks = 6;
+}
+
+message BlockScreenAppearance {
+  BlockScreenStyle style = 1;
+  // ARGB.
+  repeated uint32 colors = 2;
+  // Local file id, never a URL. First photo when image_ids is set.
+  string image_id = 3;
+  string theme_id = 4;
+  // Photo album. image_id stays the first so an older cover still paints one.
+  repeated string image_ids = 5;
+  // Seconds between random picks. 0 holds one photo. The phone clamps this to 3..120.
+  // Picks skip the last three shown when the album is large enough.
+  int32 cycle_seconds = 6;
+  // A line the user wrote. Empty means the cover does not add one.
+  string message = 7;
+  bool show_clock = 8;
+  // Blocks today for this rule, and minutes in the blocked app today.
+  bool show_stats = 9;
+  // Rule title, the path that fired, and the package.
+  bool show_source = 10;
+}
+
+enum BlockScreenStyle {
+  BLOCK_SCREEN_STYLE_UNSPECIFIED = 0;
+  BLOCK_SCREEN_STYLE_SOLID = 1;
+  BLOCK_SCREEN_STYLE_GRADIENT = 2;
+  BLOCK_SCREEN_STYLE_IMAGE = 3;
+}
+
+message PsychologySettings {
+  string future_you = 1;
+  // The editor asks "what will you do instead?" for every new flow.
+  bool ask_intention = 2;
+  bool weekly_review = 3;
+  lockin.common.v1.DayOfWeek review_day = 4;
+  int32 review_minute = 5;
+}
+
+message NotificationSettings {
+  // Warn this many minutes before a quota is reached. Empty means no warnings.
+  repeated int32 quota_warning_minutes = 1;
+  bool grant_ending = 2;
+  bool buddy_requests = 3;
+  bool degraded_protection = 4;
+}

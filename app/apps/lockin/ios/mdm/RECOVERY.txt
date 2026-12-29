@@ -1,0 +1,32 @@
+Lock-In supervised profile recovery
+
+The template sets PayloadRemovalDisallowed to false so a bad profile can be
+removed from Settings → General → VPN & Device Management.
+
+If a later signed profile sets PayloadRemovalDisallowed to true:
+1. Connect the supervised iPhone to the Mac that holds the supervision identity.
+2. Remove the profile with Apple Configurator or the MDM that installed it.
+3. If the device is locked out of Settings, erase is the remaining recovery.
+   That is outside Lock-In and is not claimed as a win.
+
+Stock iPhones ignore always-on / on-demand packet-tunnel payloads that require
+supervision, app-removal limits, and account restrictions. Those payloads apply
+only on a supervised device. Policy still lives in lockin-policy; the profile
+only applies restrictions the active commitment asks for:
+always_on_vpn, prevent_app_removal, restrict_account_changes,
+disable_safari_private_browsing, lock_date_time.
+
+The always-on VPN payload uses ProviderBundleIdentifier
+chrisalexanderpop.lockin.app.PacketTunnel. That is the Packet Tunnel appex
+embedded in Runner. A personal supervised phone can install this profile from
+Apple Configurator. Apple Business Manager is not required.
+
+Install this template only after the stock Screen Time, Safari, and packet
+tunnel path is working. A packet-tunnel payload that names a missing extension
+will fail closed and can interrupt networking until the profile is removed.
+
+Configurator install
+1. Supervise the iPhone with Apple Configurator on a Mac.
+2. Add → Profiles, choose LockIn-Supervised.mobileconfig.
+3. Confirm Settings → General → VPN & Device Management shows Lock-In.
+4. If networking stops, remove the profile from that same screen.

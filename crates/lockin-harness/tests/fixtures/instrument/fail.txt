@@ -1,0 +1,6 @@
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: expected block
+INSTRUMENTATION_STATUS_CODE: -2
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+INSTRUMENTATION_CODE: -1

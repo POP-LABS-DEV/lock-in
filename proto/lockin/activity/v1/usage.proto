@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package lockin.activity.v1;
+
+import "lockin/policy/v1/flow.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "UsageProto";
+option java_package = "dev.lockin.proto.activity.v1";
+
+message UsageSample {
+  string app_id = 1;
+  // Set for browser usage.
+  string host = 2;
+  int64 start_unix_ms = 3;
+  int64 foreground_ms = 4;
+  int32 opens = 5;
+}
+
+message AppUsage {
+  string app_id = 1;
+  string display_name = 2;
+  int64 foreground_ms = 3;
+  int32 opens = 4;
+}
+
+message DailyRollup {
+  int64 epoch_day = 1;
+  int64 foreground_ms = 2;
+  repeated AppUsage top_apps = 3;
+  int32 blocks = 4;
+  int32 grants = 5;
+  int32 tamper = 6;
+  int64 late_night_ms = 7;
+}
+
+message Insights {
+  repeated DailyRollup days = 1;
+  // Foreground ms per hour of day, 24 entries.
+  repeated int64 hourly_ms = 2;
+  repeated Suggestion suggestions = 3;
+}
+
+// A flow the app proposes from usage. One tap adds it.
+message Suggestion {
+  string id = 1;
+  string title = 2;
+  string detail = 3;
+  lockin.policy.v1.Flow proposed = 4;
+}

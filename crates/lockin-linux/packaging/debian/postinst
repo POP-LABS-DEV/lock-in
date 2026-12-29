@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+
+case "${1:-}" in
+  configure)
+    mkdir -p /var/lib/lockin /var/lib/lockin/updates /run/lockin
+    chmod 0755 /var/lib/lockin 2>/dev/null || true
+    chmod 0700 /var/lib/lockin/updates 2>/dev/null || true
+    chmod 0755 /run/lockin 2>/dev/null || true
+
+    if command -v systemctl >/dev/null 2>&1; then
+      systemctl daemon-reload 2>/dev/null || true
+    fi
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+      gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
+    fi
+
+    if [ -n "${2:-}" ]; then
+      if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet lockind.service 2>/dev/null; then
+        systemctl restart lockind.service 2>/dev/null || true
+      fi
+    else
+      echo "Lock-In v2 installed. Enable & start on boot with:"
+      echo "  sudo systemctl enable --now lockind.service lockind-watchdog.timer"
+    fi
+    ;;
+  abort-upgrade|abort-remove|abort-deconfigure)
+    ;;
+  *)
+    ;;
+esac
+
+exit 0

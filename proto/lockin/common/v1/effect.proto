@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package lockin.common.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "EffectProto";
+option java_package = "dev.lockin.proto.common.v1";
+
+// How a field change moves strictness. A guarded message field with no effect
+// fails the proto check. EFFECT_UNORDERED is a choice, not a missing label.
+enum Effect {
+  EFFECT_UNSPECIFIED = 0;
+  EFFECT_NEUTRAL = 1;
+  EFFECT_TIGHTER_WHEN_TRUE = 2;
+  EFFECT_TIGHTER_WHEN_FALSE = 3;
+  EFFECT_TIGHTER_WHEN_HIGHER = 4;
+  EFFECT_TIGHTER_WHEN_LOWER = 5;
+  EFFECT_SET_GROWTH_TIGHTER = 6;
+  EFFECT_SET_GROWTH_LOOSER = 7;
+  // Adding a selector tightens LISTED and loosens ALL_EXCEPT.
+  EFFECT_SELECT_MODE_POLARITY = 8;
+  // A lower quota limit tightens REACHED and loosens NOT_REACHED.
+  EFFECT_QUOTA_LIMIT_POLARITY = 9;
+  // Warn, then friction, then block. Same strength and a different arm is unclassified.
+  EFFECT_ACTION_STRENGTH = 10;
+  // Recurse. Passing more often tightens a block and loosens an inverted gate.
+  EFFECT_GATE_NODE = 11;
+  // Same walk as GATE_NODE, with the polarity flipped.
+  EFFECT_INVERTED_GATE = 12;
+  EFFECT_STRUCT = 13;
+  EFFECT_UNORDERED = 14;
+  // lights_out_minute and wake_minute are one span, not two integers.
+  EFFECT_NIGHT_SPAN = 15;
+  // Schedule windows. A shorter covered day loosens a positive gate.
+  EFFECT_SCHEDULE = 16;
+  // AND passes less as it grows. OR passes more.
+  EFFECT_GATE_LIST = 17;
+}
+
+extend google.protobuf.FieldOptions {
+  Effect effect = 50001;
+}

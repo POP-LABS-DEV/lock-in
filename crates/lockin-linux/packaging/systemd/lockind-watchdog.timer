@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Lock-In v2 Daemon Watchdog every 30s
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=30s
+AccuracySec=5s
+Unit=lockind-watchdog.service
+
+[Install]
+WantedBy=timers.target

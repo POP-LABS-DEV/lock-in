@@ -1,0 +1,16 @@
+# Lock-In eval store. One helper, two users. This file only allows commands.
+# sudo pacman, sudo stash, systemctl, and pkexec stay available.
+# No blanket rule is in this file.
+
+chris ALL=(root) NOPASSWD: /usr/local/lib/lockin/lockin-eval-helper init
+chris ALL=(lockin-eval) NOPASSWD: /usr/local/lib/lockin/lockin-eval-helper list
+chris ALL=(lockin-eval) NOPASSWD: /usr/local/lib/lockin/lockin-eval-helper stream
+chris ALL=(lockin-eval) NOPASSWD: /usr/local/lib/lockin/lockin-eval-helper stage
+chris ALL=(lockin-eval) NOPASSWD: /usr/local/lib/lockin/lockin-eval-helper put
+chris ALL=(lockin-eval) NOPASSWD: /usr/local/lib/lockin/lockin-eval-helper write-verifier
+chris ALL=(lockin-eval) NOPASSWD: /usr/local/lib/lockin/lockin-eval-helper read-verifier
+chris ALL=(lockin-eval) NOPASSWD: /usr/local/lib/lockin/lockin-eval-helper shred
+chris ALL=(lockin-eval) NOPASSWD: /usr/local/lib/lockin/lockin-eval-helper hold
+chris ALL=(lockin-eval) NOPASSWD: /usr/local/lib/lockin/lockin-eval-helper release
+chris ALL=(lockin-eval) NOPASSWD: /usr/local/lib/lockin/lockin-eval-helper cat
+chris ALL=(lockin-eval) NOPASSWD: /usr/local/lib/lockin/lockin-eval-helper records

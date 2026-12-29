@@ -1,0 +1,187 @@
+syntax = "proto3";
+
+package lockin.builtin.v1;
+
+import "lockin/detect/v1/profile.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "SurfacesProto";
+option java_package = "dev.lockin.proto.builtin.v1";
+
+// Core app config. Selector kinds stay "app" and "activity". Not an installed extension.
+message AppsConfig {
+  // Prefilled from OS roles (dialer, SMS, emergency). A sensor fail-closed leaves these open.
+  // A flow can still name the phone or messages. Emergency is pinned below.
+  repeated string essential_app_ids = 1;
+  // Learned category assignments the user overrode.
+  repeated CategoryOverride overrides = 2;
+  InstallGate install_gate = 3;
+  // Notifications from an app a flow currently blocks are removed from the shade, deep link and all.
+  bool drop_blocked_notifications = 4;
+  // Effective set written on the phone. A flow, a sensor fail-closed, and hiding skip these.
+  repeated string pinned_open_app_ids = 5;
+  // Apps the user added. Adding one waits while protection is on. Taking one off applies now.
+  repeated string user_open_app_ids = 6;
+  // Curated defaults the user took off. Putting one back waits while protection is on.
+  repeated string dismissed_open_app_ids = 7;
+  // Reusable curated and custom app lists.
+  repeated AppListDefinition app_lists = 8;
+  // Global threshold for suspending/hard-blocking a package after repeated blocks.
+  PackageStrikePolicy strike_policy = 9;
+}
+
+message AppListDefinition {
+  string id = 1;
+  string title = 2;
+  string description = 3;
+  bool builtin = 4;
+  repeated string app_ids = 5;
+  repeated string excluded_app_ids = 6;
+  repeated string auto_category_ids = 7;
+  bool auto_match_enabled = 8;
+  // Linux desktop app IDs (.desktop IDs, Flatpak IDs, or executable names) matched by this list.
+  repeated string linux_app_ids = 9;
+  repeated string excluded_linux_app_ids = 10;
+  // Web domains matched by this list across both Android and Linux browsers/DNS.
+  repeated string web_hosts = 11;
+  repeated string excluded_web_hosts = 12;
+}
+
+message PackageStrikePolicy {
+  bool enabled = 1;
+  int32 max_strikes = 2;
+  int32 window_minutes = 3;
+  int32 suspend_minutes = 4;
+  bool count_screen_blocks = 5;
+  bool count_keyword_blocks = 6;
+  bool count_rule_blocks = 7;
+  bool os_suspend = 8;
+}
+
+// New installs stay suspended until they have a classification.
+message InstallGate {
+  bool enabled = 1;
+  // Tried in order. The first that answers wins.
+  repeated lockin.detect.v1.ClassificationSource sources = 2;
+  // A user label that loosens anything waits for the buddy. Tightening labels apply at once.
+  bool user_label_needs_buddy = 3;
+  // Give up waiting and apply the on-device guess after this long. 0 waits forever.
+  int32 max_wait_minutes = 4;
+  // A browser update counts as a new install until its extension says hello again.
+  bool recheck_browser_updates = 5;
+}
+
+message CategoryOverride {
+  string app_id = 1;
+  repeated string add_category_ids = 2;
+  repeated string remove_category_ids = 3;
+}
+
+// Core web config. Host selectors compare as a domain suffix. List and media-type selectors
+// stay on their own extensions. Host bytes stay in the on-device index, not in this message.
+message WebConfig {
+  repeated BlocklistSubscription lists = 1;
+  reserved 2;
+  reserved "link_trampoline";
+  // Read the URL out of in-app WebViews (Discord, Gmail) through the accessibility tree, so host
+  // flows apply there too. The network path catches the same traffic when the tree is empty.
+  bool read_webview_urls = 3;
+  // Off until the user turns it on. On makes Lock-In the default browser.
+  LinkOpen link_open = 4;
+  // One FMHY sync. Types are headings from that page, not one subscription each.
+  FreeMediaSync fmhy = 5;
+  // Off until the user turns it on. On, a catalog browser stays blocked unless its
+  // Lock-In extension is connected and still heartbeating.
+  bool require_extension = 6;
+  // Applies strict search settings in extensions that receive this config.
+  bool force_safe_search = 7;
+  // Applies YouTube Restricted Mode to YouTube requests in connected extensions.
+  bool youtube_restricted_mode = 8;
+  // Off until selected. When on, a browser needs confirmed private-window access to stay usable.
+  bool require_private_browsing = 9;
+}
+
+// What the link screen does. Shown when trampoline is on and either choice is ASK.
+message LinkOpen {
+  LinkBrowserChoice browser = 1;
+  // Used when browser is FIXED.
+  string browser_app_id = 2;
+  LinkPrivateChoice private_browsing = 3;
+}
+
+enum LinkBrowserChoice {
+  LINK_BROWSER_CHOICE_UNSPECIFIED = 0;
+  // The link screen lists the browsers Lock-In allows.
+  LINK_BROWSER_CHOICE_ASK = 1;
+  LINK_BROWSER_CHOICE_FIXED = 2;
+}
+
+enum LinkPrivateChoice {
+  LINK_PRIVATE_CHOICE_UNSPECIFIED = 0;
+  // The link screen shows the private switch.
+  LINK_PRIVATE_CHOICE_ASK = 1;
+  LINK_PRIVATE_CHOICE_ON = 2;
+  LINK_PRIVATE_CHOICE_OFF = 3;
+}
+
+message BlocklistSubscription {
+  string id = 1;
+  string title = 2;
+  string description = 3;
+  string url = 4;
+  // ad, fraud, or adult. Not a detect.v1 category.
+  string category_id = 5;
+  int64 last_synced_unix_ms = 6;
+  int32 host_count = 7;
+  bytes content_sha256 = 8;
+  string last_error = 9;
+  // Hosts on the list the user still allows.
+  repeated string allowed_hosts = 10;
+}
+
+// One download of the FMHY video page. Hosts for each type live in site-lists/fmhy-<id>.idx.
+message FreeMediaSync {
+  string id = 1;
+  string url = 2;
+  int64 last_synced_unix_ms = 3;
+  bytes content_sha256 = 4;
+  string last_error = 5;
+  repeated FreeMediaType types = 6;
+}
+
+message FreeMediaType {
+  string id = 1;
+  string title = 2;
+  int32 host_count = 3;
+}
+
+// Config for lockin.builtin.surfaces. Selector kind "surface", key is a SurfaceDefinition id.
+// Definitions are data, updated like blocklists, and screen detection can learn new ones.
+message SurfacesConfig {
+  repeated SurfaceDefinition definitions = 1;
+}
+
+message SurfaceDefinition {
+  string id = 1;
+  string app_id = 2;
+  string display_name = 3;
+  // Accessibility text or view ids that identify the surface when the app exposes them.
+  repeated string match_text = 4;
+  repeated string match_view_ids = 5;
+  // A detect.v1 category that identifies the surface from pixels when the app exposes nothing.
+  string screen_category_id = 6;
+  // The same surface on the web, e.g. youtube.com/shorts.
+  repeated string web_hosts = 7;
+  repeated string web_path_prefixes = 8;
+}
+
+// Fallback labels for an uncovered phone. Selector kind "guarded_surface". Not an installed
+// extension. A matched skin leaves this empty and carries the real patterns itself.
+message SettingsGuardConfig {
+  // Text that marks a screen as one that could disable Lock-In, e.g. the Lock-In app label.
+  repeated string protected_labels = 1;
+  // A detect.v1 category for settings screens that turn off protection.
+  string screen_category_id = 2;
+  // Minutes a guarded screen stays blocked after it fires.
+  int32 hold_minutes = 3;
+}

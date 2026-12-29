@@ -1,0 +1,45 @@
+name: lockin
+description: Lock-In for Android, Linux, Mac, and iPhone.
+publish_to: none
+version: 1.3.0+10
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  crypto: 3.0.8
+  ffi: ^2.1.4
+  fixnum: ^1.1.1
+  grpc: ^5.2.0
+  path_provider: ^2.1.5
+  protobuf: ^6.1.0
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.4.3
+  go_router: ^18.1.2
+  lockin_enforcer:
+    path: ../../packages/lockin_enforcer
+  lockin_proto:
+    path: ../../packages/lockin_proto
+  lockin_ui:
+    path: ../../packages/lockin_ui
+  flutter_zxing: ^4.2.0
+  file_picker: ^13.3.3
+  flutter_map: ^8.1.1
+  latlong2: ^0.9.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  pigeon: ^29.1.0
+  test: ^1.31.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/browsers.json
+    - assets/extensions.json
+    - assets/bundle/settings.json
+    - assets/popular-targets.json
+    - assets/services.json

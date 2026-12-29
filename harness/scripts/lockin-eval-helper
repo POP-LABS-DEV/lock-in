@@ -1,0 +1,480 @@
+#!/usr/bin/env python3
+"""Create the eval directories and write ciphertext.
+
+The passphrase never arrives here. Stdin for `put` and `stage` is bytes the
+caller already encrypted, or plaintext the caller still owns and is about to
+seal. This process does not derive a key.
+"""
+
+import os
+import pwd
+import re
+import secrets
+import shutil
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+STORE = Path("/var/lib/lockin/eval")
+DROP = Path("/var/lib/lockin/eval-drop")
+PARENT = Path("/var/lib/lockin")
+USER = "lockin-eval"
+ID_RE = re.compile(r"^[0-9a-f]{32}$")
+MIME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+-]{0,63}/[A-Za-z0-9][A-Za-z0-9.+-]{0,63}$")
+NOFOLLOW = os.O_NOFOLLOW | os.O_CLOEXEC
+
+
+def die(message: str) -> None:
+    print(message, file=sys.stderr)
+    raise SystemExit(1)
+
+
+def uid_gid() -> tuple[int, int]:
+    try:
+        record = pwd.getpwnam(USER)
+    except KeyError:
+        die(f"missing user {USER}")
+    return record.pw_uid, record.pw_gid
+
+
+def inside(root: Path, path: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+    except ValueError:
+        return False
+    return True
+
+
+def open_nofollow(path: Path, flags: int, mode: int = 0o600) -> int:
+    try:
+        return os.open(path, flags | NOFOLLOW, mode)
+    except OSError:
+        die(f"refusing {path}")
+
+
+def fstat_reg(fd: int) -> os.stat_result:
+    info = os.fstat(fd)
+    if not stat.S_ISREG(info.st_mode):
+        die("refusing a non-regular file")
+    return info
+
+
+def lchown_dir(path: Path, uid: int, gid: int, mode: int) -> None:
+    if path.is_symlink():
+        die(f"refusing symlink {path}")
+    path.mkdir(parents=True, exist_ok=True)
+    fd = open_nofollow(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fchown(fd, uid, gid)
+        os.fchmod(fd, mode)
+    finally:
+        os.close(fd)
+
+
+def drop_files() -> list[Path]:
+    found = []
+    for entry in DROP.iterdir():
+        if entry.name.startswith("held-"):
+            continue
+        if entry.is_symlink() or not inside(DROP, entry):
+            continue
+        try:
+            fd = os.open(entry, os.O_RDONLY | NOFOLLOW)
+        except OSError:
+            continue
+        try:
+            info = os.fstat(fd)
+            if stat.S_ISREG(info.st_mode):
+                found.append(entry)
+        finally:
+            os.close(fd)
+    found.sort(key=lambda item: item.name)
+    return found
+
+
+def read_line() -> str:
+    raw = sys.stdin.buffer.readline()
+    if not raw:
+        die("expected a line")
+    return raw.decode("utf-8", "strict").rstrip("\r\n")
+
+
+def read_exact(count: int) -> bytes:
+    chunks = []
+    left = count
+    while left:
+        piece = sys.stdin.buffer.read(left)
+        if not piece:
+            die("short read")
+        chunks.append(piece)
+        left -= len(piece)
+    return b"".join(chunks)
+
+
+def cmd_init() -> None:
+    if os.geteuid() != 0:
+        die("init must run as root")
+    if shutil.which("useradd") is None:
+        die("useradd is missing")
+    if shutil.which("setfacl") is None:
+        die("setfacl is missing")
+    try:
+        pwd.getpwnam(USER)
+    except KeyError:
+        subprocess.run(
+            [
+                "useradd",
+                "--system",
+                "--no-create-home",
+                "--shell",
+                "/usr/bin/nologin",
+                "--user-group",
+                USER,
+            ],
+            check=True,
+        )
+    uid, gid = uid_gid()
+    lchown_dir(STORE, uid, gid, 0o700)
+    lchown_dir(DROP, uid, gid, 0o1733)
+    lchown_dir(STORE / "objects", uid, gid, 0o700)
+    lchown_dir(STORE / "meta", uid, gid, 0o700)
+    # Execute on the parent lets this user reach the two directories by name.
+    # It does not grant read, so lockin.db stays unlistable. No deny is added.
+    subprocess.run(["setfacl", "-m", f"u:{USER}:--x", str(PARENT)], check=True)
+    for entry in drop_files():
+        fd = open_nofollow(entry, os.O_RDONLY)
+        try:
+            fstat_reg(fd)
+            os.fchown(fd, uid, gid)
+        finally:
+            os.close(fd)
+    print("eval-init ok")
+
+
+def cmd_list() -> None:
+    for index, entry in enumerate(drop_files()):
+        fd = open_nofollow(entry, os.O_RDONLY)
+        try:
+            info = fstat_reg(fd)
+            print(f"{index}\t{info.st_size}")
+        finally:
+            os.close(fd)
+
+
+def cmd_stream() -> None:
+    index = int(read_line(), 10)
+    files = drop_files()
+    if index < 0 or index >= len(files):
+        die("index out of range")
+    path = files[index]
+    fd = open_nofollow(path, os.O_RDONLY)
+    try:
+        fstat_reg(fd)
+        while True:
+            chunk = os.read(fd, 1024 * 1024)
+            if not chunk:
+                break
+            sys.stdout.buffer.write(chunk)
+    finally:
+        os.close(fd)
+
+
+def cmd_stage() -> None:
+    count = int(read_line(), 10)
+    if count < 0 or count > 8 * 1024 * 1024 * 1024:
+        die("stage size refused")
+    name = secrets.token_hex(16)
+    dest = DROP / name
+    if not inside(DROP, dest):
+        die("stage path refused")
+    uid, gid = uid_gid()
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW
+    fd = os.open(dest, flags, 0o600)
+    try:
+        os.fchown(fd, uid, gid)
+        left = count
+        while left:
+            piece = sys.stdin.buffer.read(min(left, 1024 * 1024))
+            if not piece:
+                die("stage short read")
+            os.write(fd, piece)
+            left -= len(piece)
+    except Exception:
+        os.close(fd)
+        dest.unlink(missing_ok=True)
+        raise
+    os.close(fd)
+    files = drop_files()
+    for index, entry in enumerate(files):
+        if entry.name == name:
+            print(index)
+            return
+    die("staged file was not listed")
+
+
+def cmd_put() -> None:
+    ident = read_line()
+    mime = read_line()
+    count = int(read_line(), 10)
+    if ID_RE.fullmatch(ident) is None:
+        die("bad id")
+    if MIME_RE.fullmatch(mime) is None:
+        die("bad mime")
+    if count < 0 or count > 8 * 1024 * 1024 * 1024:
+        die("put size refused")
+    uid, gid = uid_gid()
+    blob = STORE / "objects" / ident
+    meta = STORE / "meta" / ident
+    if not inside(STORE, blob) or not inside(STORE, meta):
+        die("put path refused")
+    partial = STORE / "objects" / f".{ident}.part"
+    fd = os.open(partial, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | NOFOLLOW, 0o600)
+    try:
+        os.fchown(fd, uid, gid)
+        left = count
+        while left:
+            piece = sys.stdin.buffer.read(min(left, 1024 * 1024))
+            if not piece:
+                die("put short read")
+            os.write(fd, piece)
+            left -= len(piece)
+    except Exception:
+        os.close(fd)
+        partial.unlink(missing_ok=True)
+        raise
+    os.close(fd)
+    os.replace(partial, blob)
+    blob_fd = open_nofollow(blob, os.O_RDONLY)
+    try:
+        fstat_reg(blob_fd)
+        os.fchown(blob_fd, uid, gid)
+        os.fchmod(blob_fd, 0o600)
+    finally:
+        os.close(blob_fd)
+    meta_fd = os.open(meta, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | NOFOLLOW, 0o600)
+    try:
+        os.write(meta_fd, (mime + "\n").encode("utf-8"))
+        os.fchown(meta_fd, uid, gid)
+        os.fchmod(meta_fd, 0o600)
+    finally:
+        os.close(meta_fd)
+    print(ident)
+
+
+def cmd_write_verifier() -> None:
+    count = int(read_line(), 10)
+    if count < 16 or count > 4096:
+        die("verifier size refused")
+    body = read_exact(count)
+    dest = STORE / "verifier"
+    uid, gid = uid_gid()
+    fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | NOFOLLOW, 0o600)
+    try:
+        os.write(fd, body)
+        os.fchown(fd, uid, gid)
+        os.fchmod(fd, 0o600)
+    finally:
+        os.close(fd)
+    print("verifier")
+
+
+def cmd_read_verifier() -> None:
+    path = STORE / "verifier"
+    fd = open_nofollow(path, os.O_RDONLY)
+    try:
+        fstat_reg(fd)
+        while True:
+            chunk = os.read(fd, 1024 * 1024)
+            if not chunk:
+                break
+            sys.stdout.buffer.write(chunk)
+    finally:
+        os.close(fd)
+
+
+def cmd_shred() -> None:
+    which = read_line()
+    shred = shutil.which("shred")
+    if shred is None:
+        die("shred is missing")
+    if which == "all":
+        targets = drop_files()
+    elif which.startswith("index "):
+        index = int(which.removeprefix("index "), 10)
+        files = drop_files()
+        if index < 0 or index >= len(files):
+            die("index out of range")
+        targets = [files[index]]
+    else:
+        die("shred target refused")
+    for path in targets:
+        if not inside(DROP, path):
+            die("shred path refused")
+        fd = open_nofollow(path, os.O_RDONLY)
+        try:
+            info = fstat_reg(fd)
+            listed = os.lstat(path)
+            if listed.st_ino != info.st_ino or listed.st_dev != info.st_dev:
+                die("shred path changed")
+            os.fchmod(fd, 0o600)
+        finally:
+            os.close(fd)
+        result = subprocess.run(
+            [shred, "-u", "-n", "1", str(path)],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if result.returncode != 0:
+            die("shred failed")
+    print(f"shredded {len(targets)}")
+
+
+def cmd_release() -> None:
+    released = 0
+    for entry in list(DROP.iterdir()):
+        if entry.is_symlink() or not entry.name.startswith("held-"):
+            continue
+        if not inside(DROP, entry):
+            die("release path refused")
+        fd = open_nofollow(entry, os.O_RDONLY)
+        try:
+            fstat_reg(fd)
+        finally:
+            os.close(fd)
+        dest = DROP / secrets.token_hex(16)
+        if not inside(DROP, dest):
+            die("release path refused")
+        entry.rename(dest)
+        dest_fd = open_nofollow(dest, os.O_RDONLY)
+        try:
+            fstat_reg(dest_fd)
+            os.fchmod(dest_fd, 0o600)
+        finally:
+            os.close(dest_fd)
+        released += 1
+    print(f"released {released}")
+
+
+def cmd_hold() -> None:
+    index = int(read_line(), 10)
+    files = drop_files()
+    if index < 0 or index >= len(files):
+        die("index out of range")
+    path = files[index]
+    if not inside(DROP, path):
+        die("hold path refused")
+    fd = open_nofollow(path, os.O_RDONLY)
+    try:
+        fstat_reg(fd)
+    finally:
+        os.close(fd)
+    dest = DROP / f"held-{secrets.token_hex(16)}"
+    if not inside(DROP, dest):
+        die("hold path refused")
+    path.rename(dest)
+    print("held")
+
+
+def cmd_cat() -> None:
+    ident = read_line()
+    if ID_RE.fullmatch(ident) is None:
+        die("bad id")
+    path = STORE / "objects" / ident
+    if not inside(STORE, path):
+        die("missing object")
+    fd = open_nofollow(path, os.O_RDONLY)
+    try:
+        fstat_reg(fd)
+        while True:
+            chunk = os.read(fd, 1024 * 1024)
+            if not chunk:
+                break
+            sys.stdout.buffer.write(chunk)
+    finally:
+        os.close(fd)
+
+
+def cmd_records() -> None:
+    meta = STORE / "meta"
+    if not meta.is_dir():
+        return
+    rows = []
+    for entry in meta.iterdir():
+        if entry.is_symlink() or ID_RE.fullmatch(entry.name) is None:
+            continue
+        if not inside(meta, entry):
+            continue
+        try:
+            fd = os.open(entry, os.O_RDONLY | NOFOLLOW)
+        except OSError:
+            continue
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode):
+                continue
+            mime = os.read(fd, 256).decode("utf-8").strip()
+        finally:
+            os.close(fd)
+        blob = STORE / "objects" / entry.name
+        try:
+            blob_fd = os.open(blob, os.O_RDONLY | NOFOLLOW)
+        except OSError:
+            continue
+        try:
+            blob_info = os.fstat(blob_fd)
+            if not stat.S_ISREG(blob_info.st_mode):
+                continue
+            rows.append((entry.name, mime, blob_info.st_size))
+        finally:
+            os.close(blob_fd)
+    rows.sort()
+    for ident, mime, size in rows:
+        print(f"{ident}\t{mime}\t{size}")
+
+
+def main() -> None:
+    if len(sys.argv) != 2:
+        die("one subcommand")
+    command = sys.argv[1]
+    # Refuse anything that could carry a passphrase on the command line.
+    if command not in {
+        "init",
+        "list",
+        "stream",
+        "stage",
+        "put",
+        "write-verifier",
+        "read-verifier",
+        "shred",
+        "hold",
+        "release",
+        "cat",
+        "records",
+    }:
+        die("unknown subcommand")
+    helper_fd = os.open(__file__, os.O_RDONLY | NOFOLLOW)
+    try:
+        if stat.S_ISUID & os.fstat(helper_fd).st_mode:
+            die("refusing a setuid helper")
+    finally:
+        os.close(helper_fd)
+    {
+        "init": cmd_init,
+        "list": cmd_list,
+        "stream": cmd_stream,
+        "stage": cmd_stage,
+        "put": cmd_put,
+        "write-verifier": cmd_write_verifier,
+        "read-verifier": cmd_read_verifier,
+        "shred": cmd_shred,
+        "hold": cmd_hold,
+        "release": cmd_release,
+        "cat": cmd_cat,
+        "records": cmd_records,
+    }[command]()
+
+
+if __name__ == "__main__":
+    main()

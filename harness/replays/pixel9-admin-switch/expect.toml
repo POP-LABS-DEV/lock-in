@@ -1,0 +1,4 @@
+decision = "block"
+flow = "device_admin_list"
+surface = "device_admin_list"
+skin = "pixel_9"

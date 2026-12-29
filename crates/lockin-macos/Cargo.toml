@@ -1,0 +1,61 @@
+[package]
+name = "lockin-macos"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+vision = ["lockin-ffi/vision-host", "dep:lockin-vision"]
+
+[dependencies]
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+jpeg-decoder = "0.3"
+http-body-util = "0.1"
+hyper = { version = "1.12", features = ["client", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+lockin-crypto = { path = "../lockin-crypto", features = ["full"] }
+lockin-ffi = { path = "../lockin-ffi" }
+lockin-vision = { path = "../lockin-vision", optional = true, default-features = false }
+lockin-netcore = { workspace = true }
+lockin-netmacos = { path = "../lockin-netmacos" }
+lockin-policy.workspace = true
+lockin-proto = { workspace = true, features = ["grpc"] }
+lockin-runtime.workspace = true
+lockin-sync = { workspace = true, features = ["relay-tls"] }
+prost.workspace = true
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror.workspace = true
+tokio = { workspace = true, features = ["fs", "io-std", "io-util", "net", "process", "signal", "sync", "time"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-stream = { version = "0.1", features = ["net", "sync"] }
+tonic.workspace = true
+tower = "0.5"
+tracing.workspace = true
+tracing-subscriber.workspace = true
+webpki-roots = "1"
+
+[dev-dependencies]
+hyper-util = { version = "0.1", features = ["tokio"] }
+tempfile = "3"
+tower = "0.5"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "lockind-macos"
+path = "src/bin/lockind.rs"
+
+[[bin]]
+name = "lockind-watchdog-macos"
+path = "src/bin/lockind-watchdog.rs"
+
+[[bin]]
+name = "lockin-native-host-macos"
+path = "src/bin/lockin-native-host.rs"

@@ -1,0 +1,6 @@
+<hierarchy activity="dev.lockin.app.BuddyActivity">
+  <node text="Buddy" resource-id="dev.lockin.app:id/title" class="android.widget.TextView" package="dev.lockin.app" content-desc="" focused="false" />
+  <node text="Ask Alex" resource-id="dev.lockin.app:id/ask" class="android.widget.Button" package="dev.lockin.app" content-desc="" focused="false" />
+  <node text="Night pass" resource-id="dev.lockin.app:id/night" class="android.widget.TextView" package="dev.lockin.app" content-desc="" focused="false" />
+  <node text="Offline path" resource-id="dev.lockin.app:id/offline" class="android.widget.TextView" package="dev.lockin.app" content-desc="" focused="false" />
+</hierarchy>

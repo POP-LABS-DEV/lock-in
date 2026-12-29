@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package lockin.browser.v1;
+
+import "lockin/common/v1/device.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "CatalogProto";
+option java_package = "dev.lockin.proto.browser.v1";
+
+// Data, shipped and updated like a blocklist. It says how to install the Lock-In extension into a
+// browser Lock-In already detected. Detection never reads this list.
+message BrowserCatalog {
+  int64 revision = 1;
+  repeated BrowserEntry entries = 2;
+}
+
+message BrowserEntry {
+  string id = 1;
+  string display_name = 2;
+  lockin.common.v1.Platform platform = 3;
+  // Android package names or Linux app ids this entry covers.
+  repeated string app_ids = 4;
+  ExtensionSupport support = 5;
+  InstallMethod install = 6;
+  // Store listing or file for the Lock-In extension in this browser.
+  string install_url = 7;
+  ExtensionTransport transport = 8;
+  // Somebody confirmed the support level on a real device.
+  bool verified = 9;
+  string notes = 10;
+  // How this browser opens a private tab when another app asks. Empty means it does not.
+  PrivateTabLaunch private_tab = 11;
+}
+
+message PrivateTabLaunch {
+  // Chrome ignores its incognito extra unless the sender is Chrome itself, so this is false there.
+  bool accepted_from_other_apps = 1;
+  // Boolean intent extra, e.g. Firefox "private_browsing_mode".
+  string boolean_extra = 2;
+  // Linux command. "{url}" is replaced with the link.
+  repeated string argv = 3;
+  string notes = 4;
+}
+
+enum ExtensionSupport {
+  EXTENSION_SUPPORT_UNSPECIFIED = 0;
+  EXTENSION_SUPPORT_NONE = 1;
+  // Any WebExtension from the browser's store.
+  EXTENSION_SUPPORT_FULL = 2;
+  // A curated subset. Lock-In must be on the list.
+  EXTENSION_SUPPORT_CURATED = 3;
+}
+
+enum InstallMethod {
+  INSTALL_METHOD_UNSPECIFIED = 0;
+  // Open install_url in that browser.
+  INSTALL_METHOD_STORE_LISTING = 1;
+  // Load an unpacked or packed extension through the browser's developer mode.
+  INSTALL_METHOD_DEVELOPER_LOAD = 2;
+  // Linux: managed policy file installs it.
+  INSTALL_METHOD_MANAGED_POLICY = 3;
+  INSTALL_METHOD_NOT_POSSIBLE = 4;
+  // Android: install_url is a content:// URI from FileProvider pointing to a bundled .xpi asset.
+  INSTALL_METHOD_FILE_PROVIDER = 5;
+}
+
+enum ExtensionTransport {
+  EXTENSION_TRANSPORT_UNSPECIFIED = 0;
+  // Desktop browsers.
+  EXTENSION_TRANSPORT_NATIVE_MESSAGING = 1;
+  // Android browsers have no native messaging. The extension dials a loopback port the
+  // enforcer opens, after pairing with a token.
+  EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET = 2;
+}
+
+// Lock-In's view of one browser on this device.
+message BrowserRegistration {
+  string app_id = 1;
+  // Empty when the browser is not in the catalog.
+  string entry_id = 2;
+  BrowserStatus status = 3;
+  string extension_version = 4;
+  int64 last_heartbeat_unix_ms = 5;
+  bytes pairing_key_sha256 = 6;
+  // Seconds the welcome told the extension to wait between heartbeats. 0 means unset.
+  int32 heartbeat_seconds = 7;
+  // Whether the extension has been granted permission to run in private browsing mode.
+  bool private_browsing_granted = 8;
+  // Whether this browser reports that private-window support is available.
+  bool private_browsing_supported = 9;
+}
+
+// Registrations saved beside the policy bundle. A stale heartbeat is not connected.
+message BrowserRegistrations {
+  repeated BrowserRegistration browsers = 1;
+}
+
+enum BrowserStatus {
+  BROWSER_STATUS_UNSPECIFIED = 0;
+  // Browser-like, no extension yet. Blocked unless guardrail 7's Android fallback holds.
+  BROWSER_STATUS_UNREGISTERED = 1;
+  // Lock-In opened the install page and is waiting for the extension's first hello.
+  BROWSER_STATUS_INSTALL_PENDING = 2;
+  BROWSER_STATUS_CONNECTED = 3;
+  // Missed heartbeats. Treated as unregistered.
+  BROWSER_STATUS_STALE = 4;
+  // No extension possible. Allowed while screen watch is on, and only while
+  // WebConfig.require_extension is off. Full VPN is required only when
+  // NetworkProtections.fallback_requires_full_vpn is set.
+  BROWSER_STATUS_FALLBACK = 5;
+}
+
+// Packages this device classified as browsers that are not in the catalog.
+// The file lives beside the policy bundle. Removing one needs a level-edit or device grant.
+message UnsupportedBrowsers {
+  repeated UnsupportedBrowser browsers = 1;
+}
+
+message UnsupportedBrowser {
+  string app_id = 1;
+  UnsupportedReason reason = 2;
+  int64 noted_unix_ms = 3;
+}
+
+enum UnsupportedReason {
+  UNSUPPORTED_REASON_UNSPECIFIED = 0;
+  // The apk bundles a browser engine.
+  UNSUPPORTED_REASON_ENGINE = 1;
+  // Browser role, or it answers the three generic link probes.
+  UNSUPPORTED_REASON_LINKS = 2;
+  // A web view crossed sites, or the address bar matches that web view.
+  UNSUPPORTED_REASON_SCREEN = 3;
+  // Several unrelated DNS names after a web view was already on screen.
+  UNSUPPORTED_REASON_TRAFFIC = 4;
+}

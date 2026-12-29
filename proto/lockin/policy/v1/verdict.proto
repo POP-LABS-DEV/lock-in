@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package lockin.policy.v1;
+
+import "lockin/policy/v1/context.proto";
+import "lockin/policy/v1/response.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "VerdictProto";
+option java_package = "dev.lockin.proto.policy.v1";
+
+// Coarse strictness used to rank responses across flows.
+enum Decision {
+  DECISION_UNSPECIFIED = 0;
+  DECISION_ALLOW = 1;
+  DECISION_WARN = 2;
+  DECISION_FRICTION = 3;
+  DECISION_BLOCK = 4;
+}
+
+message Verdict {
+  Decision decision = 1;
+  // Empty when no flow matched.
+  string flow_id = 2;
+  int32 step_index = 3;
+  ResponseStep step = 4;
+  Explanation explanation = 5;
+  // Every flow that matched, strictest first.
+  repeated string contributing_flow_ids = 6;
+  // When the response stops applying on its own. 0 is unknown.
+  int64 ends_at_unix_ms = 7;
+  int64 lockout_until_unix_ms = 8;
+  Intention intention = 9;
+  bool notify_buddy = 10;
+  // Parallel actions from sibling PunishmentBranches that fired simultaneously.
+  repeated ResponseStep secondary_steps = 11;
+  // Winning PunishmentBranch id when fired from an Advanced Flow branch.
+  string branch_id = 12;
+  // Lockouts stamped by all firing flows/branches for persistence by the platform.
+  repeated Lockout triggered_lockouts = 13;
+}

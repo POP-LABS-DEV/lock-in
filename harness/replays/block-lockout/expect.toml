@@ -1,0 +1,5 @@
+decision = "block"
+flow = "accessibility"
+surface = "accessibility"
+skin = "example"
+lockout_minutes = 15

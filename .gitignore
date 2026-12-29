@@ -1,0 +1,123 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Android
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*~
+*.code-workspace
+
+# iOS install artifacts copied by just ios build / device
+dist/ios/*.app
+dist/ios/*.xcarchive
+dist/ios/*.ipa
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Kotlin
+.kotlin/
+
+# Secrets
+.env
+.envrc
+*.keystore
+*.jks
+google-services.json
+
+# Personal deploy topology (see .personal-cloud.yaml.example)
+.personal-cloud.yaml
+
+# Logs
+*.log
+
+# Local dev orchestration
+.dev/
+.cache/
+
+# Local
+journal/
+dev-dumps/
+crash-logs/
+/notes.md
+
+# Build output
+/target/
+/dist/
+
+# Coverage from test recipes. `just stats` reads these and does not run tests.
+coverage/
+extensions/node_modules/
+extensions/.output/
+extensions/.signed/
+extensions/.wxt/
+extensions/.local-crx.pem
+.dart_tool/
+.pnpm-store/
+
+# v2 generated code (make proto build, make core build, pigeon)
+app/packages/lockin_proto/lib/src/gen/
+extensions/src/gen/
+app/packages/lockin_enforcer/android/src/main/gen/
+app/packages/lockin_enforcer/android/src/main/jniLibs/
+app/packages/lockin_enforcer/lib/src/*.g.dart
+app/packages/lockin_enforcer/ios/Classes/*.g.swift
+app/packages/lockin_enforcer/ios/Classes/lockin_ffi.swift
+app/packages/lockin_enforcer/ios/Classes/UniFfi.swift
+app/packages/lockin_enforcer/ios/Classes/EnforcerHost.swift
+app/packages/lockin_enforcer/ios/Classes/lockin_ffiFFI.h
+app/packages/lockin_enforcer/ios/Classes/lockin_ffiFFI.modulemap
+app/packages/lockin_enforcer/ios/lockin_enforcer/Sources/lockin_enforcer/*.swift
+!app/packages/lockin_enforcer/ios/lockin_enforcer/Sources/lockin_enforcer/LockinEnforcerPlugin.swift
+app/packages/lockin_enforcer/ios/Frameworks/
+app/packages/lockin_enforcer/ios/Headers/
+app/packages/lockin_enforcer/android/src/main/kotlin/**/*.g.kt
+app/apps/lockin/lib/device_api.g.dart
+app/apps/lockin/android/app/src/main/kotlin/**/*.g.kt
+app/packages/lockin_enforcer/android/src/main/.uniffi-stash/
+app/packages/lockin_enforcer/darwin/uniffi/
+
+# v2 device harness
+.harness-runs/
+harness/out/
+
+# On-device weights fetched by `make harness models`. Never commit these.
+.vision-models/
+
+# Relay state and local author secrets
+.lockin-state/
+/author-allow.txt
+server/*.env
+!server/author.env.example
+
+__pycache__/
+*.pyc
+
+# Local-only agent and internal files
+AGENTS.md
+WORKING.md
+notes.md
+.cursor/
+.cursorignore
+.agents/
+.claude/
+.beads/
+.beads.gate.lock
+.coignore

@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package lockin.device.v1;
+
+import "lockin/builtin/v1/surfaces.proto";
+import "lockin/commitment/v1/provisioning.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "StateProto";
+option java_package = "dev.lockin.proto.device.v1";
+
+// One installed app the pickers can show. package_name is the Android application id.
+message InstalledApp {
+  string package_name = 1;
+  string label = 2;
+  // PNG, 96 px square. Empty when the launcher icon could not be drawn.
+  bytes icon = 3;
+}
+
+message InstalledApps {
+  repeated InstalledApp apps = 1;
+}
+
+// Permission bits the setup screen can show. ProvisioningStatus stays the step list.
+message PermissionBits {
+  bool notifications = 1;
+  bool accessibility = 2;
+  bool device_admin = 3;
+  bool usage_access = 4;
+  bool overlay = 5;
+  bool vpn = 6;
+  bool notification_listener = 7;
+}
+
+message DeviceState {
+  lockin.commitment.v1.ProvisioningStatus provisioning = 1;
+  PermissionBits permissions = 2;
+  bool browser_role_held = 3;
+}
+
+// A link the trampoline handed the app. private_choice is LinkPrivateChoice.
+message PendingLink {
+  string url = 1;
+  repeated string allowed_app_ids = 2;
+  lockin.builtin.v1.LinkPrivateChoice private_choice = 3;
+}

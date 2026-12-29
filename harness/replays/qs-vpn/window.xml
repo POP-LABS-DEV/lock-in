@@ -1,0 +1,4 @@
+<hierarchy activity="com.android.systemui.shade.NotificationPanelView">
+  <node text="VPN" resource-id="com.android.systemui:id/tile_label" class="android.widget.TextView" package="com.android.systemui" content-desc="" focused="false" />
+  <node text="" resource-id="" class="com.android.systemui.qs.tileimpl.QSTileViewImpl" package="com.android.systemui" content-desc="VPN, On" focused="false" />
+</hierarchy>

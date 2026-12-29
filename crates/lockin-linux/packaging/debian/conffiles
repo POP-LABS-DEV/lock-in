@@ -1,0 +1,6 @@
+/etc/geoclue/conf.d/lockin.conf
+/etc/chromium/native-messaging-hosts/dev.lockin.v2.native_host.json
+/etc/opt/chrome/native-messaging-hosts/dev.lockin.v2.native_host.json
+/etc/brave/native-messaging-hosts/dev.lockin.v2.native_host.json
+/etc/vivaldi/native-messaging-hosts/dev.lockin.v2.native_host.json
+/etc/opt/edge/native-messaging-hosts/dev.lockin.v2.native_host.json

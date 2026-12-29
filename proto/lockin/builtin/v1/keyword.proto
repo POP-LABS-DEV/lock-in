@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package lockin.builtin.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "KeywordProto";
+option java_package = "dev.lockin.proto.builtin.v1";
+
+// Params for lockin.builtin.keyword selectors (kind "keyword").
+// Encoded into SelectorRef.params:
+//   keywords        -> pipe-joined terms
+//   scanScope       -> KeywordScanScope wire name (see enum comments)
+//   scanPackages    -> comma-joined package ids
+//   exemptPackages  -> comma-joined package ids
+//   browserEnforcement -> smart_filter only for explicit browser opt-in
+message KeywordSelectorParams {
+  repeated string keywords = 1;
+  KeywordScanScope scan_scope = 2;
+  repeated string scan_packages = 3;
+  repeated string exempt_packages = 4;
+  KeywordBrowserEnforcement browser_enforcement = 5;
+}
+
+// Browser response only. Missing and unrecognized settings always block.
+enum KeywordBrowserEnforcement {
+  KEYWORD_BROWSER_ENFORCEMENT_UNSPECIFIED = 0;
+  KEYWORD_BROWSER_ENFORCEMENT_STRICT_BLOCK = 1;
+  KEYWORD_BROWSER_ENFORCEMENT_SMART_FILTER = 2;
+}
+
+// Wire values written to SelectorRef.params["scanScope"].
+enum KeywordScanScope {
+  KEYWORD_SCAN_SCOPE_UNSPECIFIED = 0;
+  // all_except_exempt
+  KEYWORD_SCAN_SCOPE_ALL_EXCEPT_EXEMPT = 1;
+  // browsers_only
+  KEYWORD_SCAN_SCOPE_BROWSERS_ONLY = 2;
+  // selected_packages_only
+  KEYWORD_SCAN_SCOPE_SELECTED_PACKAGES_ONLY = 3;
+}

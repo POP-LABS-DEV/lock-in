@@ -1,0 +1,103 @@
+[tools]
+node = "26"
+pnpm = "12"
+buf = "latest"
+"cargo:cargo-ndk" = "latest"
+
+[env]
+ANDROID_HOME = "{{env.HOME}}/Android/Sdk"
+ANDROID_NDK_HOME = "{{env.HOME}}/Android/Sdk/ndk/28.2.13676358"
+
+[tasks.up]
+description = "Hydrate after clone/kondo: tools, Rust crates, Flutter/pnpm/npm deps (no Android NDK)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(pwd)"
+
+if [[ ! -f "$ROOT/.env" && -f "$ROOT/.env.example" ]]; then
+  (umask 077; cp "$ROOT/.env.example" "$ROOT/.env")
+  echo "mise up: seeded .env from .env.example (direnv/rbw fills vault keys on cd)"
+fi
+if [[ ! -f "$ROOT/v1/server/.env" && -f "$ROOT/v1/server/.env.example" ]]; then
+  (umask 077; cp "$ROOT/v1/server/.env.example" "$ROOT/v1/server/.env")
+  echo "mise up: seeded v1/server/.env from .env.example"
+fi
+
+echo "==> mise install"
+mise install
+
+echo "==> cargo fetch (workspace)"
+cargo fetch
+
+# Flutter/protoc are system (or pinned in another repo's mise). Reuse if present.
+if ! command -v flutter >/dev/null 2>&1; then
+  for d in "$HOME"/.local/share/mise/installs/flutter/*/bin; do
+    if [[ -x "$d/flutter" ]]; then
+      export PATH="$d:$PATH"
+      break
+    fi
+  done
+fi
+if ! command -v protoc >/dev/null 2>&1; then
+  for d in "$HOME"/.local/share/mise/installs/protoc/*/bin; do
+    if [[ -x "$d/protoc" ]]; then
+      export PATH="$d:$PATH"
+      break
+    fi
+  done
+fi
+export PATH="${HOME}/.pub-cache/bin:${PATH}"
+
+if command -v flutter >/dev/null 2>&1; then
+  echo "==> flutter pub get (app workspace)"
+  (cd "$ROOT/app" && flutter pub get)
+  if ! command -v protoc-gen-dart >/dev/null 2>&1 && command -v dart >/dev/null 2>&1; then
+    echo "==> dart pub global activate protoc_plugin"
+    dart pub global activate protoc_plugin >/dev/null
+  fi
+else
+  echo "mise up: flutter not available — skip app pub get"
+fi
+
+if [[ -f "$ROOT/extensions/package.json" ]]; then
+  # postinstall (wxt prepare) needs extensions/src/gen from buf — install scripts after proto.
+  echo "==> pnpm install (extensions, ignore-scripts)"
+  (cd "$ROOT/extensions" && pnpm install --frozen-lockfile --ignore-scripts)
+fi
+
+if command -v protoc-gen-dart >/dev/null 2>&1 && command -v protoc >/dev/null 2>&1; then
+  echo "==> buf generate (proto → dart/kotlin/ts)"
+  (cd "$ROOT/proto" && buf generate)
+  if [[ -f "$ROOT/extensions/package.json" ]]; then
+    echo "==> wxt prepare (extensions)"
+    (cd "$ROOT/extensions" && pnpm exec wxt prepare)
+  fi
+else
+  echo "mise up: skip buf generate / wxt prepare (need Flutter→protoc-gen-dart + protoc; later: just proto build)"
+fi
+
+for dir in v1/web/buddy v1/web/admin v1/extension; do
+  if [[ -f "$ROOT/$dir/package-lock.json" ]]; then
+    echo "==> npm ci ($dir)"
+    (cd "$ROOT/$dir" && npm ci)
+  elif [[ -f "$ROOT/$dir/package.json" ]]; then
+    echo "==> npm install ($dir)"
+    (cd "$ROOT/$dir" && npm install)
+  fi
+done
+
+echo "==> cargo build -p lockin-relay (local API)"
+cargo build -q -p lockin-relay
+
+echo "mise up: done. Android NDK/UniFFI: mise run up-android"
+"""
+
+[tasks.up-android]
+description = "Heavy Android hydrate: proto + NDK lockin-ffi + pigeon (needs SDK/NDK)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+# core build pulls proto, cargo-ndk, UniFFI Kotlin, and libc++_shared into the enforcer.
+just core build
+"""

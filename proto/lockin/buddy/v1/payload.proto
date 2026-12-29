@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package lockin.buddy.v1;
+
+import "lockin/activity/v1/record.proto";
+import "lockin/activity/v1/usage.proto";
+import "lockin/buddy/v1/pairing.proto";
+import "lockin/commitment/v1/grant.proto";
+import "lockin/detect/v1/catalog.proto";
+import "lockin/extension/v1/signal.proto";
+import "lockin/moment/v1/moment.proto";
+import "lockin/network/v1/observation.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "PayloadProto";
+option java_package = "dev.lockin.proto.buddy.v1";
+
+// The plaintext inside a relay blob. The relay only ever sees the ciphertext.
+message AccountabilityPayload {
+  int64 at_unix_ms = 1;
+  string from_device_id = 2;
+  // Human-readable name of the sending device (e.g. "Pixel 11 Pro", "Arch Desktop").
+  string from_device_name = 15;
+  oneof kind {
+    StatusSnapshot status = 3;
+    lockin.activity.v1.TamperRecord tamper = 4;
+    lockin.activity.v1.DailyRollup daily_rollup = 5;
+    lockin.activity.v1.Insights insights = 6;
+    lockin.commitment.v1.GrantRequest grant_request = 7;
+    lockin.commitment.v1.GrantDecision grant_decision = 8;
+    Agreement agreement = 9;
+    lockin.activity.v1.BlockRecord block = 10;
+    lockin.moment.v1.Review review = 11;
+    lockin.detect.v1.AppLabelRequest app_label_request = 12;
+    lockin.detect.v1.AppLabelDecision app_label_decision = 13;
+    lockin.activity.v1.BrowsingRecord browsing = 14;
+    BuddyProfile profile = 16;
+    SharingPolicy sharing_policy = 17;
+    MetricsSnapshot metrics = 18;
+  }
+}
+
+// Intraday accountability metrics shared throughout the day (workouts/gym,
+// calories, heart rate, saved places dwell time, calendar logging, driving,
+// and other live extension signals).
+message MetricsSnapshot {
+  int64 captured_at_unix_ms = 1;
+  repeated lockin.extension.v1.SignalValue signals = 2;
+  // Human-readable names for keyed signals (e.g. place_id -> "Gym").
+  map<string, string> place_names = 3;
+  // Human-readable extension display names (extension_id -> display_name).
+  map<string, string> extension_names = 4;
+}
+
+// Auto-shared E2EE profile card so buddies see your display name, PFP, and device names.
+message BuddyProfile {
+  string display_name = 1;
+  bytes avatar_bytes = 2;
+  string avatar_sha256 = 3;
+  map<string, string> device_names = 4;
+  int64 updated_at_unix_ms = 5;
+}
+
+message StatusSnapshot {
+  string level_id = 1;
+  string level_title = 2;
+  lockin.network.v1.NetworkHealth network = 3;
+  bool device_owner = 4;
+  bool accessibility_enabled = 5;
+  // Empty when everything is protected.
+  repeated string degraded = 6;
+}

@@ -1,0 +1,8 @@
+kind = "social_app"
+extension_id = "lock-in.extension.social.instagram"
+package = "com.instagram.android"
+decision = "block"
+surface = "other_profile"
+expected_matches = ["other_profile", "profile", "non_dm"]
+forbidden_matches = ["own_profile", "home_feed", "reels", "direct", "explore", "search", "stories", "notifications", "follow_requests"]
+expected_redirect_target = "direct"

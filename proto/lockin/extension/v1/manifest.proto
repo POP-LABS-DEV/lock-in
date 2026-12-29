@@ -1,0 +1,141 @@
+syntax = "proto3";
+
+package lockin.extension.v1;
+
+import "lockin/builtin/v1/phone_ui.proto";
+import "lockin/common/v1/device.proto";
+import "lockin/extension/v1/selector.proto";
+import "lockin/extension/v1/signal.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "ManifestProto";
+option java_package = "dev.lockin.proto.extension.v1";
+
+// What an extension adds to Lock-In. Phone skins and user packs are extensions.
+// Apps, web, quick settings, and the settings-guard fallback are core selectors, not rows here.
+message ExtensionManifest {
+  // Reverse-DNS style, e.g. "lockin.builtin.apps".
+  string id = 1;
+  string version = 2;
+  string display_name = 3;
+  string description = 4;
+  ExtensionOrigin origin = 5;
+  repeated lockin.common.v1.Platform platforms = 6;
+  repeated SelectorSpec selectors = 7;
+  repeated SignalSpec signals = 8;
+  repeated ActuatorKind actuators = 9;
+  // Platform permissions the extension needs, in the platform's own names.
+  repeated string permissions = 10;
+  // Full proto name of the config message this extension reads, e.g. "lockin.builtin.v1.WebConfig".
+  string config_type = 11;
+  // Ed25519 over the manifest with this field cleared. Builtins are signed by the Lock-In release key.
+  bytes signature = 12;
+  // Unspecified is a builtin. The matcher does not read this.
+  ExtensionClass extension_class = 13;
+}
+
+// How a user pack is filled in. Unspecified stays valid for today's builtins.
+enum ExtensionClass {
+  EXTENSION_CLASS_UNSPECIFIED = 0;
+  EXTENSION_CLASS_BROWSER = 1;
+  EXTENSION_CLASS_SOCIAL_APP = 2;
+  EXTENSION_CLASS_APP = 3;
+  EXTENSION_CLASS_SITE_LIST = 4;
+  EXTENSION_CLASS_FREE_MEDIA = 5;
+}
+
+// One labeled choice a pack offers. The key is what a flow stores.
+message ExtensionChoice {
+  string key = 1;
+  string label = 2;
+}
+
+// Config for every non-builtin class. config_type is "lockin.extension.v1.ExtensionPack".
+// List bodies and media catalogs stay out of this message.
+message ExtensionPack {
+  repeated ExtensionChoice choices = 1;
+  // Every Android package this pack covers. Firefox and Fenix are two packages of
+  // one browser, so a browser pack lists both. Wire-compatible with the old
+  // singular `package_id` on this field number, so stored packs decode as-is.
+  repeated string package_ids = 2;
+  repeated lockin.builtin.v1.GuardedSurfacePattern surfaces = 3;
+  repeated lockin.builtin.v1.EntityExtractor entity_extractors = 4;
+  repeated lockin.builtin.v1.RowHideRule row_hide_rules = 5;
+  repeated lockin.builtin.v1.NotificationRulePattern notification_patterns = 6;
+  // Canonical web hosts owned by this pack (for example "instagram.com", "youtube.com").
+  repeated string web_hosts = 7;
+  // Inline hideable/nudgeable elements (emits selector kind "element").
+  repeated lockin.builtin.v1.InlineElementPattern elements = 8;
+  // Declarative URL/DOM entity extractors for browsers and WebViews.
+  repeated lockin.builtin.v1.WebEntityRule web_entity_rules = 9;
+  // Declarative web auto-controls (selector kind "control").
+  repeated lockin.builtin.v1.WebControlPattern web_controls = 10;
+  // Declarative background + active call signal probes.
+  repeated lockin.builtin.v1.CallSignalPattern call_signals = 11;
+  // Fallback safe surface key used when an allowlist flow triggers without an explicit redirect target.
+  string default_redirect_surface = 12;
+  // View-id substrings prioritized by Android's bounded accessibility snapshotter.
+  repeated string priority_view_id_hints = 13;
+}
+
+// User and third-party rows only. Builtins are reseeded and are not copied here.
+message InstalledExtensionSet {
+  repeated InstalledExtension extensions = 1;
+}
+
+enum ExtensionOrigin {
+  EXTENSION_ORIGIN_UNSPECIFIED = 0;
+  EXTENSION_ORIGIN_BUILTIN = 1;
+  EXTENSION_ORIGIN_USER = 2;
+  EXTENSION_ORIGIN_THIRD_PARTY = 3;
+}
+
+// What an extension can do to the device. The enforcer only runs actuators the manifest declares.
+enum ActuatorKind {
+  ACTUATOR_KIND_UNSPECIFIED = 0;
+  ACTUATOR_KIND_OVERLAY = 1;
+  ACTUATOR_KIND_SUSPEND_APP = 2;
+  ACTUATOR_KIND_NETWORK_DROP = 3;
+  ACTUATOR_KIND_HIDE_SURFACE = 4;
+  ACTUATOR_KIND_REDIRECT = 5;
+  ACTUATOR_KIND_NOTIFY = 6;
+  ACTUATOR_KIND_BROWSER_PAGE = 7;
+  ACTUATOR_KIND_DISPLAY_FILTER = 8;
+}
+
+message InstalledExtension {
+  ExtensionManifest manifest = 1;
+  bool enabled = 2;
+  // Encoded message of manifest.config_type.
+  bytes config = 3;
+  int64 installed_at_unix_ms = 4;
+}
+
+// Weight variant chosen when Adult Screen Check is installed or updated.
+// config_type is "lockin.extension.v1.AdultScreenInstall".
+message AdultScreenInstall {
+  // fp16 or fp32. The shipped catalog also accepts legacy int8 as an alias for fp16.
+  string variant = 1;
+}
+
+// How the Namida companion treats files under its Downloads folder.
+enum NamidaDownloadGuard {
+  NAMIDA_DOWNLOAD_GUARD_UNSPECIFIED = 0;
+  // Delete video files; keep audio (m4a/mp3/opus/flac/…).
+  NAMIDA_DOWNLOAD_GUARD_AUDIO_ONLY = 1;
+  // Delete every file under Downloads.
+  NAMIDA_DOWNLOAD_GUARD_BLOCK_ALL = 2;
+}
+
+// Install config for the Namida companion.
+// config_type is "lockin.extension.v1.NamidaInstall".
+message NamidaInstall {
+  // Android package, usually com.msob7y.namida.
+  string app_id = 1;
+  // Pin Namida YouTube to audio-only and allow its streaming hosts through DNS.
+  bool audio_only = 2;
+  // Legacy: when download_guard is unset, true means AUDIO_ONLY.
+  bool delete_video_downloads = 3;
+  // Preferred download protector. Unset falls back to delete_video_downloads.
+  NamidaDownloadGuard download_guard = 4;
+}

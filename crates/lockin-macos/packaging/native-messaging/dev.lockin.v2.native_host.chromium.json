@@ -1,0 +1,7 @@
+{
+  "name": "dev.lockin.v2.native_host",
+  "description": "Lock-In v2 Native Messaging Host",
+  "path": "/Library/Lock-In/bin/lockin-native-host-macos",
+  "type": "stdio",
+  "allowed_origins": []
+}

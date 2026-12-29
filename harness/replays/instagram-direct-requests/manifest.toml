@@ -1,0 +1,4 @@
+id = "instagram-direct-requests"
+package = "com.instagram.android"
+device = "Pixel_11_Pro"
+note = "Instagram Direct Message requests modal/screen on Pixel 11 Pro"

@@ -1,0 +1,9 @@
+kind = "unlock"
+decision = "waiting"
+flow = "device"
+surface = "device"
+wait_minutes = 10
+escalation_minutes = 5
+escalation_window_days = 7
+lockout_after_failures = 2
+lockout_minutes = 15

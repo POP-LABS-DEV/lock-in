@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package lockin.commitment.v1;
+
+import "lockin/commitment/v1/protections.proto";
+import "lockin/commitment/v1/unlock.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "LevelProto";
+option java_package = "dev.lockin.proto.commitment.v1";
+
+// The device lock. Levels are data the user builds, not a fixed ladder.
+message Commitment {
+  repeated CommitmentLevel levels = 1;
+  string active_level_id = 2;
+  // Set while a lowering is waiting out its delay.
+  PendingLowering pending = 3;
+  // Set while device-owner removal is waiting out decommission_delay_minutes.
+  PendingDecommission pending_decommission = 4;
+  // Set while protection is off and a turn-on is waiting for its time.
+  // activate_at_unix_ms 0 is a cancel that must beat an older schedule.
+  PendingActivation pending_activation = 5;
+  // Scheduled auto-rearm timers for simple toggles (rules, profiles, shields, night).
+  repeated ScheduledRearm scheduled_rearms = 6;
+}
+
+message CommitmentLevel {
+  string id = 1;
+  string title = 2;
+  string summary = 3;
+  // Higher is stricter. Raising is instant. Lowering waits lower_delay_minutes, then unlock.
+  int32 rank = 4;
+  Protections protections = 5;
+  // What it takes to lower from this level or to grant anything it protects.
+  BarrierStack unlock = 6;
+  int32 lower_delay_minutes = 7;
+  // Extra delay (beyond lower_delay_minutes) before Lock-In can be removed as Device Owner.
+  int32 decommission_delay_minutes = 8;
+  // Optional extra unlock layer required for Device Owner removal on top of unlock.
+  BarrierStack decommission_unlock = 9;
+}
+
+message PendingLowering {
+  string to_level_id = 1;
+  int64 requested_at_unix_ms = 2;
+  int64 eligible_at_unix_ms = 3;
+}
+
+// Waiting to drop device owner. The request does not remove it.
+message PendingDecommission {
+  int64 requested_at_unix_ms = 1;
+  int64 eligible_at_unix_ms = 2;
+}
+
+// A one-time turn-on. The unlock is already hashed. Protection stays off
+// until activate_at_unix_ms. A later updated_at_unix_ms wins across devices.
+message PendingActivation {
+  int64 activate_at_unix_ms = 1;
+  BarrierStack unlock = 2;
+  int32 lower_delay_minutes = 3;
+  int64 updated_at_unix_ms = 4;
+}
+
+// Timed re-enable for a toggled-off rule, profile, night plan, or protection shield.
+message ScheduledRearm {
+  string id = 1;
+  string entity = 2;
+  string entity_id = 3;
+  string field = 4;
+  int64 rearm_at_unix_ms = 5;
+  string label = 6;
+}

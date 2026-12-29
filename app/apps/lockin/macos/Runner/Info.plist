@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIconFile</key>
+	<string></string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>$(PRODUCT_COPYRIGHT)</string>
+	<key>NSMainNibFile</key>
+	<string>MainMenu</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSLocationUsageDescription</key>
+	<string>Lock-In uses location for place rules you create.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Lock-In uses location for place rules you create.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Lock-In reads bonded Bluetooth devices for context rules.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Lock-In reads bonded Bluetooth devices for context rules.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Lock-In hides or quits a blocked app after a rule matches.</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Lock-In scores the screen when a screen-watch rule is on.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Lock-In uses the camera to scan pairing and unlock QR codes.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Lock-In reads and writes the Actuals calendar when a rule uses calendar logging.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Lock-In reads and writes the Actuals calendar when a rule uses calendar logging.</string>
+</dict>
+</plist>

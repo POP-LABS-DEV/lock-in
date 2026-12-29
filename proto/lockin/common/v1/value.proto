@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package lockin.common.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "ValueProto";
+option java_package = "dev.lockin.proto.common.v1";
+
+// A typed fact. Signals and gate operands carry these so the core never knows what a value means.
+message Value {
+  oneof kind {
+    bool bool_value = 1;
+    int64 int_value = 2;
+    double double_value = 3;
+    string string_value = 4;
+  }
+}
+
+enum ValueType {
+  VALUE_TYPE_UNSPECIFIED = 0;
+  VALUE_TYPE_BOOL = 1;
+  VALUE_TYPE_INT = 2;
+  VALUE_TYPE_DOUBLE = 3;
+  VALUE_TYPE_STRING = 4;
+}
+
+enum ComparisonOp {
+  COMPARISON_OP_UNSPECIFIED = 0;
+  COMPARISON_OP_EQ = 1;
+  COMPARISON_OP_NE = 2;
+  COMPARISON_OP_LT = 3;
+  COMPARISON_OP_LE = 4;
+  COMPARISON_OP_GT = 5;
+  COMPARISON_OP_GE = 6;
+  // The string value contains the operand, ignoring case.
+  COMPARISON_OP_CONTAINS = 7;
+}
+
+message Comparison {
+  ComparisonOp op = 1;
+  Value operand = 2;
+}

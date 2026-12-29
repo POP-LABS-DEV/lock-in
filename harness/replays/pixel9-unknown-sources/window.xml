@@ -1,0 +1,4 @@
+<hierarchy activity="com.android.settings.spa.SpaActivity">
+  <node text="Instalarea aplicațiilor necunoscute" resource-id="" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="Nepermisă" resource-id="" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+</hierarchy>

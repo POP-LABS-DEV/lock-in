@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package lockin.network.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "TunnelProto";
+option java_package = "dev.lockin.proto.network.v1";
+
+// A WireGuard config imported into Lock-In. Lock-In owns the VPN slot, filters first, then
+// encapsulates allowed traffic into the active upstream, so Surfshark and the like still work.
+message UpstreamTunnel {
+  string id = 1;
+  string display_name = 2;
+  WireGuardConfig wireguard = 3;
+  int64 imported_at_unix_ms = 4;
+  TunnelSignature signature = 5;
+  OpenVpnConfig openvpn = 6;
+  TorConfig tor = 7;
+}
+
+// Secrets stay on the device. Sync carries this only inside the encrypted bundle.
+message WireGuardConfig {
+  bytes private_key = 1;
+  repeated string addresses = 2;
+  repeated string dns = 3;
+  int32 mtu = 4;
+  repeated WireGuardPeer peers = 5;
+}
+
+message WireGuardPeer {
+  bytes public_key = 1;
+  bytes preshared_key = 2;
+  // host:port
+  string endpoint = 3;
+  repeated string allowed_ips = 4;
+  int32 persistent_keepalive_seconds = 5;
+}
+
+// The device key signs the config hash on import. An unsigned or altered config is never used.
+message TunnelSignature {
+  bytes device_public_key = 1;
+  bytes config_sha256 = 2;
+  bytes signature = 3;
+  int64 signed_at_unix_ms = 4;
+}
+
+message OpenVpnConfig {
+  string proto = 1; // "udp" or "tcp"
+  string remote_host = 2;
+  uint32 remote_port = 3;
+  bytes ca_cert = 4;
+  bytes client_cert = 5;
+  bytes client_key = 6;
+  bytes tls_auth_or_crypt = 7;
+  bool is_tls_crypt = 8;
+  bool is_tls_crypt_v2 = 9;
+  string cipher = 10;
+  repeated string dns_servers = 11;
+  int32 mtu = 12;
+  string auth_user = 13;
+  string auth_password = 14;
+  string raw_ovpn = 15;
+}
+
+message TorConfig {
+  repeated string bridges = 1;
+  bool enable_snowflake = 2;
+  repeated uint32 isolated_uids = 3;
+  bool strict_fail_closed = 4;
+  int32 dormant_timeout_seconds = 5;
+}

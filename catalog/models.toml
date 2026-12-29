@@ -1,0 +1,264 @@
+# Vision weights. sha256 is the file on disk after download. Do not invent one.
+# Adult screen check runs a modern two-stage stack:
+#   1. Primary (every frame): Marqo/nsfw-image-detection-384 (vit_tiny_patch16_384, 22 MB,
+#      Apache-2.0, ~70ms/frame on 1 CPU thread, trained on 220k real/drawing/Rule34/meme/AI images).
+#   2. Confirmer (only when Marqo >= 0.35): Freepik/nsfw_image_detector (eva02_base_patch14_448,
+#      MIT, 448x448, 4 severity classes neutral/low/medium/high, 99.87% neutral & 99.54% high).
+#      Zero overhead on clean frames. Ordinary blocks need Freepik `high`; `medium` is suggestive and does not hide.
+# The picker offers Freepik FP16 and FP32. Keep `int8` as an alias for saved policies:
+# Freepik's int8 ONNX uses ConvInteger(10), which ORT 1.22 CPU lacks. Both `int8` and `fp16`
+# select `model_fp16.onnx` (173 MB). Marqo always uses the same FP32 file.
+# clip is not a labelled-set measurement. 0.02 is the gap that separates the committed
+# drawings: the two positive screens land above it and the four clean screens land under it.
+# Category matching uses SigLIP 2, Apache-2.0. Light is patch32-256 int8, standard is
+# patch16-224 fp16, and strong is patch16-384 fp16. Older int8/fp16/fp32 names select standard.
+# PP-OCRv6 small publishes inference.onnx only. There is no int8 or fp16 file.
+# all-MiniLM-L6-v2 on onnx-community has fp16, fp32, q4, and q4f16. It has no int8.
+# The fp16 graph stores last_hidden_state as float16 and keeps its weights in *.onnx_data.
+# SigLIP 2 preprocessing rescales by 1/255, then normalizes with mean 0.5 and std 0.5.
+# Images are stretched to the selected square size.
+
+[lines]
+adult = 0.50
+clip = 0.02
+
+[marqo]
+variant = "fp16"
+role = "specialist"
+labels = ["nsfw", "safe"]
+input_size = 384
+rescale = 0.00392156862745098
+normalize = true
+mean = [0.5, 0.5, 0.5]
+std = [0.5, 0.5, 0.5]
+crop = "stretch"
+
+[marqo.variants.int8]
+file = "marqo/model.onnx"
+url = "https://huggingface.co/KanariKanaru/nsfw-image-detection-384-onnx/resolve/main/model.onnx"
+sha256 = "e9350e576608afe4b57a089ffeb0ebafa1389cdcea4882dd61df28c45f1c24d2"
+
+[marqo.variants.fp16]
+file = "marqo/model.onnx"
+url = "https://huggingface.co/KanariKanaru/nsfw-image-detection-384-onnx/resolve/main/model.onnx"
+sha256 = "e9350e576608afe4b57a089ffeb0ebafa1389cdcea4882dd61df28c45f1c24d2"
+
+[marqo.variants.fp32]
+file = "marqo/model.onnx"
+url = "https://huggingface.co/KanariKanaru/nsfw-image-detection-384-onnx/resolve/main/model.onnx"
+sha256 = "e9350e576608afe4b57a089ffeb0ebafa1389cdcea4882dd61df28c45f1c24d2"
+
+[freepik]
+variant = "fp16"
+role = "specialist"
+labels = ["neutral", "low", "medium", "high"]
+input_size = 448
+rescale = 0.00392156862745098
+normalize = true
+mean = [0.48145466, 0.4578275, 0.40821073]
+std = [0.26862954, 0.26130258, 0.27577711]
+crop = "stretch"
+
+[freepik.variants.int8]
+file = "freepik/model_fp16.onnx"
+url = "https://huggingface.co/sitatech/freepik_nsfw_detector_onnx/resolve/main/onnx/model_fp16.onnx"
+sha256 = "6c6e08cca7d0d4202ee05fb5750d8912833f9504050eb0437edfc0ad0aa74b56"
+
+[freepik.variants.fp16]
+file = "freepik/model_fp16.onnx"
+url = "https://huggingface.co/sitatech/freepik_nsfw_detector_onnx/resolve/main/onnx/model_fp16.onnx"
+sha256 = "6c6e08cca7d0d4202ee05fb5750d8912833f9504050eb0437edfc0ad0aa74b56"
+
+[freepik.variants.fp32]
+file = "freepik/model.onnx"
+url = "https://huggingface.co/sitatech/freepik_nsfw_detector_onnx/resolve/main/onnx/model.onnx"
+sha256 = "8c2deab24cc63c4614ec631dbf63d77c70c01f6fb9e14c33ebd78e09c0da6a1a"
+
+[clip_vision]
+variant = "standard"
+role = "image_embedder"
+input_size = 224
+rescale = 0.00392156862745098
+normalize = true
+mean = [0.5, 0.5, 0.5]
+std = [0.5, 0.5, 0.5]
+crop = "stretch"
+
+[clip_vision.variants.light]
+file = "clip/light_vision_int8.onnx"
+url = "https://huggingface.co/onnx-community/siglip2-base-patch32-256-ONNX/resolve/main/onnx/vision_model_int8.onnx"
+sha256 = "2e0aa5748e1a018696f6e088753dbda1c5e596687d9b4193d18e32cb9e08b518"
+input_size = 256
+
+[clip_vision.variants.standard]
+file = "clip/standard_vision_fp16.onnx"
+url = "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/main/onnx/vision_model_fp16.onnx"
+sha256 = "a1959f7bd3993a607e48839f6d01e25b876fe76afda301b028b78eef68aabd95"
+input_size = 224
+
+[clip_vision.variants.strong]
+file = "clip/strong_vision_fp16.onnx"
+url = "https://huggingface.co/onnx-community/siglip2-base-patch16-384-ONNX/resolve/main/onnx/vision_model_fp16.onnx"
+sha256 = "8ee87a1e594525050f45b5c82a56ef7bdfe328d421dc696b8d28583171954d0c"
+input_size = 384
+
+[clip_vision.variants.int8]
+file = "clip/standard_vision_int8.onnx"
+url = "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/main/onnx/vision_model_int8.onnx"
+sha256 = "0dd31785a2713f1113ef2272472165c69d580473dae38d7b47568ac587795e70"
+input_size = 224
+
+[clip_vision.variants.fp16]
+file = "clip/standard_vision_fp16.onnx"
+url = "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/main/onnx/vision_model_fp16.onnx"
+sha256 = "a1959f7bd3993a607e48839f6d01e25b876fe76afda301b028b78eef68aabd95"
+input_size = 224
+
+[clip_vision.variants.fp32]
+file = "clip/standard_vision_fp16.onnx"
+url = "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/main/onnx/vision_model_fp16.onnx"
+sha256 = "a1959f7bd3993a607e48839f6d01e25b876fe76afda301b028b78eef68aabd95"
+input_size = 224
+
+[clip_text]
+variant = "standard"
+role = "text_embedder"
+tokenizer = "huggingface"
+sequence = 64
+tokenizer_file = "clip/tokenizer.json"
+tokenizer_url = "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/main/tokenizer.json"
+tokenizer_sha256 = "cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322" # gitleaks:allow
+
+[clip_text.variants.light]
+file = "clip/light_text_int8.onnx"
+url = "https://huggingface.co/onnx-community/siglip2-base-patch32-256-ONNX/resolve/main/onnx/text_model_int8.onnx"
+sha256 = "a65f51ba64196b88b58566de1ac8dcc09437701c02094606da70fad27723fbb7"
+
+[clip_text.variants.standard]
+file = "clip/standard_text_fp16.onnx"
+url = "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/main/onnx/text_model_fp16.onnx"
+sha256 = "711da56ada0a4aa11c7dd3320df741081a3cae4f0ae1b5e5c6d5b294738d0eb0"
+
+[clip_text.variants.strong]
+file = "clip/strong_text_fp16.onnx"
+url = "https://huggingface.co/onnx-community/siglip2-base-patch16-384-ONNX/resolve/main/onnx/text_model_fp16.onnx"
+sha256 = "70fc4406fb2972672aacfc9e32855ff676fda25c031b9c99429746d53a438cfa"
+
+[clip_text.variants.int8]
+file = "clip/standard_text_int8.onnx"
+url = "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/main/onnx/text_model_int8.onnx"
+sha256 = "3a0603d3a00c05a80a6ded4743c16aaac7b1e62cdcc7e362e7ce418659b96400"
+
+[clip_text.variants.fp16]
+file = "clip/standard_text_fp16.onnx"
+url = "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/main/onnx/text_model_fp16.onnx"
+sha256 = "711da56ada0a4aa11c7dd3320df741081a3cae4f0ae1b5e5c6d5b294738d0eb0"
+
+[clip_text.variants.fp32]
+file = "clip/standard_text_fp16.onnx"
+url = "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/main/onnx/text_model_fp16.onnx"
+sha256 = "711da56ada0a4aa11c7dd3320df741081a3cae4f0ae1b5e5c6d5b294738d0eb0"
+
+[ppocr_det]
+variant = "fp32"
+role = "ocr"
+layout = "document"
+input_size = 960
+rescale = 0.00392156862745098
+normalize = true
+mean = [0.485, 0.456, 0.406]
+std = [0.229, 0.224, 0.225]
+color = "bgr"
+
+[ppocr_det.variants.fp32]
+file = "ppocr/det.onnx"
+url = "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx/resolve/main/inference.onnx"
+sha256 = "d73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e"
+
+[ppocr_rec]
+variant = "fp32"
+role = "ocr"
+layout = "line"
+input_size = 48
+rescale = 0.00392156862745098
+normalize = true
+mean = [0.5, 0.5, 0.5]
+std = [0.5, 0.5, 0.5]
+color = "bgr"
+dict_file = "ppocr/dict.txt"
+dict_url = "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/main/inference.yml"
+dict_sha256 = "118d0f0714ad2a37668c23d6541f2c3feb65b8214041265b567f7fd5b3365d8e"
+dict_format = "yaml-list"
+
+[ppocr_rec.variants.fp32]
+file = "ppocr/rec.onnx"
+url = "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/main/inference.onnx"
+sha256 = "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634"
+
+[minilm]
+variant = "fp16"
+role = "text_embedder"
+tokenizer = "huggingface"
+tokenizer_file = "minilm/tokenizer.json"
+tokenizer_url = "https://huggingface.co/onnx-community/all-MiniLM-L6-v2-ONNX/resolve/main/tokenizer.json"
+tokenizer_sha256 = "07805d116826679de90b4edeb2222269c4b8753bc0981be4399f732b2708e904" # gitleaks:allow
+
+[minilm.variants.fp16]
+file = "minilm/model_fp16.onnx"
+url = "https://huggingface.co/onnx-community/all-MiniLM-L6-v2-ONNX/resolve/main/onnx/model_fp16.onnx"
+sha256 = "6bf4044cd8469cdb93c19f42c5c547fdd8bd4c50409145ba75ed1f80cf3f5e5e"
+data_file = "minilm/model_fp16.onnx_data"
+data_url = "https://huggingface.co/onnx-community/all-MiniLM-L6-v2-ONNX/resolve/main/onnx/model_fp16.onnx_data"
+data_sha256 = "68486e80f360c88c72cdcc555a60bec94bc74fdf69ba4140dac8c15fcff661f7"
+
+[minilm.variants.fp32]
+file = "minilm/model.onnx"
+url = "https://huggingface.co/onnx-community/all-MiniLM-L6-v2-ONNX/resolve/main/onnx/model.onnx"
+sha256 = "2f019cf6217537cc4bfc7f5192f21dea1e18445177edaab0bc6163a813e5c7a1"
+data_file = "minilm/model.onnx_data"
+data_url = "https://huggingface.co/onnx-community/all-MiniLM-L6-v2-ONNX/resolve/main/onnx/model.onnx_data"
+data_sha256 = "60c758432aa596c30a122942dfe594c457d4d713f890926f1c5f920bd496c8de"
+
+[minilm.variants.q4]
+file = "minilm/model_q4.onnx"
+url = "https://huggingface.co/onnx-community/all-MiniLM-L6-v2-ONNX/resolve/main/onnx/model_q4.onnx"
+sha256 = "e4dcb918111189b7686147e309379832fce83d4ecbf17c395961749b5788c786"
+data_file = "minilm/model_q4.onnx_data"
+data_url = "https://huggingface.co/onnx-community/all-MiniLM-L6-v2-ONNX/resolve/main/onnx/model_q4.onnx_data"
+data_sha256 = "56fb7a55115e900196115a74e399beb45c2f41ae00b99525d46fb52935c4ee2a"
+
+[minilm.variants.q4f16]
+file = "minilm/model_q4f16.onnx"
+url = "https://huggingface.co/onnx-community/all-MiniLM-L6-v2-ONNX/resolve/main/onnx/model_q4f16.onnx"
+sha256 = "6297f8bb2f10987bad6f36d06022bb4b4ff5289247654843d599389630fd53dd"
+data_file = "minilm/model_q4f16.onnx_data"
+data_url = "https://huggingface.co/onnx-community/all-MiniLM-L6-v2-ONNX/resolve/main/onnx/model_q4f16.onnx_data"
+data_sha256 = "e37a0ad962e125f02213afef98d52a606331a1c95a56c6e01d320fefb83892a2"
+
+# Live screen path and the host figure probe. The adult extension downloads this
+# file with Falcons and five-class. A missing file fails open. A detect error
+# or zero boxes still scores the whole frame.
+# YOLOv8n, one class, 640 input. deepghs trained it on illustrated figures.
+# The probe letterboxes, keeps `limit` boxes, and grows each side by `expand`
+# times the box size. `conf` is the published F1 threshold for this file.
+# Falcons stays at 0.5 and five-class stays over 0.75.
+
+[figure]
+variant = "n"
+role = "detector"
+labels = ["person"]
+input_size = 640
+rescale = 0.00392156862745098
+normalize = false
+mean = [0.0, 0.0, 0.0]
+std = [1.0, 1.0, 1.0]
+crop = "letterbox"
+conf = 0.327
+iou = 0.7
+limit = 3
+expand = 0.15
+
+[figure.variants.n]
+file = "figure/person_detect_v1.1_n.onnx"
+url = "https://huggingface.co/deepghs/anime_person_detection/resolve/main/person_detect_v1.1_n/model.onnx"
+sha256 = "6fcdfc6af18b3a26aca62aad0e00faffbeea23413abf868808d2d98d399999c9"

@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package lockin.detect.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "ModelProto";
+option java_package = "dev.lockin.proto.detect.v1";
+
+message ModelSpec {
+  string id = 1;
+  ModelRole role = 2;
+  string version = 3;
+  bytes sha256 = 4;
+  // Square input edge in pixels for image models.
+  int32 input_size = 5;
+  Accelerator accelerator = 6;
+  // Where the app downloads weights. Weights never ship in the APK.
+  string source_url = 7;
+}
+
+enum ModelRole {
+  MODEL_ROLE_UNSPECIFIED = 0;
+  MODEL_ROLE_IMAGE_EMBEDDER = 1;
+  MODEL_ROLE_TEXT_EMBEDDER = 2;
+  MODEL_ROLE_OCR = 3;
+  MODEL_ROLE_SPECIALIST = 4;
+}
+
+enum Accelerator {
+  ACCELERATOR_UNSPECIFIED = 0;
+  ACCELERATOR_NPU = 1;
+  ACCELERATOR_GPU = 2;
+  ACCELERATOR_CPU = 3;
+}
+
+// When the screen is sampled. Sampling is event-triggered and never on a free-running timer.
+message ScreenWatchPolicy {
+  reserved 3;
+  reserved "min_interval_ms";
+
+  bool enabled = 1;
+  repeated ModelSpec models = 2;
+  // Perceptual-hash Hamming distance under which a frame counts as unchanged and is skipped.
+  int32 skip_hash_distance = 4;
+  // Stored on the policy. No reader. Sampling does not look at this flag.
+  bool sample_unclassified_apps = 5;
+  // Run OCR only when the best image score is within this margin of a threshold.
+  float ocr_margin = 6;
+  // Wait this long after the last content change before sampling, so a frame is read once it
+  // settles instead of mid-animation.
+  int32 settle_ms = 7;
+  // While the user keeps scrolling, sample at most this often.
+  int32 scroll_sample_ms = 8;
+  // Stored on the policy and copied onto the frame watch. The cascade does not read it.
+  // 0 does not mean 150 ms. Elapsed time is recorded and does not change the verdict.
+  int32 model_frame_budget_ms = 9;
+}
+
+// What screen_status last reported. watch_down is the screen-watch sensor.
+message ScreenWatchStatus {
+  bool watch_down = 1;
+  int64 since_unix_ms = 2;
+  string weight_file = 3;
+  string reason = 4;
+}

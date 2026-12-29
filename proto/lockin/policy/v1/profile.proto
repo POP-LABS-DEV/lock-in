@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package lockin.policy.v1;
+
+import "lockin/common/v1/device.proto";
+import "lockin/common/v1/time.proto";
+import "lockin/policy/v1/flow.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "ProfileProto";
+option java_package = "dev.lockin.proto.policy.v1";
+
+// A group of flows that turns on together.
+message Profile {
+  string id = 1;
+  string title = 2;
+  string summary = 3;
+  bool enabled = 4;
+  // Empty means active whenever enabled.
+  repeated lockin.common.v1.WeeklyWindow active = 5;
+  lockin.common.v1.DeviceScope device_scope = 6;
+  // 0 means it never turns itself off.
+  int64 auto_off_at_unix_ms = 7;
+  string preset_id = 8;
+  ProfileKind kind = 9;
+  // When set, the rules list omits this profile's rules until the device is unlocked.
+  bool hide_from_all = 10;
+  // Local calendar dates or inclusive ranges on which this profile is disabled.
+  repeated CalendarDateRange disabled_dates = 11;
+}
+
+// Inclusive local calendar date range encoded as YYYYMMDD (e.g. 20261225).
+// A single-day disable sets end_yyyymmdd == start_yyyymmdd or end_yyyymmdd == 0.
+message CalendarDateRange {
+  int32 start_yyyymmdd = 1;
+  int32 end_yyyymmdd = 2;
+}
+
+enum ProfileKind {
+  PROFILE_KIND_UNSPECIFIED = 0;
+  PROFILE_KIND_STANDARD = 1;
+  // Compiled from a NightPlan. The editor sends the user to the night editor instead.
+  PROFILE_KIND_NIGHT = 2;
+}
+
+// A starting point the editor offers, with the flows it would create.
+message Preset {
+  string id = 1;
+  string title = 2;
+  string summary = 3;
+  string example = 4;
+  Profile profile = 5;
+  repeated Flow flows = 6;
+}

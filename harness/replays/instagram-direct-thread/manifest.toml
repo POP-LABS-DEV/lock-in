@@ -1,0 +1,4 @@
+id = "instagram-direct-thread"
+package = "com.instagram.android"
+device = "Pixel_11_Pro"
+note = "Instagram DM thread (@sample_contact / Mom) on Pixel 11 Pro"

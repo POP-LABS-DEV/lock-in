@@ -1,0 +1,578 @@
+{
+  "revision": "2",
+  "services": [
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "icon": "play_circle",
+      "category": "shortform-video",
+      "android_packages": [
+        "com.google.android.youtube",
+        "com.google.android.apps.youtube.music",
+        "app.revanced.android.youtube",
+        "app.revanced.android.apps.youtube.music",
+        "app.rvx.android.youtube",
+        "org.schabi.newpipe",
+        "org.polymorphicshade.tubular",
+        "InfinityLoop1309.NewPipeEnhanced",
+        "com.github.libretube",
+        "com.futo.platformplayer",
+        "com.futo.platformplayer.playstore",
+        "free.rm.skytube.oss",
+        "free.rm.skytube.extra",
+        "com.mitch.clipious"
+      ],
+      "linux_apps": [
+        "freetube",
+        "io.freetubeapp.FreeTube",
+        "vacuumtube",
+        "grayjay",
+        "app.grayjay.Grayjay",
+        "org.pipeviewer.PipeViewer",
+        "smtube",
+        "minitube",
+        "org.kde.plasmatube"
+      ],
+      "macos_apps": [],
+      "ios_bundle_ids": [
+        "com.google.ios.youtube",
+        "com.google.ios.youtubemusic"
+      ],
+      "web_hosts": [
+        "youtube.com",
+        "youtu.be",
+        "m.youtube.com",
+        "youtube-nocookie.com"
+      ],
+      "media_hosts": [
+        "googlevideo.com",
+        "youtubei.googleapis.com",
+        "youtube.googleapis.com",
+        "ytimg.com",
+        "yt3.ggpht.com"
+      ],
+      "libredirect_keys": [
+        "invidious",
+        "piped",
+        "pipedMaterial",
+        "poketube",
+        "cloudtube",
+        "viewtube",
+        "materialious",
+        "hyperpipe"
+      ],
+      "farside_types": [
+        "invidious",
+        "piped"
+      ],
+      "aliases": [
+        "youtube",
+        "yt"
+      ]
+    },
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "icon": "camera_alt_outlined",
+      "category": "social",
+      "android_packages": [
+        "com.instagram.android",
+        "com.instagram.lite"
+      ],
+      "linux_apps": [],
+      "macos_apps": [],
+      "ios_bundle_ids": [
+        "com.burbn.instagram"
+      ],
+      "web_hosts": [
+        "instagram.com",
+        "www.instagram.com"
+      ],
+      "media_hosts": [
+        "cdninstagram.com"
+      ],
+      "libredirect_keys": [
+        "proxigram",
+        "kittygram"
+      ],
+      "farside_types": [
+        "proxigram"
+      ],
+      "aliases": [
+        "instagram",
+        "ig"
+      ]
+    },
+    {
+      "id": "tiktok",
+      "label": "TikTok",
+      "icon": "music_note_outlined",
+      "category": "shortform-video",
+      "android_packages": [
+        "com.zhiliaoapp.musically",
+        "com.ss.android.ugc.trill"
+      ],
+      "linux_apps": [],
+      "macos_apps": [],
+      "ios_bundle_ids": [
+        "com.zhiliaoapp.musically"
+      ],
+      "web_hosts": [
+        "tiktok.com",
+        "vm.tiktok.com"
+      ],
+      "media_hosts": [
+        "tiktokcdn.com",
+        "tiktokv.com",
+        "muscdn.com",
+        "ibytedtos.com"
+      ],
+      "libredirect_keys": [
+        "proxiTok"
+      ],
+      "farside_types": [
+        "proxitok"
+      ],
+      "aliases": [
+        "tiktok"
+      ]
+    },
+    {
+      "id": "discord",
+      "label": "Discord",
+      "icon": "forum_outlined",
+      "category": "messaging",
+      "android_packages": [
+        "com.discord"
+      ],
+      "linux_apps": [
+        "discord",
+        "com.discordapp.Discord",
+        "vesktop",
+        "dev.vencord.Vesktop",
+        "webcord",
+        "armcord",
+        "legcord",
+        "dorion"
+      ],
+      "macos_apps": [
+        "com.hnc.Discord"
+      ],
+      "ios_bundle_ids": [
+        "com.hammerandchisel.discord"
+      ],
+      "web_hosts": [
+        "discord.com",
+        "discordapp.com",
+        "discord.gg"
+      ],
+      "aliases": [
+        "discord"
+      ]
+    },
+    {
+      "id": "twitter",
+      "label": "X (Twitter)",
+      "icon": "alternate_email_rounded",
+      "category": "social",
+      "android_packages": [
+        "com.twitter.android",
+        "com.jonjomckay.fritter",
+        "org.bubenheimer.squawker",
+        "com.caunt.squawker",
+        "com.twidere.twiderex"
+      ],
+      "linux_apps": [],
+      "macos_apps": [],
+      "ios_bundle_ids": [
+        "com.atebits.Tweetie2"
+      ],
+      "web_hosts": [
+        "x.com",
+        "twitter.com"
+      ],
+      "media_hosts": [
+        "twimg.com",
+        "t.co"
+      ],
+      "libredirect_keys": [
+        "nitter",
+        "shitter",
+        "twineo"
+      ],
+      "farside_types": [
+        "nitter"
+      ],
+      "aliases": [
+        "twitter",
+        "x"
+      ]
+    },
+    {
+      "id": "reddit",
+      "label": "Reddit",
+      "icon": "forum_outlined",
+      "category": "social",
+      "android_packages": [
+        "com.reddit.frontpage",
+        "org.quantumbadger.redreader",
+        "ml.docilealligator.infinityforreddit",
+        "com.cosmos.unreddit",
+        "com.rubenmayayo.reddit",
+        "com.andrewshu.android.reddit"
+      ],
+      "linux_apps": [],
+      "macos_apps": [],
+      "ios_bundle_ids": [
+        "com.reddit.Reddit"
+      ],
+      "web_hosts": [
+        "reddit.com",
+        "old.reddit.com"
+      ],
+      "media_hosts": [
+        "redd.it",
+        "v.redd.it",
+        "i.redd.it",
+        "preview.redd.it",
+        "external-preview.redd.it",
+        "redditmedia.com",
+        "redditstatic.com"
+      ],
+      "libredirect_keys": [
+        "redlib"
+      ],
+      "farside_types": [
+        "redlib",
+        "libreddit",
+        "teddit"
+      ],
+      "aliases": [
+        "reddit"
+      ]
+    },
+    {
+      "id": "facebook",
+      "label": "Facebook",
+      "icon": "groups_outlined",
+      "category": "social",
+      "android_packages": [
+        "com.facebook.katana",
+        "com.facebook.lite"
+      ],
+      "linux_apps": [],
+      "macos_apps": [],
+      "ios_bundle_ids": [
+        "com.facebook.Facebook"
+      ],
+      "web_hosts": [
+        "facebook.com",
+        "fb.com"
+      ],
+      "aliases": [
+        "facebook",
+        "fb"
+      ]
+    },
+    {
+      "id": "twitch",
+      "label": "Twitch",
+      "icon": "live_tv",
+      "category": "streaming",
+      "android_packages": [
+        "tv.twitch.android.app",
+        "com.perflyst.twire",
+        "com.github.andreyasadchy.xtra",
+        "com.fgl27.twitch",
+        "com.bttv.android"
+      ],
+      "linux_apps": [
+        "chatterino",
+        "com.chatterino.chatterino"
+      ],
+      "macos_apps": [],
+      "ios_bundle_ids": [
+        "tv.twitch"
+      ],
+      "web_hosts": [
+        "twitch.tv"
+      ],
+      "media_hosts": [
+        "ttvnw.net",
+        "jtvnw.net",
+        "twitchcdn.net"
+      ],
+      "libredirect_keys": [
+        "safetwitch",
+        "suds"
+      ],
+      "farside_types": [],
+      "aliases": [
+        "twitch"
+      ]
+    },
+    {
+      "id": "netflix",
+      "label": "Netflix",
+      "icon": "movie_outlined",
+      "category": "streaming",
+      "android_packages": [
+        "com.netflix.mediaclient"
+      ],
+      "linux_apps": [],
+      "macos_apps": [],
+      "ios_bundle_ids": [
+        "com.netflix.Netflix"
+      ],
+      "web_hosts": [
+        "netflix.com"
+      ],
+      "aliases": [
+        "netflix"
+      ]
+    },
+    {
+      "id": "steam",
+      "label": "Steam",
+      "icon": "sports_esports",
+      "category": "gaming",
+      "android_packages": [
+        "com.valvesoftware.android.steam.community"
+      ],
+      "linux_apps": [
+        "steam",
+        "com.valvesoftware.Steam",
+        "lutris",
+        "net.lutris.Lutris",
+        "heroic",
+        "com.heroicgameslauncher.hgl"
+      ],
+      "macos_apps": [
+        "com.valvesoftware.steam"
+      ],
+      "ios_bundle_ids": [
+        "com.valvesoftware.Steam"
+      ],
+      "web_hosts": [
+        "store.steampowered.com",
+        "steamcommunity.com"
+      ],
+      "aliases": [
+        "steam",
+        "games"
+      ]
+    },
+    {
+      "id": "spotify",
+      "label": "Spotify",
+      "icon": "music_note_outlined",
+      "category": "media",
+      "android_packages": [
+        "com.spotify.music"
+      ],
+      "linux_apps": [
+        "spotify",
+        "com.spotify.Client",
+        "spotify-launcher"
+      ],
+      "macos_apps": [
+        "com.spotify.client"
+      ],
+      "ios_bundle_ids": [
+        "com.spotify.client"
+      ],
+      "web_hosts": [
+        "open.spotify.com",
+        "spotify.com"
+      ],
+      "aliases": [
+        "spotify"
+      ]
+    },
+    {
+      "id": "telegram",
+      "label": "Telegram",
+      "icon": "message",
+      "category": "messaging",
+      "android_packages": [
+        "org.telegram.messenger"
+      ],
+      "linux_apps": [
+        "telegram-desktop",
+        "org.telegram.desktop",
+        "ayugram-desktop"
+      ],
+      "macos_apps": [
+        "ru.keepcoder.Telegram"
+      ],
+      "ios_bundle_ids": [
+        "ph.telegra.Telegraph"
+      ],
+      "web_hosts": [
+        "web.telegram.org",
+        "t.me"
+      ],
+      "aliases": [
+        "telegram"
+      ]
+    },
+    {
+      "id": "whatsapp",
+      "label": "WhatsApp",
+      "icon": "message",
+      "category": "messaging",
+      "android_packages": [
+        "com.whatsapp"
+      ],
+      "linux_apps": [
+        "whatsapp-for-linux",
+        "io.github.mimbrero.WhatsAppDesktop"
+      ],
+      "macos_apps": [
+        "net.whatsapp.WhatsApp"
+      ],
+      "ios_bundle_ids": [
+        "net.whatsapp.WhatsApp"
+      ],
+      "web_hosts": [
+        "web.whatsapp.com",
+        "whatsapp.com"
+      ],
+      "aliases": [
+        "whatsapp"
+      ]
+    },
+    {
+      "id": "slack",
+      "label": "Slack",
+      "icon": "work_outline",
+      "category": "messaging",
+      "android_packages": [
+        "com.slack"
+      ],
+      "linux_apps": [
+        "slack",
+        "com.slack.Slack"
+      ],
+      "macos_apps": [
+        "com.tinyspeck.slackmacgap"
+      ],
+      "ios_bundle_ids": [
+        "com.tinyspeck.chatlyio"
+      ],
+      "web_hosts": [
+        "slack.com",
+        "app.slack.com"
+      ],
+      "aliases": [
+        "slack"
+      ]
+    },
+    {
+      "id": "snapchat",
+      "label": "Snapchat",
+      "icon": "camera_alt_outlined",
+      "category": "social",
+      "android_packages": [
+        "com.snapchat.android"
+      ],
+      "linux_apps": [],
+      "macos_apps": [],
+      "ios_bundle_ids": [
+        "com.toyopagroup.picaboo"
+      ],
+      "web_hosts": [
+        "snapchat.com",
+        "web.snapchat.com"
+      ],
+      "aliases": [
+        "snapchat"
+      ]
+    },
+    {
+      "id": "pinterest",
+      "label": "Pinterest",
+      "icon": "image_outlined",
+      "category": "social",
+      "android_packages": [
+        "com.pinterest"
+      ],
+      "linux_apps": [],
+      "macos_apps": [],
+      "ios_bundle_ids": [
+        "pinterest"
+      ],
+      "web_hosts": [
+        "pinterest.com"
+      ],
+      "libredirect_keys": [
+        "binternet",
+        "painterest"
+      ],
+      "farside_types": [],
+      "aliases": [
+        "pinterest"
+      ]
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "icon": "work_outline",
+      "category": "social",
+      "android_packages": [
+        "com.linkedin.android"
+      ],
+      "linux_apps": [],
+      "macos_apps": [],
+      "ios_bundle_ids": [
+        "com.linkedin.LinkedIn"
+      ],
+      "web_hosts": [
+        "linkedin.com"
+      ],
+      "aliases": [
+        "linkedin"
+      ]
+    },
+    {
+      "id": "amazon",
+      "label": "Amazon",
+      "icon": "shopping_bag",
+      "category": "shopping",
+      "android_packages": [
+        "com.amazon.mShop.android.shopping"
+      ],
+      "linux_apps": [],
+      "macos_apps": [],
+      "ios_bundle_ids": [
+        "com.amazon.Amazon"
+      ],
+      "web_hosts": [
+        "amazon.com",
+        "amazon.ca"
+      ],
+      "aliases": [
+        "amazon"
+      ]
+    },
+    {
+      "id": "namida",
+      "label": "Namida",
+      "icon": "music_note_outlined",
+      "category": "media",
+      "android_packages": [
+        "com.msob7y.namida"
+      ],
+      "linux_apps": [
+        "namida",
+        "com.msob7y.namida"
+      ],
+      "macos_apps": [],
+      "ios_bundle_ids": [],
+      "web_hosts": [],
+      "aliases": [
+        "namida"
+      ]
+    }
+  ]
+}

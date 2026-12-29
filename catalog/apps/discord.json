@@ -1,0 +1,571 @@
+{
+  "id": "lock-in.extension.social.discord",
+  "version": "1",
+  "display_name": "Discord",
+  "description": "Granular Discord control across Android and Web: block or allowlist specific servers, channels, DMs, and group chats, hide Nitro/Shop/Discover/Activities, and publish live voice/video call detection signals (in_call, call_minutes_today, call_session_minutes, call_target) for any Lock-In rule or quota.",
+  "origin": "user",
+  "class": "social_app",
+  "permissions": [],
+  "package_ids": [
+    "com.discord"
+  ],
+  "web_hosts": [
+    "discord.com",
+    "canary.discord.com",
+    "ptb.discord.com"
+  ],
+  "default_redirect_surface": "dm_list",
+  "priority_view_id_hints": [
+    "chat_input",
+    "channel_header",
+    "voice_connected",
+    "call_container",
+    "guilds_list",
+    "private_channels",
+    "friends_list"
+  ],
+  "actuators": [
+    "overlay",
+    "hide_surface",
+    "redirect",
+    "browser_page"
+  ],
+  "selectors": [
+    {
+      "kind": "surface",
+      "display_name": "Discord page",
+      "match": "exact",
+      "key_example": "server_channel"
+    },
+    {
+      "kind": "element",
+      "display_name": "Discord UI element",
+      "match": "exact",
+      "key_example": "nitro_shop_buttons"
+    },
+    {
+      "kind": "server",
+      "display_name": "Discord server",
+      "match": "exact_ignore_case",
+      "key_example": "Study Group"
+    },
+    {
+      "kind": "channel",
+      "display_name": "Server channel",
+      "match": "exact_ignore_case",
+      "key_example": "general"
+    },
+    {
+      "kind": "dm_user",
+      "display_name": "Direct message user",
+      "match": "exact_ignore_case",
+      "key_example": "alice"
+    },
+    {
+      "kind": "group_dm",
+      "display_name": "Group chat (GC)",
+      "match": "exact_ignore_case",
+      "key_example": "Weekend Squad"
+    },
+    {
+      "kind": "notif_category",
+      "display_name": "Push notification type",
+      "match": "exact",
+      "key_example": "direct_messages"
+    },
+    {
+      "kind": "notif_sender",
+      "display_name": "Push notification sender",
+      "match": "exact_ignore_case",
+      "key_example": "alice"
+    }
+  ],
+  "signals": [
+    {
+      "id": "in_call",
+      "display_name": "In a Discord call",
+      "description": "True while connected to any Discord voice channel, DM call, or group call (including in the background or with screen off).",
+      "type": "bool",
+      "operators": ["eq", "ne"]
+    },
+    {
+      "id": "call_minutes_today",
+      "display_name": "Discord call minutes today",
+      "description": "Cumulative minutes spent in Discord voice or video calls today (resets at your configured day start).",
+      "type": "double",
+      "unit": "min",
+      "operators": ["eq", "ne", "lt", "le", "gt", "ge"]
+    },
+    {
+      "id": "call_session_minutes",
+      "display_name": "Current Discord call duration",
+      "description": "Continuous minutes in the currently active Discord call.",
+      "type": "double",
+      "unit": "min",
+      "operators": ["eq", "ne", "lt", "le", "gt", "ge"]
+    },
+    {
+      "id": "call_target",
+      "display_name": "Active Discord call channel or user",
+      "description": "Name of the active voice channel, DM, or group chat call when detectable.",
+      "type": "string",
+      "operators": ["eq", "ne", "contains"]
+    }
+  ],
+  "surfaces": [
+    {
+      "key": "dm_list",
+      "display_name": "Direct Messages List",
+      "group": "Direct Messages",
+      "allow_as_redirect_target": true,
+      "match_text": [
+        "Messages"
+      ],
+      "exclude_text": [
+        "Voice Connected"
+      ],
+      "require_visible": true,
+      "deep_link_uris": [
+        "https://discord.com/channels/@me"
+      ],
+      "web_path_prefixes": [
+        "discord.com/channels/@me/"
+      ],
+      "web_canonical_url": "https://discord.com/channels/@me"
+    },
+    {
+      "key": "dm_thread",
+      "display_name": "Direct Message Conversation",
+      "group": "Direct Messages",
+      "match_text": [
+        "Message @"
+      ],
+      "require_visible": true,
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "dm_list", "action": "back", "target": "", "cost": 1 }
+      ],
+      "web_path_prefixes": [
+        "discord.com/channels/@me"
+      ],
+      "web_canonical_url": "https://discord.com/channels/@me"
+    },
+    {
+      "key": "group_dm",
+      "display_name": "Group Chat (GC)",
+      "group": "Direct Messages",
+      "match_text": [
+        "Members",
+        "Message "
+      ],
+      "exclude_text": [
+        "Message @"
+      ],
+      "require_visible": true,
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "dm_list", "action": "back", "target": "", "cost": 1 }
+      ]
+    },
+    {
+      "key": "server_channel",
+      "display_name": "Server Channels",
+      "group": "Servers",
+      "match_text": [
+        "Message #"
+      ],
+      "require_visible": true,
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "dm_list", "action": "click_content_desc", "target": "Direct Messages", "cost": 1 },
+        { "to_surface": "dm_list", "action": "deep_link", "target": "https://discord.com/channels/@me", "cost": 2 },
+        { "to_surface": "*", "action": "back", "target": "", "cost": 2 }
+      ],
+      "web_path_prefixes": [
+        "discord.com/channels"
+      ],
+      "web_canonical_url": "https://discord.com/channels/@me"
+    },
+    {
+      "key": "voice_call",
+      "display_name": "Voice & Video Call Screen",
+      "group": "Voice & Calls",
+      "is_modal": true,
+      "match_text": [
+        "Disconnect"
+      ],
+      "require_visible": true,
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "dm_list", "action": "back", "target": "", "cost": 1 }
+      ]
+    },
+    {
+      "key": "friends",
+      "display_name": "Friends List",
+      "group": "Direct Messages",
+      "allow_as_redirect_target": true,
+      "match_text": [
+        "Friends",
+        "Add Friend"
+      ],
+      "require_visible": true,
+      "web_path_prefixes": [
+        "discord.com/channels/@me"
+      ],
+      "web_canonical_url": "https://discord.com/channels/@me"
+    },
+    {
+      "key": "discover",
+      "display_name": "Discover & Quests",
+      "group": "Discovery & Store",
+      "match_text": [
+        "Discover"
+      ],
+      "require_visible": true,
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "dm_list", "action": "back", "target": "", "cost": 1 }
+      ],
+      "web_path_prefixes": [
+        "discord.com/guild-discovery",
+        "discord.com/discovery",
+        "discord.com/quest-home"
+      ]
+    },
+    {
+      "key": "shop_nitro",
+      "display_name": "Shop & Nitro",
+      "group": "Discovery & Store",
+      "match_text": [
+        "Shop"
+      ],
+      "require_visible": true,
+      "redirect_back": true,
+      "nav_edges": [
+        { "to_surface": "dm_list", "action": "back", "target": "", "cost": 1 }
+      ],
+      "web_path_prefixes": [
+        "discord.com/store",
+        "discord.com/shop"
+      ]
+    },
+    {
+      "key": "notifications_tab",
+      "display_name": "Notifications",
+      "group": "Navigation",
+      "match_text": [
+        "Notifications"
+      ],
+      "require_visible": true,
+      "redirect_back": true
+    },
+    {
+      "key": "profile_you",
+      "display_name": "Your Profile",
+      "group": "Navigation",
+      "match_text": [
+        "Edit Profile"
+      ],
+      "require_visible": true,
+      "redirect_back": true
+    }
+  ],
+  "elements": [
+    {
+      "key": "nitro_shop_buttons",
+      "display_name": "Nitro & Shop Sidebar Links",
+      "group": "Discovery & Store",
+      "web_hide_selectors": [
+        "a[href='/store']",
+        "a[href='/shop']",
+        "a[href='/quest-home']",
+        "[data-list-item-id*='nitro']",
+        "[data-list-item-id*='shop']"
+      ]
+    },
+    {
+      "key": "discover_tab",
+      "display_name": "Server Discovery Button",
+      "group": "Discovery & Store",
+      "web_hide_selectors": [
+        "[data-list-item-id='guildsnav___guild-discover-button']",
+        "a[href='/discovery/servers']"
+      ]
+    },
+    {
+      "key": "active_now_sidebar",
+      "display_name": "Active Now Friends Activity",
+      "group": "Direct Messages",
+      "web_hide_selectors": [
+        "[aria-label='Active Now']",
+        "aside[aria-label*='Active Now']"
+      ]
+    },
+    {
+      "key": "activities_button",
+      "display_name": "Activities / Games Launcher",
+      "group": "Voice & Calls",
+      "web_hide_selectors": [
+        "button[aria-label='Start An Activity']",
+        "button[aria-label='Apps']"
+      ]
+    },
+    {
+      "key": "gif_sticker_picker",
+      "display_name": "GIF & Sticker Buttons",
+      "group": "Chat",
+      "web_hide_selectors": [
+        "button[aria-label='Open GIF picker']",
+        "button[aria-label='Open sticker picker']"
+      ]
+    },
+    {
+      "key": "members_list",
+      "display_name": "Server Members Sidebar",
+      "group": "Servers",
+      "web_hide_selectors": [
+        "aside[aria-label^='Members list']",
+        "[aria-label='Members']"
+      ]
+    }
+  ],
+  "entity_extractors": [
+    {
+      "selector_kind": "dm_user",
+      "required_surface_keys": [
+        "dm_thread"
+      ],
+      "view_ids": [
+        "com.discord:id/channel_header_title"
+      ],
+      "read_content_desc": true,
+      "strip_prefix": "@",
+      "ignore_values": [
+        "Messages",
+        "Friends"
+      ]
+    },
+    {
+      "selector_kind": "channel",
+      "required_surface_keys": [
+        "server_channel"
+      ],
+      "view_ids": [
+        "com.discord:id/channel_header_title"
+      ],
+      "read_content_desc": true,
+      "strip_prefix": "#",
+      "ignore_values": []
+    }
+  ],
+  "web_entity_rules": [
+    {
+      "selector_kind": "server",
+      "hosts": [
+        "discord.com",
+        "canary.discord.com",
+        "ptb.discord.com"
+      ],
+      "url_path_regex": "^/channels/(\\d+)",
+      "capture_group": 1,
+      "ignore_values": [
+        "@me"
+      ]
+    },
+    {
+      "selector_kind": "server",
+      "hosts": [
+        "discord.com",
+        "canary.discord.com",
+        "ptb.discord.com"
+      ],
+      "required_surface_keys": [
+        "server_channel"
+      ],
+      "dom_selectors": [
+        "nav[aria-label$='(server)'] header h1",
+        "nav[aria-label$='(server)'] header h2"
+      ],
+      "dom_attr": "text",
+      "ignore_values": []
+    },
+    {
+      "selector_kind": "channel",
+      "hosts": [
+        "discord.com",
+        "canary.discord.com",
+        "ptb.discord.com"
+      ],
+      "url_path_regex": "^/channels/\\d+/(\\d+)",
+      "capture_group": 1,
+      "ignore_values": []
+    },
+    {
+      "selector_kind": "dm_user",
+      "hosts": [
+        "discord.com",
+        "canary.discord.com",
+        "ptb.discord.com"
+      ],
+      "required_surface_keys": [
+        "dm_thread"
+      ],
+      "url_path_regex": "^/channels/@me/(\\d+)",
+      "capture_group": 1,
+      "dom_selectors": [
+        "section[aria-label='Channel header'] h1",
+        "main[aria-label*='(channel)'] h1"
+      ],
+      "dom_attr": "text",
+      "strip_prefix": "@",
+      "ignore_values": [
+        "Friends",
+        "Direct Messages"
+      ]
+    },
+    {
+      "selector_kind": "group_dm",
+      "hosts": [
+        "discord.com",
+        "canary.discord.com",
+        "ptb.discord.com"
+      ],
+      "required_surface_keys": [
+        "dm_thread"
+      ],
+      "dom_selectors": [
+        "section[aria-label='Channel header'] input[aria-label='Channel Name']"
+      ],
+      "dom_attr": "value",
+      "ignore_values": []
+    },
+    {
+      "selector_kind": "server",
+      "hosts": [
+        "discord.com",
+        "canary.discord.com",
+        "ptb.discord.com"
+      ],
+      "dom_selectors": [
+        "[data-list-id='guildsnav'] [role='treeitem']||[data-dnd-name]"
+      ],
+      "dom_attr": "data-dnd-name",
+      "ignore_values": []
+    },
+    {
+      "selector_kind": "dm_user",
+      "hosts": [
+        "discord.com",
+        "canary.discord.com",
+        "ptb.discord.com"
+      ],
+      "dom_selectors": [
+        "nav[aria-label='Private channels'] li[role='listitem']||a[href^='/channels/@me/']"
+      ],
+      "dom_attr": "text",
+      "strip_prefix": "@",
+      "ignore_values": [
+        "Friends",
+        "Nitro",
+        "Shop"
+      ]
+    }
+  ],
+  "call_signals": [
+    {
+      "signal_prefix": "",
+      "notification_channel_ids": [
+        "media_connections",
+        "call_channel",
+        "voice_channel",
+        "Discord_Call"
+      ],
+      "notification_text_contains": [
+        "Voice Connected",
+        "Connected to",
+        "Ongoing call",
+        "In a call"
+      ],
+      "ongoing_only": true,
+      "foreground_view_ids": [
+        "com.discord:id/voice_connected_bar",
+        "com.discord:id/call_disconnect_button"
+      ],
+      "foreground_text_contains": [
+        "Voice Connected",
+        "RTC Connected"
+      ],
+      "target_view_ids": [
+        "com.discord:id/voice_channel_name",
+        "com.discord:id/call_title"
+      ],
+      "web_hosts": [
+        "discord.com",
+        "canary.discord.com",
+        "ptb.discord.com"
+      ],
+      "web_active_selectors": [
+        "button[aria-label='Disconnect']",
+        "[aria-label='Voice Connected']",
+        "section[aria-label='User area'] a[href^='/channels/'] + div button[aria-label='Disconnect']"
+      ],
+      "web_target_selectors": [
+        "section[aria-label='User area'] a[href^='/channels/'] div",
+        "[aria-label='Voice Connected'] + a"
+      ]
+    }
+  ],
+  "notification_patterns": [
+    {
+      "category_key": "direct_messages",
+      "display_name": "Direct Messages",
+      "channel_ids": [
+        "direct_messages",
+        "Messages"
+      ],
+      "text_contains": [
+        "sent you a message"
+      ],
+      "extract_sender": true
+    },
+    {
+      "category_key": "calls",
+      "display_name": "Incoming & Ongoing Calls",
+      "channel_ids": [
+        "media_connections",
+        "call_channel"
+      ],
+      "text_contains": [
+        "Incoming call",
+        "Voice Connected"
+      ],
+      "extract_sender": true
+    },
+    {
+      "category_key": "server_mentions",
+      "display_name": "Server Mentions & Replies",
+      "channel_ids": [
+        "mentions",
+        "messages"
+      ],
+      "text_contains": [
+        "mentioned you",
+        "replied to you"
+      ],
+      "extract_sender": true
+    }
+  ],
+  "choices": [
+    { "key": "dm_list", "label": "Direct Messages List" },
+    { "key": "dm_thread", "label": "Direct Message Conversations" },
+    { "key": "group_dm", "label": "Group Chats (GCs)" },
+    { "key": "server_channel", "label": "Server Channels" },
+    { "key": "voice_call", "label": "Voice & Video Call Screen" },
+    { "key": "friends", "label": "Friends List" },
+    { "key": "discover", "label": "Discover & Quests" },
+    { "key": "shop_nitro", "label": "Shop & Nitro" },
+    { "key": "notifications_tab", "label": "Notifications" },
+    { "key": "profile_you", "label": "Your Profile" }
+  ]
+}

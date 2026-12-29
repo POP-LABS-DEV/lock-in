@@ -1,0 +1,13 @@
+[project]
+name = "lock-in"
+block_size = 20
+
+[services.dashboard]
+protocol = "http"
+subdomain = ""
+
+[services.relay]
+protocol = "tcp"
+
+[env]
+LOCKIN_RELAY_ADDR = "127.0.0.1:${relay.port}"

@@ -1,0 +1,165 @@
+syntax = "proto3";
+
+package lockin.policy.v1;
+
+import "lockin/commitment/v1/grant.proto";
+import "lockin/commitment/v1/protections.proto";
+import "lockin/common/v1/device.proto";
+import "lockin/extension/v1/selector.proto";
+import "lockin/extension/v1/signal.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "ContextProto";
+option java_package = "dev.lockin.proto.policy.v1";
+
+// The state the pure core reads. The platform keeps it current and passes it with each event.
+message EvalContext {
+  int64 now_unix_ms = 1;
+  // Local offset used for schedules and day boundaries.
+  int32 utc_offset_minutes = 2;
+  // Minute of day the usage day rolls over.
+  int32 day_starts_minute = 3;
+  repeated lockin.extension.v1.SignalValue signals = 4;
+  repeated UsageCounter usage = 5;
+  repeated FlowAttempts attempts = 6;
+  repeated lockin.commitment.v1.Grant grants = 7;
+  repeated Lockout lockouts = 8;
+  // Minutes of continuous use of the current foreground target.
+  int32 session_minutes = 9;
+  // Flows scoped to other devices never match.
+  string device_id = 10;
+  // Unix time derived from a monotonic clock. When the active level sets lock_date_time,
+  // grants, lockouts, schedules, and ladder periods use this so a wall-clock jump cannot
+  // end them early. 0 means the platform did not supply one.
+  int64 trusted_unix_ms = 11;
+  // Lock-In sensors that have stopped reporting. A missing network route is `offline`
+  // and is not an entry here.
+  repeated lockin.commitment.v1.SensorOutage sensor_outages = 12;
+  // No path to the internet or the relay. Schedules, quotas, grants, night passes, and
+  // blocks still compute. Never a sensor failure.
+  bool offline = 13;
+  // Reflect countdowns written back from Verdict.ends_at_unix_ms. The user may continue
+  // once now_unix_ms reaches ready_at_unix_ms. Leaving does not restart the countdown.
+  repeated ReflectHold reflects = 14;
+  // Delay pauses written back from a delay verdict. The open stays held until
+  // now_unix_ms reaches ready_at_unix_ms while target_key stays in front. A different
+  // foreground, or a clock with nothing in front, clears the pause so the next open
+  // waits the full seconds again.
+  repeated DelayPause pauses = 15;
+  // Strike counters and active suspensions per package.
+  repeated PackageStrike strikes = 16;
+  // Platform of the evaluating device (Android or Linux) for platform-scoped flows and protections.
+  lockin.common.v1.Platform platform = 17;
+}
+
+message PackageStrike {
+  string app_id = 1;
+  int32 screen_blocks = 2;
+  int32 keyword_blocks = 3;
+  int32 rule_blocks = 4;
+  int64 window_started_unix_ms = 5;
+  int64 suspended_until_unix_ms = 6;
+  bool os_suspend = 7;
+}
+
+// Written back by the platform from a reflect verdict's ends_at_unix_ms.
+message ReflectHold {
+  string flow_id = 1;
+  int64 ready_at_unix_ms = 2;
+}
+
+// Written back by the platform from a delay verdict's ends_at_unix_ms.
+message DelayPause {
+  string flow_id = 1;
+  int64 ready_at_unix_ms = 2;
+  string target_key = 3;
+}
+
+// Raw usage per selector. The platform counts. The core decides what it means.
+message UsageCounter {
+  lockin.extension.v1.SelectorRef selector = 1;
+  int64 foreground_ms_day = 2;
+  int64 foreground_ms_hour = 3;
+  int32 opens_day = 4;
+  int32 opens_hour = 5;
+  // Foreground ms per 5-minute bucket, newest last, for rolling windows. Up to 288 buckets.
+  repeated int64 foreground_ms_buckets = 6;
+  // Opens per 5-minute bucket, aligned with foreground_ms_buckets.
+  repeated int32 opens_buckets = 7;
+  // Active background media playback ms (used when QuotaGate.count_media is true).
+  int64 media_ms_day = 8;
+  int64 media_ms_hour = 9;
+  // Background media playback ms per 5-minute bucket, aligned with foreground_ms_buckets.
+  repeated int64 media_ms_buckets = 10;
+}
+
+message FlowAttempts {
+  string flow_id = 1;
+  int32 count = 2;
+  int64 window_started_unix_ms = 3;
+}
+
+// Written back by the platform from Verdict.lockout_until_unix_ms.
+message Lockout {
+  string flow_id = 1;
+  int64 until_unix_ms = 2;
+  // Empty applies to the whole flow; non-empty scopes this lockout to one PunishmentBranch.
+  string branch_id = 3;
+}
+
+// One app, site, list, or whole rule a flow is blocking right now. A query result, not stored state.
+message ActiveBlock {
+  string flow_id = 1;
+  // Empty means the whole rule, including an every-app or site-list row.
+  string target_key = 2;
+  string title = 3;
+  // The rule title.
+  string reason = 4;
+  string cause = 5;
+  int64 until_unix_ms = 6;
+  // Semantic selector or rule kind (app, host, list, app_list, screen_watch, browser_extension, keywords, night, strike, rule).
+  string target_kind = 7;
+}
+
+message ActiveBlocks {
+  repeated ActiveBlock blocks = 1;
+  repeated ActiveQuota quotas = 2;
+  repeated UpcomingBlock upcoming = 3;
+}
+
+enum QuotaUnit {
+  QUOTA_UNIT_UNSPECIFIED = 0;
+  QUOTA_UNIT_MINUTES = 1;
+  QUOTA_UNIT_OPENS = 2;
+}
+
+// Live usage allowance remaining before a quota rule blocks. A query result, not stored state.
+message ActiveQuota {
+  string flow_id = 1;
+  string target_key = 2;
+  string title = 3;
+  string rule_title = 4;
+  int64 used_ms = 5;
+  int64 limit_ms = 6;
+  int64 remaining_ms = 7;
+  int32 used_opens = 8;
+  int32 limit_opens = 9;
+  int32 remaining_opens = 10;
+  QuotaUnit unit = 11;
+  int64 resets_at_unix_ms = 12;
+  bool counts_media = 13;
+  string window_label = 14;
+  string target_kind = 15;
+}
+
+// A scheduled rule or Night Contract window that will start blocking soon.
+message UpcomingBlock {
+  string flow_id = 1;
+  string target_key = 2;
+  string title = 3;
+  string rule_title = 4;
+  int64 starts_at_unix_ms = 5;
+  int64 ends_at_unix_ms = 6;
+  string kind = 7;
+  string target_kind = 8;
+}

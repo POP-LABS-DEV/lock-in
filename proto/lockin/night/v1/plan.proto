@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package lockin.night.v1;
+
+import "lockin/commitment/v1/grant.proto";
+import "lockin/commitment/v1/unlock.proto";
+import "lockin/common/v1/effect.proto";
+import "lockin/common/v1/time.proto";
+import "lockin/extension/v1/selector.proto";
+import "lockin/policy/v1/gate.proto";
+import "lockin/policy/v1/response.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "PlanProto";
+option java_package = "dev.lockin.proto.night.v1";
+
+// Night is a plan the editor builds from three answers: when you want to be asleep, what stays
+// allowed, and how much slack you get. It compiles to a PROFILE_KIND_NIGHT profile and flows.
+message NightPlan {
+  string id = 1 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  bool enabled = 2 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+  repeated lockin.common.v1.DayOfWeek days = 3 [(lockin.common.v1.effect) = EFFECT_SET_GROWTH_TIGHTER];
+  int32 lights_out_minute = 4 [(lockin.common.v1.effect) = EFFECT_NIGHT_SPAN];
+  int32 wake_minute = 5 [(lockin.common.v1.effect) = EFFECT_NIGHT_SPAN];
+  int32 wind_down_minutes = 6 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+  repeated RampStep ramp = 7 [(lockin.common.v1.effect) = EFFECT_STRUCT];
+  repeated lockin.extension.v1.SelectorRef allowed = 8 [(lockin.common.v1.effect) = EFFECT_SET_GROWTH_LOOSER];
+  PassBudget passes = 9 [(lockin.common.v1.effect) = EFFECT_STRUCT];
+  // When the night ends early. Unset ends at wake_minute.
+  lockin.policy.v1.Gate release = 10 [(lockin.common.v1.effect) = EFFECT_INVERTED_GATE];
+  // The compiled profile. Written by the compiler, not the user.
+  string profile_id = 11 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  // A schedule-only plan is a template and never enforces by itself.
+  bool schedule_only = 12 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // Each device's setup is a separate item, so syncing one edit cannot replace another.
+  NightDeviceSetup device_setup = 13 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // For a template this is the shared enable switch. Leave the legacy `enabled`
+  // false on both templates and device rows so older clients never enforce them.
+  bool shared_enabled = 14 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+}
+
+message NightDeviceSetup {
+  string device_id = 1;
+  string schedule_id = 2;
+  bool override_schedule = 3;
+  NightTargetMode target_mode = 4;
+  repeated lockin.extension.v1.SelectorRef apps = 5;
+  repeated lockin.extension.v1.SelectorRef sites = 6;
+  bool enabled = 7;
+}
+
+enum NightTargetMode {
+  NIGHT_TARGET_MODE_UNSPECIFIED = 0;
+  NIGHT_TARGET_MODE_BLOCK_SELECTED = 1;
+  NIGHT_TARGET_MODE_ALLOW_SELECTED = 2;
+  // Compatibility for an existing phone's allowlist and response ramp.
+  NIGHT_TARGET_MODE_LEGACY_PHONE = 3;
+}
+
+// From minutes_before_lights_out until the next step, this response applies to everything not allowed.
+message RampStep {
+  int32 minutes_before_lights_out = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+  lockin.policy.v1.ResponseStep response = 2 [(lockin.common.v1.effect) = EFFECT_STRUCT];
+}
+
+// Slack. A pass is a NightPassGrant and never unlocks the device lock.
+message PassBudget {
+  int32 passes_per_night = 1 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  int32 minutes_per_pass = 2 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  lockin.commitment.v1.BarrierStack unlock = 3 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  // Separate cap on pass minutes for the night. 0 means no separate cap.
+  int32 budget_minutes = 4 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  // Quiet gap after a pass. 0 means the next pass can start when the current one ends.
+  int32 dead_minutes = 5 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+}
+
+message NightState {
+  // Local day the night started on.
+  int64 night_of_epoch_day = 1;
+  NightPhase phase = 2;
+  int32 passes_used = 3;
+  int64 pass_ends_at_unix_ms = 4;
+  int32 budget_used_minutes = 5;
+  // Next pass is refused while now is before this instant. 0 means none.
+  int64 dead_until_unix_ms = 6;
+}
+
+enum NightPhase {
+  NIGHT_PHASE_UNSPECIFIED = 0;
+  NIGHT_PHASE_OFF = 1;
+  NIGHT_PHASE_WIND_DOWN = 2;
+  NIGHT_PHASE_LIGHTS_OUT = 3;
+  NIGHT_PHASE_PASS = 4;
+  NIGHT_PHASE_RELEASED = 5;
+  NIGHT_PHASE_DISARMED = 6;
+}
+
+message NightOccurrence {
+  string plan_id = 1;
+  int64 starts_at_unix_ms = 2;
+  int64 ends_at_unix_ms = 3;
+  int64 local_start_day = 4;
+}
+
+message NightStatus {
+  NightPhase phase = 1;
+  NightPlan schedule = 2;
+  NightPlan device_plan = 3;
+  NightOccurrence occurrence = 4;
+}
+
+// Device-protected side file next to the policy bundle. Not a bundle field.
+// state is the night the pass count belongs to. grants are NightPassGrant leases only.
+message NightRuntime {
+  NightState state = 1;
+  repeated lockin.commitment.v1.Grant grants = 2;
+}
+
+// Result of checking if a night pass can be requested.
+message PassEligibility {
+  bool eligible = 1;
+  string reason = 2;
+  int32 max_minutes = 3;
+  int32 passes_remaining = 4;
+  int32 budget_remaining_minutes = 5;
+}
+
+// A granted night pass lease.
+message PassLease {
+  string grant_id = 1;
+  string plan_id = 2;
+  int64 starts_at_unix_ms = 3;
+  int64 ends_at_unix_ms = 4;
+  int32 granted_minutes = 5;
+  string reason = 6;
+}

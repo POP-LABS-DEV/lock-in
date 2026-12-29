@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fake_accessibility_description">Harness-only service used to check the accessibility allow-list.</string>
+</resources>

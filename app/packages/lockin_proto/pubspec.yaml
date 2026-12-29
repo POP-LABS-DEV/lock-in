@@ -1,0 +1,16 @@
+name: lockin_proto
+description: Dart types and gRPC clients generated from lock-in/proto.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  grpc: ^5.2.0
+  protobuf: ^6.1.0
+
+dev_dependencies:
+  coverage: ^1.15.0
+  test: ^1.31.1

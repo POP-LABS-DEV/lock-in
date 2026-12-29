@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Pre-push: just check on the tip being pushed (worktree; dirty tree untouched).
+if [[ "${SKIP_PRE_PUSH:-}" == 1 || "${SKIP_PRE_PUSH:-}" == true ]]; then
+  exit 0
+fi
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+exec "$ROOT/scripts/pre-push.sh"

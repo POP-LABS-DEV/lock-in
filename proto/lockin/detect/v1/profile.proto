@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package lockin.detect.v1;
+
+import "lockin/common/v1/device.proto";
+import "lockin/detect/v1/detection.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "ProfileProto";
+option java_package = "dev.lockin.proto.detect.v1";
+
+// Learned facts about an app. "Browser-like" comes from these, never from a package list.
+message AppTraits {
+  bool handles_web_links = 1;
+  bool embeds_web_engine = 2;
+  int32 distinct_domains_7d = 3;
+  int32 resolver_bypasses_7d = 4;
+  bool has_accessibility_tree = 5;
+  bool uses_secure_windows = 6;
+  bool system_app = 7;
+  // Holds a role resolved from the OS, e.g. dialer or SMS. Never hardcoded.
+  repeated string roles = 8;
+}
+
+message AppProfile {
+  string app_id = 1;
+  lockin.common.v1.Platform platform = 2;
+  string display_name = 3;
+  AppTraits traits = 4;
+  repeated Detection categories = 5;
+  bool browser_like = 6;
+  float browser_confidence = 7;
+  ClassificationState state = 8;
+  int64 first_seen_unix_ms = 9;
+  int64 updated_at_unix_ms = 10;
+  // User pins win over learned categories.
+  repeated string pinned_category_ids = 11;
+  ClassificationSource source = 12;
+  repeated string service_ids = 13;
+}
+
+// Where an app's categories came from.
+enum ClassificationSource {
+  CLASSIFICATION_SOURCE_UNSPECIFIED = 0;
+  // Traits plus what the screen showed while the app was in front.
+  CLASSIFICATION_SOURCE_ON_DEVICE = 1;
+  // The signed AppCatalog. Downloaded whole and looked up locally, so nothing about the user leaks.
+  CLASSIFICATION_SOURCE_CATALOG = 2;
+  // The buddy labelled it.
+  CLASSIFICATION_SOURCE_BUDDY = 3;
+  CLASSIFICATION_SOURCE_USER = 4;
+  // lockin-author, after a web search. The blind relay does not see the package.
+  CLASSIFICATION_SOURCE_AUTHOR = 5;
+}
+
+// Profiles stored beside the policy bundle. Not part of the synced document.
+message AppProfileFile {
+  repeated AppProfile profiles = 1;
+}
+
+enum ClassificationState {
+  CLASSIFICATION_STATE_UNSPECIFIED = 0;
+  CLASSIFICATION_STATE_UNCLASSIFIED = 1;
+  CLASSIFICATION_STATE_LEARNING = 2;
+  CLASSIFICATION_STATE_SETTLED = 3;
+  CLASSIFICATION_STATE_PINNED = 4;
+}
+
+message DomainProfile {
+  string host = 1;
+  repeated Detection categories = 2;
+  ClassificationState state = 3;
+  int64 updated_at_unix_ms = 4;
+  // Subscribed blocklists that contain this host.
+  repeated string list_ids = 5;
+  string service_id = 6;
+  string detected_frontend = 7;
+}
+
+// Learned domain profiles stored beside the policy bundle (`domain-profiles.pb`).
+message DomainProfileFile {
+  repeated DomainProfile profiles = 1;
+}

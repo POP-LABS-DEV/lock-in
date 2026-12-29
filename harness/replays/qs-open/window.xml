@@ -1,0 +1,8 @@
+<hierarchy activity="com.android.systemui.shade.NotificationPanelView">
+  <node text="" resource-id="" class="com.android.systemui.qs.tileimpl.QSTileViewImpl" package="com.android.systemui" content-desc="Brightness" focused="false" />
+  <node text="" resource-id="" class="com.android.systemui.qs.tileimpl.QSTileViewImpl" package="com.android.systemui" content-desc="Flashlight, Off" focused="false" />
+  <node text="Bluetooth." resource-id="com.android.systemui:id/tile_label" class="android.widget.TextView" package="com.android.systemui" content-desc="" focused="false" />
+  <node text="VPN" resource-id="com.android.systemui:id/notification_title" class="android.widget.TextView" package="com.android.systemui" content-desc="" focused="false" />
+  <node text="Use lockin-harness-a11y" resource-id="" class="android.widget.TextView" package="com.android.settings" content-desc="Lock-In harness records window changes on the emulator." focused="false" />
+  <node text="" resource-id="com.android.systemui:id/vpn" class="android.widget.ImageView" package="com.android.systemui" content-desc="VPN" focused="false" />
+</hierarchy>

@@ -1,0 +1,191 @@
+{
+  "revision": "1",
+  "entries": [
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "host": "instagram.com",
+      "package": "com.instagram.android",
+      "icon": "camera_alt_outlined",
+      "aliases": ["instagram"]
+    },
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "host": "youtube.com",
+      "package": "com.google.android.youtube",
+      "icon": "play_circle",
+      "aliases": ["youtube"]
+    },
+    {
+      "id": "tiktok",
+      "label": "TikTok",
+      "host": "tiktok.com",
+      "package": "com.zhiliaoapp.musically",
+      "icon": "music_note_outlined",
+      "aliases": ["tiktok"]
+    },
+    {
+      "id": "facebook",
+      "label": "Facebook",
+      "host": "facebook.com",
+      "package": "com.facebook.katana",
+      "icon": "groups_outlined",
+      "aliases": ["facebook"]
+    },
+    {
+      "id": "twitter",
+      "label": "X (Twitter)",
+      "host": "twitter.com",
+      "package": "com.twitter.android",
+      "icon": "alternate_email_rounded",
+      "aliases": ["twitter", "x"]
+    },
+    {
+      "id": "reddit",
+      "label": "Reddit",
+      "host": "reddit.com",
+      "package": "com.reddit.frontpage",
+      "icon": "forum_outlined",
+      "aliases": ["reddit"]
+    },
+    {
+      "id": "netflix",
+      "label": "Netflix",
+      "host": "netflix.com"
+    },
+    {
+      "id": "twitch",
+      "label": "Twitch",
+      "host": "twitch.tv"
+    },
+    {
+      "id": "discord",
+      "label": "Discord",
+      "host": "discord.com"
+    },
+    {
+      "id": "snapchat",
+      "label": "Snapchat",
+      "host": "snapchat.com",
+      "package": "com.snapchat.android",
+      "aliases": ["snapchat"]
+    },
+    {
+      "id": "pinterest",
+      "label": "Pinterest",
+      "host": "pinterest.com"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "host": "linkedin.com"
+    },
+    {
+      "id": "amazon",
+      "label": "Amazon",
+      "host": "amazon.com"
+    },
+    {
+      "id": "ebay",
+      "label": "eBay",
+      "host": "ebay.com"
+    },
+    {
+      "id": "spotify",
+      "label": "Spotify",
+      "host": "spotify.com"
+    },
+    {
+      "id": "disneyplus",
+      "label": "Disney+",
+      "host": "disneyplus.com"
+    },
+    {
+      "id": "hulu",
+      "label": "Hulu",
+      "host": "hulu.com"
+    },
+    {
+      "id": "hbomax",
+      "label": "Max (HBO)",
+      "host": "hbomax.com"
+    },
+    {
+      "id": "primevideo",
+      "label": "Prime Video",
+      "host": "primevideo.com"
+    },
+    {
+      "id": "roblox",
+      "label": "Roblox",
+      "host": "roblox.com"
+    },
+    {
+      "id": "kindle",
+      "label": "Kindle",
+      "package": "kindle",
+      "aliases": ["kindle"]
+    },
+    {
+      "id": "slack",
+      "label": "Slack",
+      "package": "com.slack",
+      "aliases": ["slack"]
+    },
+    {
+      "id": "maps",
+      "label": "Maps",
+      "package": "com.google.android.apps.maps",
+      "aliases": ["maps"]
+    },
+    {
+      "id": "uber",
+      "label": "Uber",
+      "package": "com.ubercab",
+      "aliases": ["uber"]
+    },
+    {
+      "id": "chrome",
+      "label": "Chrome",
+      "package": "com.android.chrome",
+      "icon": "web"
+    },
+    {
+      "id": "firefox",
+      "label": "Firefox",
+      "package": "org.mozilla.firefox",
+      "icon": "web"
+    },
+    {
+      "id": "firefox-nightly",
+      "label": "Firefox Nightly",
+      "package": "org.mozilla.fenix",
+      "icon": "web"
+    },
+    {
+      "id": "play-store",
+      "label": "Play Store",
+      "package": "com.android.vending",
+      "icon": "shopping_bag"
+    },
+    {
+      "id": "whatsapp",
+      "label": "WhatsApp",
+      "package": "com.whatsapp",
+      "icon": "message"
+    },
+    {
+      "id": "shorts",
+      "label": "Shorts",
+      "package": "shorts",
+      "icon": "bolt_rounded"
+    },
+    {
+      "id": "subscriptions",
+      "label": "Subscriptions",
+      "package": "subscriptions",
+      "icon": "subscriptions_outlined"
+    }
+  ]
+}

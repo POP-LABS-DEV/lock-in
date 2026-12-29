@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lockin.builtin.context",
+    "version": "1",
+    "selectors": [],
+    "signals": [
+      {"id": "inside_place", "valueType": "bool", "unit": "", "keyed": true},
+      {"id": "place_dwell_minutes_today", "valueType": "int", "unit": "min", "keyed": true},
+      {"id": "network_connected", "valueType": "bool", "unit": "", "keyed": true},
+      {"id": "unknown_wifi", "valueType": "bool", "unit": "", "keyed": false},
+      {"id": "network_offline", "valueType": "bool", "unit": "", "keyed": false},
+      {"id": "bluetooth_connected", "valueType": "bool", "unit": "", "keyed": true}
+    ],
+    "actuators": []
+  }
+]

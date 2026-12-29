@@ -1,0 +1,1016 @@
+#!/usr/bin/env bash
+# Walk Device Owner setup for the harness build of dev.lockin.v2.
+#
+# Same adb sequence as `make harness provision` (see crates/lockin-harness
+# provision.rs). This script does not start the emulator and does not save a
+# snapshot. API 35 accepts `dpm set-device-owner` with the component only.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PACKAGE=dev.lockin.v2
+V1_PACKAGE=dev.lockin.app
+ADMIN="${PACKAGE}/dev.lockin.v2.harness.HarnessDeviceAdminReceiver"
+A11Y="${PACKAGE}/dev.lockin.v2.harness.HarnessAccessibilityService"
+APK_APP="$ROOT/harness/out/lockin-v2-harness.apk"
+APK_SCENARIOS="$ROOT/harness/out/lockin-v2-scenarios.apk"
+APK_STUB="$ROOT/harness/out/instagram-stub.apk"
+ADB_SERVER_PORT="${ANDROID_ADB_SERVER_PORT:-15037}"
+ADB_VENDOR_KEYS="${ADB_VENDOR_KEYS:-}"
+ADB_BIN="${LOCKIN_PROVISION_ADB:-}"
+SERIAL=""
+DRY=0
+BOOT_TIMEOUT="${LOCKIN_PROVISION_BOOT_TIMEOUT:-360}"
+
+STEP_ORDER=(
+  serial
+  boot
+  emulator
+  setup
+  accounts
+  install-app
+  install-scenarios
+  install-stub
+  sync
+  device-owner
+  owner-persist
+  accessibility
+  grants
+  stay-awake
+  confirm
+)
+STEP_IDS=()
+STEP_TITLES=()
+STEP_DETAILS=()
+STEP_STATES=()
+STEP_COMMANDS=()
+STEP_NOTES=()
+STEP_STATE=DONE
+STEP_NOTE=
+HALT=0
+DEVICE_OWNER=false
+A11Y_ON=false
+VPN_ON=false
+ADB_OUT=
+ADB_RC=0
+FIRST_DPM=
+SECOND_DPM=
+
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+  C_OK=$'\033[32m'
+  C_SKIP=$'\033[33m'
+  C_FAIL=$'\033[31m'
+  C_DIM=$'\033[2m'
+  C_OFF=$'\033[0m'
+else
+  C_OK=
+  C_SKIP=
+  C_FAIL=
+  C_DIM=
+  C_OFF=
+fi
+
+usage() {
+  cat <<'EOF'
+usage: scripts/provision-device-owner [--dry-run] [--serial 127.0.0.1:PORT]
+
+Walks Device Owner setup for the harness app dev.lockin.v2 over adb.
+It installs the harness APKs and sets that app as device owner. It does
+not start an emulator and it does not save a snapshot.
+
+  --dry-run    Print every step and change nothing. Safe with no device.
+  --serial     Harness emulator only: 127.0.0.1:15555, then 15557, 15559, ...
+               A phone serial is refused.
+
+The adb server is port 15037 (ANDROID_ADB_SERVER_PORT), the harness server,
+so a phone on the default adb server is left alone.
+
+Exit 0 when device owner is set, or when a dry run finishes cleanly.
+Exit 1 when a step fails. Later steps are then reported as skipped.
+EOF
+}
+
+trim() {
+  local s=$1
+  s=${s//$'\r'/}
+  s=${s#"${s%%[![:space:]]*}"}
+  s=${s%"${s##*[![:space:]]}"}
+  printf '%s' "$s"
+}
+
+json_escape() {
+  local s=$1
+  s=${s//\\/\\\\}
+  s=${s//\"/\\\"}
+  s=${s//$'\n'/\\n}
+  s=${s//$'\r'/\\r}
+  s=${s//$'\t'/\\t}
+  printf '%s' "$s"
+}
+
+display_serial() {
+  if [[ -n "$SERIAL" ]]; then
+    printf '%s' "$SERIAL"
+  else
+    printf '%s' "127.0.0.1:15555"
+  fi
+}
+
+step_title() {
+  case "$1" in
+    serial) printf '%s' "Check the adb serial" ;;
+    boot) printf '%s' "Wait until Android has finished booting" ;;
+    emulator) printf '%s' "Confirm this is an emulator" ;;
+    setup) printf '%s' "Finish the setup wizard" ;;
+    accounts) printf '%s' "Clear account data that blocks device owner" ;;
+    install-app) printf '%s' "Install the harness app" ;;
+    install-scenarios) printf '%s' "Install the harness scenarios" ;;
+    install-stub) printf '%s' "Install the Instagram stub" ;;
+    sync) printf '%s' "Flush installs to disk" ;;
+    device-owner) printf '%s' "Set the device owner" ;;
+    owner-persist) printf '%s' "Keep the owner across the first boot" ;;
+    accessibility) printf '%s' "Turn on the harness accessibility service" ;;
+    grants) printf '%s' "Grant overlay, usage, and secure settings" ;;
+    stay-awake) printf '%s' "Keep the screen awake" ;;
+    confirm) printf '%s' "Read back the device owner" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+step_detail() {
+  case "$1" in
+    serial)
+      printf '%s' "The harness only talks to its own emulator on this machine: 127.0.0.1 port 15555, then 15557, 15559, and so on. A phone serial is refused."
+      ;;
+    boot)
+      printf '%s' "Device owner setup is ignored while the system is still starting. This waits until sys.boot_completed is 1."
+      ;;
+    emulator)
+      printf '%s' "Both ro.kernel.qemu and ro.boot.qemu have to be 1. That stops this script from provisioning a physical phone. The v1 package dev.lockin.app must not be installed here."
+      ;;
+    setup)
+      printf '%s' "The setup wizard blocks device owner. On API 35, running it again after the owner is set can clear the owner, so this happens first and is not repeated afterwards."
+      ;;
+    accounts)
+      printf '%s' "Android refuses device owner when a Google account already exists. Clearing GMS and GSF removes that account. The app install is slow enough for an account to come back, so this is cleared again just before the owner is set."
+      ;;
+    install-app)
+      printf '%s' "Device owner has to be an admin component inside an installed app. This is the harness build of dev.lockin.v2, not the v1 phone package."
+      ;;
+    install-scenarios)
+      printf '%s' "The scenario package is installed before device owner. After the owner is set, new installs can be frozen."
+      ;;
+    install-stub)
+      printf '%s' "The startup bundle blocks com.instagram.android. That stub has to be on the device before device owner freezes installs."
+      ;;
+    sync)
+      printf '%s' "A hard stop can drop an install that is still only in memory. Sync pushes it onto the emulator disk."
+      ;;
+    device-owner)
+      printf '%s' "API 35 accepts dpm set-device-owner with the component only. A --name flag is rejected. Android's boot account scan has to finish first: until it does, dpm reports accounts even when none are visible. The check is dumpsys device_policy, not the dpm success line."
+      ;;
+    owner-persist)
+      printf '%s' "A wiped API 35 emulator can show an owner and then drop it. If that happens, this reboots once and sets the owner again. If the owner stays, the reboot is skipped."
+      ;;
+    accessibility)
+      printf '%s' "The enforcer reads the foreground window through this service. The secure setting is written after the owner is set. Writing the setup flags again here would clear the owner, so this step does not do that."
+      ;;
+    grants)
+      printf '%s' "The block overlay needs the system alert window, the foreground check needs usage stats, and writing the accessibility setting needs WRITE_SECURE_SETTINGS."
+      ;;
+    stay-awake)
+      printf '%s' "Scenarios need the emulator unlocked and the screen on. A fresh image may not have a lock yet, so a complaint from locksettings does not undo the owner."
+      ;;
+    confirm)
+      printf '%s' "Provisioning counts only when dumpsys shows a Device Owner block for dev.lockin.v2. A profile owner does not count."
+      ;;
+    *) printf '%s' "" ;;
+  esac
+}
+
+step_command() {
+  local shown
+  shown="$(display_serial)"
+  case "$1" in
+    serial)
+      printf '%s\n' "accept only ${shown} when the port is 15555+2n"
+      ;;
+    boot)
+      printf '%s\n' "adb -s ${shown} shell getprop sys.boot_completed"
+      ;;
+    emulator)
+      printf '%s\n' \
+        "adb -s ${shown} shell getprop ro.kernel.qemu" \
+        "adb -s ${shown} shell getprop ro.boot.qemu" \
+        "adb -s ${shown} shell pm path ${V1_PACKAGE}"
+      ;;
+    setup)
+      printf '%s\n' \
+        "adb -s ${shown} shell settings put global device_provisioned 1" \
+        "adb -s ${shown} shell settings put secure user_setup_complete 1" \
+        "adb -s ${shown} shell pm disable-user --user 0 com.google.android.setupwizard" \
+        "adb -s ${shown} shell pm disable-user --user 0 com.android.setupwizard"
+      ;;
+    accounts)
+      printf '%s\n' \
+        "adb -s ${shown} shell pm clear --user 0 com.google.android.gms" \
+        "adb -s ${shown} shell pm clear --user 0 com.google.android.gsf"
+      ;;
+    install-app)
+      printf '%s\n' "adb -s ${shown} install -r -t -g harness/out/lockin-v2-harness.apk"
+      ;;
+    install-scenarios)
+      printf '%s\n' "adb -s ${shown} install -r -t -g harness/out/lockin-v2-scenarios.apk"
+      ;;
+    install-stub)
+      printf '%s\n' "adb -s ${shown} install -r -t -g harness/out/instagram-stub.apk"
+      ;;
+    sync)
+      printf '%s\n' "adb -s ${shown} shell sync"
+      ;;
+    device-owner)
+      printf '%s\n' \
+        "adb -s ${shown} shell logcat -d -s DevicePolicyManager:I" \
+        "adb -s ${shown} shell dpm set-device-owner ${ADMIN}" \
+        "adb -s ${shown} shell dumpsys device_policy"
+      ;;
+    owner-persist)
+      printf '%s\n' \
+        "adb -s ${shown} shell dumpsys device_policy" \
+        "adb -s ${shown} shell reboot"
+      ;;
+    accessibility)
+      printf '%s\n' \
+        "adb -s ${shown} shell settings put secure enabled_accessibility_services ${A11Y}" \
+        "adb -s ${shown} shell settings put secure accessibility_enabled 1" \
+        "adb -s ${shown} shell dumpsys accessibility"
+      ;;
+    grants)
+      printf '%s\n' \
+        "adb -s ${shown} shell appops set ${PACKAGE} GET_USAGE_STATS allow" \
+        "adb -s ${shown} shell appops set ${PACKAGE} SYSTEM_ALERT_WINDOW allow" \
+        "adb -s ${shown} shell pm grant ${PACKAGE} android.permission.WRITE_SECURE_SETTINGS"
+      ;;
+    stay-awake)
+      printf '%s\n' \
+        "adb -s ${shown} shell locksettings set-disabled true" \
+        "adb -s ${shown} shell svc power stayon true" \
+        "adb -s ${shown} shell wm dismiss-keyguard" \
+        "adb -s ${shown} shell input keyevent KEYCODE_HOME"
+      ;;
+    confirm)
+      printf '%s\n' "adb -s ${shown} shell dumpsys device_policy"
+      ;;
+    *) ;;
+  esac
+}
+
+serial_allowed() {
+  local serial=$1 port
+  [[ "$serial" =~ ^127\.0\.0\.1:[0-9]+$ ]] || return 1
+  port=${serial##*:}
+  [[ "$port" -ge 15555 && "$port" -le 65535 ]] || return 1
+  (( (port - 15555) % 2 == 0 )) || return 1
+}
+
+excerpt() {
+  local text=$1 line count=0
+  while IFS= read -r line; do
+    [[ -z "$line" ]] && continue
+    printf '%s\n' "$line"
+    count=$((count + 1))
+    [[ "$count" -ge 12 ]] && break
+  done <<<"$text"
+}
+
+adb_lost() {
+  local lower=${ADB_OUT,,}
+  [[ "$lower" == *not\ found* || "$lower" == *offline* || "$lower" == *closed* || "$lower" == *"no devices"* || "$lower" == *connection\ refused* || "$ADB_RC" -eq 124 ]]
+}
+
+run_captured() {
+  local limit=$1
+  shift
+  ADB_RC=0
+  if [[ -n "$ADB_VENDOR_KEYS" ]]; then
+    ADB_OUT=$(
+      env -u ANDROID_SERIAL \
+        ANDROID_ADB_SERVER_PORT="$ADB_SERVER_PORT" \
+        ADB_VENDOR_KEYS="$ADB_VENDOR_KEYS" \
+        timeout "$limit" "$@" 2>&1
+    ) || ADB_RC=$?
+  else
+    ADB_OUT=$(
+      env -u ANDROID_SERIAL \
+        ANDROID_ADB_SERVER_PORT="$ADB_SERVER_PORT" \
+        timeout "$limit" "$@" 2>&1
+    ) || ADB_RC=$?
+  fi
+  ADB_OUT=$(trim "$ADB_OUT")
+}
+
+ensure_adb() {
+  if [[ -n "$ADB_BIN" ]]; then
+    if [[ ! -x "$ADB_BIN" ]]; then
+      STEP_NOTE="adb is not executable: ${ADB_BIN}. Next: pass a real adb, or install platform-tools."
+      return 1
+    fi
+    return 0
+  fi
+  if [[ -n "${LOCKIN_HARNESS_ADB:-}" && -x "$LOCKIN_HARNESS_ADB" ]]; then
+    ADB_BIN=$LOCKIN_HARNESS_ADB
+  elif command -v adb >/dev/null 2>&1; then
+    ADB_BIN=$(command -v adb)
+  elif [[ -x "${HOME}/Android/Sdk/platform-tools/adb" ]]; then
+    ADB_BIN="${HOME}/Android/Sdk/platform-tools/adb"
+  else
+    STEP_NOTE="adb is not on PATH. Next: install platform-tools, or set LOCKIN_HARNESS_ADB to the host adb binary."
+    return 1
+  fi
+  if [[ -z "$ADB_VENDOR_KEYS" && -f "$ROOT/harness/emulator/.keys/adbkey" ]]; then
+    ADB_VENDOR_KEYS="$ROOT/harness/emulator/.keys/adbkey"
+  fi
+}
+
+adb_shell() {
+  local limit=${1:-60}
+  shift
+  run_captured "$limit" "$ADB_BIN" -s "$SERIAL" shell "$@"
+}
+
+shell_must() {
+  adb_shell 60 "$@"
+  if [[ "$ADB_RC" -ne 0 ]]; then
+    STEP_NOTE="adb shell $* failed (exit ${ADB_RC}). $(excerpt "$ADB_OUT")"
+    if adb_lost; then
+      STEP_NOTE="adb lost the emulator during: $*. Next: check that ${SERIAL} is still booted, then run this script again. $(excerpt "$ADB_OUT")"
+    fi
+    return 1
+  fi
+}
+
+dump_has_owner() {
+  printf '%s\n' "$1" | awk '
+    function indent(s) {
+      if (match(s, /[^ \t]/)) return RSTART - 1
+      return length(s)
+    }
+    function consider() {
+      if (block ~ /dev\.lockin\.v2\/dev\.lockin\.v2\.harness\.HarnessDeviceAdminReceiver/) found = 1
+      if (block ~ /dev\.lockin\.v2\/\.harness\.HarnessDeviceAdminReceiver/) found = 1
+      if (match(block, /(^|[^[:alnum:]_])package[[:space:]]*[:=][[:space:]]*dev\.lockin\.v2([^[:alnum:]._]|$)/)) found = 1
+    }
+    function flush() {
+      if (capture) consider()
+      capture = 0
+      block = ""
+    }
+    {
+      line = $0
+      if (capture && line !~ /^[ \t]*$/ && indent(line) <= base) flush()
+      if (!capture && match(line, /^[ \t]*[Dd]evice[ \t]+[Oo]wner:[ \t]*/)) {
+        capture = 1
+        base = indent(line)
+        block = line "\n"
+        next
+      }
+      if (capture) block = block line "\n"
+    }
+    END { flush(); exit (found ? 0 : 1) }
+  '
+}
+
+owner_visible() {
+  adb_shell 60 dumpsys device_policy || true
+  if [[ "$ADB_RC" -ne 0 ]]; then
+    return 1
+  fi
+  dump_has_owner "$ADB_OUT"
+}
+
+wait_boot() {
+  local timeout=$1 deadline saw=0 got
+  deadline=$((SECONDS + timeout))
+  while (( SECONDS < deadline )); do
+    run_captured 15 "$ADB_BIN" connect "$SERIAL" || true
+    adb_shell 20 getprop sys.boot_completed || true
+    got=$(trim "$ADB_OUT")
+    if [[ "$got" == 1 ]]; then
+      saw=$((saw + 1))
+      if (( saw >= 2 )); then
+        return 0
+      fi
+    else
+      saw=0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+settle_setup() {
+  local attempt
+  for attempt in 1 2 3 4 5; do
+    adb_shell 30 settings put global device_provisioned 1 || true
+    if [[ "$ADB_RC" -eq 0 ]]; then
+      break
+    fi
+    sleep 2
+  done
+  shell_must settings put global device_provisioned 1 || return 1
+  shell_must settings put secure user_setup_complete 1 || return 1
+  adb_shell 30 pm disable-user --user 0 com.google.android.setupwizard || true
+  adb_shell 30 pm disable-user --user 0 com.android.setupwizard || true
+  if adb_lost; then
+    STEP_NOTE="The emulator dropped while the setup wizard was being closed. Next: wait until ${SERIAL} is booted and run this again."
+    return 1
+  fi
+}
+
+clear_accounts() {
+  local package
+  for package in com.google.android.gms com.google.android.gsf; do
+    adb_shell 40 pm clear --user 0 "$package" || true
+    if adb_lost; then
+      STEP_NOTE="The emulator dropped while clearing ${package}. Next: reboot ${SERIAL} and run this again."
+      return 1
+    fi
+  done
+}
+
+stop_accounts() {
+  local package
+  for package in com.google.android.gms com.google.android.gsf; do
+    adb_shell 30 am force-stop "$package" || true
+    adb_shell 30 pm disable-user --user 0 "$package" || true
+  done
+}
+
+enable_accounts() {
+  local package
+  for package in com.google.android.gms com.google.android.gsf; do
+    adb_shell 30 pm enable --user 0 "$package" || true
+  done
+}
+
+dpm_attempt() {
+  adb_shell 60 dpm set-device-owner "$ADMIN" || true
+  printf '%s' "$ADB_OUT"
+}
+
+accounts_scan_count() {
+  local n=0
+  adb_shell 25 logcat -d -s DevicePolicyManager:I || true
+  if [[ "$ADB_RC" -eq 0 ]]; then
+    n=$(printf '%s\n' "$ADB_OUT" | grep -c "Finished calculating hasIncompatibleAccountsTask" || true)
+  fi
+  if [[ ! "$n" =~ ^[0-9]+$ ]]; then
+    n=0
+  fi
+  printf '%s' "$n"
+}
+
+wait_accounts_scan() {
+  local need=$1
+  local limit=${LOCKIN_PROVISION_ACCOUNTS_SCAN_TIMEOUT:-180}
+  local deadline=$((SECONDS + limit)) count
+  while (( SECONDS < deadline )); do
+    count=$(accounts_scan_count)
+    if (( count >= need )); then
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+install_one() {
+  local path=$1 label=$2 build_hint=$3
+  if [[ ! -f "$path" ]]; then
+    STEP_NOTE="${label} is missing at ${path#"$ROOT"/}. Next: ${build_hint}"
+    return 1
+  fi
+  run_captured 600 "$ADB_BIN" -s "$SERIAL" install -r -t -g "$path"
+  if [[ "$ADB_RC" -ne 0 ]]; then
+    STEP_NOTE="Installing ${label} failed (exit ${ADB_RC}). $(excerpt "$ADB_OUT") Next: if the device is already an owner, installs may be frozen. Boot a wiped emulator and run this again."
+    return 1
+  fi
+}
+
+become_owner() {
+  local seen scan_note=
+  settle_setup || return 1
+  clear_accounts || return 1
+  seen=$(accounts_scan_count)
+  if (( seen < 1 )); then
+    if ! wait_accounts_scan 1; then
+      scan_note="The boot account scan did not log Finished calculating hasIncompatibleAccountsTask within ${LOCKIN_PROVISION_ACCOUNTS_SCAN_TIMEOUT:-180}s. dpm still refuses while that scan is unfinished, even when dumpsys account shows zero accounts."
+    fi
+    seen=$(accounts_scan_count)
+  fi
+  FIRST_DPM=$(dpm_attempt)
+  if owner_visible; then
+    return 0
+  fi
+  stop_accounts
+  clear_accounts || return 1
+  if [[ "$FIRST_DPM" == *"already some accounts"* ]]; then
+    wait_accounts_scan $((seen + 1)) || true
+  fi
+  SECOND_DPM=$(dpm_attempt)
+  enable_accounts
+  if owner_visible; then
+    return 0
+  fi
+  local profile_hint=
+  if [[ "$ADB_OUT" == *"Profile Owner"* && "$ADB_OUT" == *"$PACKAGE"* ]]; then
+    profile_hint=" A profile owner was present. That is not device owner."
+  fi
+  STEP_NOTE="Device owner was not set for ${ADMIN}. dpm text is not the check. dumpsys device_policy has no Device Owner block for ${PACKAGE}.${profile_hint} ${scan_note} First attempt: $(excerpt "$FIRST_DPM") Second attempt: $(excerpt "$SECOND_DPM") Next: boot a wiped emulator so no account exists, then run this again. API 35 takes the component only, with no --name flag."
+  return 1
+}
+
+write_a11y() {
+  shell_must appops set "$PACKAGE" ACCESS_RESTRICTED_SETTINGS allow || return 1
+  shell_must settings put secure enabled_accessibility_services "$A11Y" || return 1
+  shell_must settings put secure accessibility_enabled 1 || return 1
+}
+
+a11y_setting_present() {
+  adb_shell 30 settings get secure enabled_accessibility_services || return 1
+  [[ "$ADB_OUT" == *"$A11Y"* ]]
+}
+
+a11y_bound() {
+  local setting dump
+  adb_shell 40 settings get secure enabled_accessibility_services || return 1
+  setting=$ADB_OUT
+  adb_shell 40 dumpsys accessibility || return 1
+  dump=$ADB_OUT
+  [[ "$setting" == *"$A11Y"* ]] || return 1
+  [[ "$dump" == *lockin-harness-a11y* || ( "$dump" == *HarnessAccessibilityService* && "$dump" == *"$PACKAGE"* ) ]]
+}
+
+poll_a11y() {
+  local deadline=$((SECONDS + 25)) ticks=0
+  while true; do
+    if a11y_bound; then
+      A11Y_ON=true
+      return 0
+    fi
+    if (( ticks % 5 == 0 )); then
+      if ! a11y_setting_present; then
+        write_a11y || return 1
+      fi
+    fi
+    if (( SECONDS >= deadline )); then
+      return 1
+    fi
+    sleep 1
+    ticks=$((ticks + 1))
+  done
+}
+
+refresh_vpn() {
+  adb_shell 20 settings get secure always_on_vpn_app || true
+  if [[ "$(trim "$ADB_OUT")" == "$PACKAGE" ]]; then
+    VPN_ON=true
+  else
+    VPN_ON=false
+  fi
+}
+
+run_serial() {
+  if [[ "$DRY" == 1 && -z "$SERIAL" ]]; then
+    STEP_STATE=SKIPPED
+    STEP_NOTE="Dry run: no serial was given, and adb was not contacted. A real run needs --serial 127.0.0.1:15555 or the next free 15555+2n port."
+    return 0
+  fi
+  if ! serial_allowed "$SERIAL"; then
+    STEP_NOTE="Refusing serial ${SERIAL:-<none>}. This script only talks to a harness emulator on 127.0.0.1:15555+2n. Next: pass --serial 127.0.0.1:15555, or the next free port in that series. It will not use a phone."
+    return 1
+  fi
+  if [[ "$DRY" == 1 ]]; then
+    STEP_STATE=SKIPPED
+    STEP_NOTE="Dry run: ${SERIAL} is a harness port. adb was not contacted."
+    return 0
+  fi
+  STEP_NOTE="Using ${SERIAL}. adb server port ${ADB_SERVER_PORT} is the harness server, so a phone on the default server is left alone."
+}
+
+run_boot() {
+  ensure_adb || return 1
+  run_captured 20 "$ADB_BIN" start-server || true
+  if ! wait_boot "$BOOT_TIMEOUT"; then
+    STEP_NOTE="The emulator did not finish booting within ${BOOT_TIMEOUT}s (sys.boot_completed stayed unset). Next: confirm ${SERIAL} is a running harness emulator, then retry. Do not point this at a phone. Last adb output: $(excerpt "$ADB_OUT")"
+    return 1
+  fi
+  STEP_NOTE="Android reported sys.boot_completed=1 on ${SERIAL}."
+}
+
+run_emulator() {
+  local kernel boot
+  adb_shell 20 getprop ro.kernel.qemu || true
+  kernel=$(trim "$ADB_OUT")
+  adb_shell 20 getprop ro.boot.qemu || true
+  boot=$(trim "$ADB_OUT")
+  if [[ "$kernel" != 1 || "$boot" != 1 ]]; then
+    STEP_NOTE="This device is not an emulator (ro.kernel.qemu=${kernel:-<empty>}, ro.boot.qemu=${boot:-<empty>}). Next: boot the harness image. A phone is refused even if adb can reach it."
+    return 1
+  fi
+  adb_shell 30 pm path "$V1_PACKAGE" || true
+  if [[ "$ADB_RC" -eq 0 && "$ADB_OUT" == *package:* ]]; then
+    STEP_NOTE="${V1_PACKAGE} is installed. The harness refuses v1 on this emulator. Next: wipe the emulator. Do not remove v1 from the phone."
+    return 1
+  fi
+  if adb_lost; then
+    STEP_NOTE="adb dropped while reading emulator properties. Next: reconnect ${SERIAL} and run this again."
+    return 1
+  fi
+  STEP_NOTE="ro.kernel.qemu=1 and ro.boot.qemu=1. ${V1_PACKAGE} is not installed."
+}
+
+run_setup() {
+  settle_setup || return 1
+  STEP_NOTE="device_provisioned and user_setup_complete are set. The setup wizard packages were disabled when they exist."
+}
+
+run_accounts() {
+  clear_accounts || return 1
+  STEP_NOTE="Cleared com.google.android.gms and com.google.android.gsf when those packages exist."
+}
+
+run_install_app() {
+  install_one "$APK_APP" "the harness app" "run harness/scripts/build-app.sh, then run this script again." || return 1
+  adb_shell 40 dumpsys package "$PACKAGE" || {
+    STEP_NOTE="The package installed but dumpsys package ${PACKAGE} failed. $(excerpt "$ADB_OUT")"
+    return 1
+  }
+  if [[ "$ADB_OUT" != *HarnessDeviceAdminReceiver* ]]; then
+    STEP_NOTE="${PACKAGE} is installed but the harness admin is missing. Next: install harness/out/lockin-v2-harness.apk, not a release build. Release builds are not device owner on this emulator."
+    return 1
+  fi
+  STEP_NOTE="Installed ${PACKAGE} with ${ADMIN}."
+}
+
+run_install_scenarios() {
+  install_one "$APK_SCENARIOS" "the scenario package" "run harness/scripts/build-scenarios.sh, then run this script again." || return 1
+  STEP_NOTE="Installed the scenario package."
+}
+
+run_install_stub() {
+  install_one "$APK_STUB" "the Instagram stub" "run harness/scripts/build-instagram-stub.sh, then run this script again." || return 1
+  STEP_NOTE="Installed com.instagram.android before device owner can freeze installs."
+}
+
+run_sync() {
+  shell_must sync || return 1
+  STEP_NOTE="Synced the emulator disk."
+}
+
+run_device_owner() {
+  if ! become_owner; then
+    return 1
+  fi
+  STEP_NOTE="dumpsys device_policy shows a Device Owner block for ${PACKAGE}."
+}
+
+wait_owner_brief() {
+  local deadline=$((SECONDS + 8))
+  while true; do
+    if owner_visible; then
+      return 0
+    fi
+    if (( SECONDS >= deadline )); then
+      return 1
+    fi
+    sleep 1
+  done
+}
+
+wait_down() {
+  local deadline=$((SECONDS + 90))
+  while (( SECONDS < deadline )); do
+    adb_shell 15 getprop sys.boot_completed || true
+    if [[ "$(trim "$ADB_OUT")" != 1 ]]; then
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+
+run_owner_persist() {
+  if wait_owner_brief; then
+    STEP_STATE=SKIPPED
+    STEP_NOTE="The owner was still there a few seconds later, so no reboot was needed."
+    return 0
+  fi
+  adb_shell 30 sync || true
+  adb_shell 30 reboot || true
+  if ! wait_down; then
+    STEP_NOTE="Reboot did not take the emulator down within 90s. Next: check ${SERIAL} and run this again. Do not loop dpm by hand."
+    return 1
+  fi
+  if ! wait_boot "$BOOT_TIMEOUT"; then
+    STEP_NOTE="The emulator did not come back after the device-owner reboot. Next: start it again and rerun this script."
+    return 1
+  fi
+  if ! become_owner; then
+    STEP_NOTE="Device owner showed up and then disappeared. A wiped API 35 first boot does this once, and the retry also failed. ${STEP_NOTE} Next: wipe the emulator and run this once more."
+    return 1
+  fi
+  if ! wait_owner_brief; then
+    STEP_NOTE="After one reboot, dumpsys still does not keep ${PACKAGE} as device owner. Next: wipe the emulator and run this once more. Do not keep retrying dpm."
+    return 1
+  fi
+  STEP_NOTE="The owner dropped on the first boot. One reboot later, dumpsys still shows ${PACKAGE}."
+}
+
+run_accessibility() {
+  write_a11y || return 1
+  if ! poll_a11y; then
+    adb_shell 30 settings get secure enabled_accessibility_services || true
+    local setting=$ADB_OUT
+    adb_shell 40 dumpsys accessibility || true
+    STEP_NOTE="The accessibility service did not bind. setting=$(trim "$setting"). $(excerpt "$ADB_OUT") Next: the service is ${A11Y}. This step does not rewrite device_provisioned, because that can clear the owner on API 35."
+    A11Y_ON=false
+    return 1
+  fi
+  STEP_NOTE="The harness accessibility service is enabled."
+}
+
+run_grants() {
+  shell_must appops set "$PACKAGE" GET_USAGE_STATS allow || return 1
+  shell_must appops set "$PACKAGE" SYSTEM_ALERT_WINDOW allow || return 1
+  shell_must pm grant "$PACKAGE" android.permission.WRITE_SECURE_SETTINGS || return 1
+  STEP_NOTE="Granted usage stats, the overlay window, and WRITE_SECURE_SETTINGS."
+}
+
+run_stay_awake() {
+  local failed=0 cmd
+  local -a commands=(
+    "locksettings set-disabled true"
+    "svc power stayon true"
+    "wm dismiss-keyguard"
+    "input keyevent KEYCODE_HOME"
+    "sync"
+  )
+  for cmd in "${commands[@]}"; do
+    # shellcheck disable=SC2086
+    adb_shell 30 $cmd || true
+    if adb_lost; then
+      STEP_NOTE="The emulator dropped while keeping the screen awake (${cmd}). Next: check ${SERIAL}. Device owner is checked again in the next step if this was only a lockscreen complaint."
+      return 1
+    fi
+    if [[ "$ADB_RC" -ne 0 ]]; then
+      failed=1
+      STEP_NOTE="${cmd} returned ${ADB_RC}: $(excerpt "$ADB_OUT")"
+    fi
+  done
+  if [[ "$failed" -eq 1 ]]; then
+    STEP_STATE=SKIPPED
+    STEP_NOTE="The screen commands were not all accepted. A fresh emulator often has no lock yet. ${STEP_NOTE}"
+    return 0
+  fi
+  STEP_NOTE="The screen is set to stay on and the keyguard was dismissed."
+}
+
+run_confirm() {
+  adb_shell 60 dumpsys device_policy || {
+    STEP_NOTE="dumpsys device_policy failed. $(excerpt "$ADB_OUT") Next: reconnect ${SERIAL} and run the read again: adb -s ${SERIAL} shell dumpsys device_policy"
+    DEVICE_OWNER=false
+    return 1
+  }
+  if ! dump_has_owner "$ADB_OUT"; then
+    local hint=
+    if [[ "$ADB_OUT" == *"Profile Owner"* ]]; then
+      hint=" A profile owner is not device owner."
+    fi
+    STEP_NOTE="dumpsys device_policy has no Device Owner block for ${PACKAGE}.${hint} Next: wipe the emulator and run this script again. Do not treat dpm's own success line as the result."
+    DEVICE_OWNER=false
+    return 1
+  fi
+  DEVICE_OWNER=true
+  if a11y_bound; then
+    A11Y_ON=true
+  fi
+  refresh_vpn
+  STEP_NOTE="Device owner is ${PACKAGE} (${ADMIN})."
+}
+
+dispatch() {
+  case "$1" in
+    serial) run_serial ;;
+    boot) run_boot ;;
+    emulator) run_emulator ;;
+    setup) run_setup ;;
+    accounts) run_accounts ;;
+    install-app) run_install_app ;;
+    install-scenarios) run_install_scenarios ;;
+    install-stub) run_install_stub ;;
+    sync) run_sync ;;
+    device-owner) run_device_owner ;;
+    owner-persist) run_owner_persist ;;
+    accessibility) run_accessibility ;;
+    grants) run_grants ;;
+    stay-awake) run_stay_awake ;;
+    confirm) run_confirm ;;
+    *)
+      STEP_NOTE="unknown step $1"
+      return 1
+      ;;
+  esac
+}
+
+record() {
+  local id=$1 state=$2 note=$3
+  local title detail command color tag line
+  title=$(step_title "$id")
+  detail=$(step_detail "$id")
+  command=$(step_command "$id")
+  STEP_IDS+=("$id")
+  STEP_TITLES+=("$title")
+  STEP_DETAILS+=("$detail")
+  STEP_STATES+=("$state")
+  STEP_COMMANDS+=("$command")
+  STEP_NOTES+=("$note")
+  case "$state" in
+    DONE) color=$C_OK tag=ok ;;
+    SKIPPED) color=$C_SKIP tag=skip ;;
+    FAILED) color=$C_FAIL tag=fail ;;
+    *) color=$C_DIM tag=? ;;
+  esac
+  printf '%s[%s]%s %s\n' "$color" "$tag" "$C_OFF" "$id"
+  printf '      %s\n' "$title"
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ -z "$line" ]] && continue
+    printf '      %s\n' "$line"
+  done <<<"$detail"
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ -z "$line" ]] && continue
+    printf '      %s$ %s%s\n' "$C_DIM" "$line" "$C_OFF"
+  done <<<"$command"
+  if [[ -n "$note" ]]; then
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      [[ -z "$line" ]] && continue
+      printf '      %s\n' "$line"
+    done <<<"$note"
+  fi
+  printf '\n'
+}
+
+proto_state() {
+  case "$1" in
+    DONE) printf '%s' PROVISIONING_STEP_STATE_DONE ;;
+    FAILED) printf '%s' PROVISIONING_STEP_STATE_FAILED ;;
+    SKIPPED) printf '%s' PROVISIONING_STEP_STATE_SKIPPED ;;
+    *) printf '%s' PROVISIONING_STEP_STATE_UNSPECIFIED ;;
+  esac
+}
+
+join_ids() {
+  local IFS=' '
+  if [[ $# -eq 0 ]]; then
+    printf '%s' "(none)"
+  else
+    printf '%s' "$*"
+  fi
+}
+
+emit_summary() {
+  local i id state summary
+  local ok=() failed=() skipped=()
+  for i in "${!STEP_IDS[@]}"; do
+    id=${STEP_IDS[$i]}
+    state=${STEP_STATES[$i]}
+    case "$state" in
+      DONE) ok+=("$id") ;;
+      FAILED) failed+=("$id") ;;
+      *) skipped+=("$id") ;;
+    esac
+  done
+  if [[ ${#failed[@]} -gt 0 ]]; then
+    summary=failed
+  elif [[ "$DRY" == 1 ]]; then
+    summary=dry-run
+  elif [[ "$DEVICE_OWNER" == true ]]; then
+    summary=succeeded
+  else
+    summary=failed
+  fi
+  printf 'summary: %s\n' "$summary"
+  printf 'ok: %s\n' "$(join_ids "${ok[@]+"${ok[@]}"}")"
+  printf 'failed: %s\n' "$(join_ids "${failed[@]+"${failed[@]}"}")"
+  printf 'skipped: %s\n' "$(join_ids "${skipped[@]+"${skipped[@]}"}")"
+  if [[ "$summary" == succeeded ]]; then
+    printf 'device owner: %s (%s)\n' "$PACKAGE" "$ADMIN"
+  elif [[ "$summary" == dry-run ]]; then
+    printf 'dry-run: no adb commands were run\n'
+  else
+    printf 'device owner: not set\n'
+  fi
+  printf '\n%s\n' "--- status ---"
+  printf '{\n'
+  printf '  "device_owner": %s,\n' "$DEVICE_OWNER"
+  printf '  "accessibility_enabled": %s,\n' "$A11Y_ON"
+  printf '  "vpn_always_on": %s,\n' "$VPN_ON"
+  printf '  "steps": [\n'
+  for i in "${!STEP_IDS[@]}"; do
+    local comma=","
+    if [[ "$i" -eq $((${#STEP_IDS[@]} - 1)) ]]; then
+      comma=
+    fi
+    local detail=${STEP_DETAILS[$i]}
+    if [[ -n "${STEP_NOTES[$i]}" ]]; then
+      detail="${detail} ${STEP_NOTES[$i]}"
+    fi
+    printf '    {"id": "%s", "title": "%s", "detail": "%s", "state": "%s", "command": "%s"}%s\n' \
+      "$(json_escape "${STEP_IDS[$i]}")" \
+      "$(json_escape "${STEP_TITLES[$i]}")" \
+      "$(json_escape "$detail")" \
+      "$(proto_state "${STEP_STATES[$i]}")" \
+      "$(json_escape "${STEP_COMMANDS[$i]}")" \
+      "$comma"
+  done
+  printf '  ]\n'
+  printf '}\n'
+  printf '%s\n' "--- end ---"
+  if [[ "$summary" == failed ]]; then
+    return 1
+  fi
+}
+
+run_all() {
+  local id
+  for id in "${STEP_ORDER[@]}"; do
+    if [[ "$HALT" == 1 ]]; then
+      record "$id" SKIPPED "Not run because an earlier step failed."
+      continue
+    fi
+    STEP_STATE=DONE
+    STEP_NOTE=
+    if [[ "$DRY" == 1 && "$id" != serial ]]; then
+      STEP_STATE=SKIPPED
+      STEP_NOTE="Dry run: nothing was changed."
+      record "$id" "$STEP_STATE" "$STEP_NOTE"
+      continue
+    fi
+    if ! dispatch "$id"; then
+      record "$id" FAILED "${STEP_NOTE:-this step failed}"
+      HALT=1
+      continue
+    fi
+    record "$id" "$STEP_STATE" "$STEP_NOTE"
+  done
+}
+
+parse_args() {
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --dry-run)
+        DRY=1
+        shift
+        ;;
+      --serial)
+        [[ $# -ge 2 ]] || { echo "error: --serial needs a value" >&2; usage >&2; exit 2; }
+        SERIAL=$2
+        shift 2
+        ;;
+      --serial=*)
+        SERIAL=${1#*=}
+        shift
+        ;;
+      --adb)
+        [[ $# -ge 2 ]] || { echo "error: --adb needs a path" >&2; usage >&2; exit 2; }
+        ADB_BIN=$2
+        shift 2
+        ;;
+      --help | -h)
+        usage
+        exit 0
+        ;;
+      *)
+        echo "error: unknown argument $1" >&2
+        usage >&2
+        exit 2
+        ;;
+    esac
+  done
+}
+
+main() {
+  parse_args "$@"
+  if [[ "$DRY" != 1 && -z "$SERIAL" ]]; then
+    echo "error: pass --serial 127.0.0.1:15555, or the next free port 15555+2n" >&2
+    usage >&2
+    exit 2
+  fi
+  printf 'Lock-In device owner\n\n'
+  printf 'This walks the same adb steps as make harness provision. It installs the harness\n'
+  printf 'build of %s and sets that app as device owner. It does not start the\n' "$PACKAGE"
+  printf 'emulator and it does not save a snapshot. adb uses server port %s.\n\n' "$ADB_SERVER_PORT"
+  run_all
+  emit_summary
+}
+
+main "$@"

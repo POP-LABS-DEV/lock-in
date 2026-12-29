@@ -1,0 +1,268 @@
+syntax = "proto3";
+
+package lockin.relay.v1;
+
+import "lockin/common/v1/device.proto";
+import "lockin/relay/v1/relay.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "DeviceServiceProto";
+option java_package = "dev.lockin.proto.relay.v1";
+
+service DeviceService {
+  rpc RegisterDevice(RegisterDeviceRequest) returns (RegisterDeviceResponse);
+  rpc CreateLinkCode(CreateLinkCodeRequest) returns (CreateLinkCodeResponse);
+  rpc LinkDevice(LinkDeviceRequest) returns (LinkDeviceResponse);
+  rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse);
+  rpc RemoveDevice(RemoveDeviceRequest) returns (RemoveDeviceResponse);
+  rpc RefreshSession(RefreshSessionRequest) returns (RefreshSessionResponse);
+  rpc SetPushToken(SetPushTokenRequest) returns (SetPushTokenResponse);
+  rpc GetChallenge(GetChallengeRequest) returns (GetChallengeResponse);
+  rpc PutKeyTransfer(PutKeyTransferRequest) returns (PutKeyTransferResponse);
+  rpc GetKeyTransfer(GetKeyTransferRequest) returns (GetKeyTransferResponse);
+  rpc IssueAuthorTicket(IssueAuthorTicketRequest) returns (IssueAuthorTicketResponse);
+  // Reverse-QR pairing: a new device (e.g. Linux desktop) publishes its public keys and displays
+  // a QR code; an existing enrolled device scans and approves it + transfers the account key in one step.
+  rpc CreateJoinRequest(CreateJoinRequestRequest) returns (CreateJoinRequestResponse);
+  rpc ApproveJoinRequest(ApproveJoinRequestRequest) returns (ApproveJoinRequestResponse);
+  rpc PollJoinRequest(PollJoinRequestRequest) returns (PollJoinRequestResponse);
+  // Migrates an auto-registered solo device into an existing account via a valid 6-digit link code.
+  rpc MigrateSoloDevice(MigrateSoloDeviceRequest) returns (MigrateSoloDeviceResponse);
+  // Updates this device's plaintext enrollment label. Custom names are stored
+  // in the encrypted account profile, which any linked device can edit.
+  rpc RenameDevice(RenameDeviceRequest) returns (RenameDeviceResponse);
+  // Registers or rotates the zero-knowledge recovery public key and wrapped account key blob.
+  rpc SetRecoveryKey(SetRecoveryKeyRequest) returns (SetRecoveryKeyResponse);
+  // Reports whether a recovery key is registered for the caller's account.
+  rpc GetRecoveryStatus(GetRecoveryStatusRequest) returns (GetRecoveryStatusResponse);
+  // Issues a one-time challenge nonce for zero-device account recovery.
+  rpc GetRecoveryChallenge(GetRecoveryChallengeRequest) returns (GetRecoveryChallengeResponse);
+  // Enrolls a fresh device into an existing account by proving possession of the recovery key.
+  rpc RecoverAccount(RecoverAccountRequest) returns (RecoverAccountResponse);
+}
+
+message RelayDevice {
+  string device_id = 1;
+  lockin.common.v1.Platform platform = 2;
+  bytes ed25519_public_key = 3;
+  bytes x25519_public_key = 4;
+  int64 last_seen_unix_ms = 5;
+  string display_name = 6;
+  uint32 current_key_epoch = 7;
+}
+
+message RegisterDeviceRequest {
+  lockin.common.v1.Platform platform = 1;
+  bytes ed25519_public_key = 2;
+  bytes x25519_public_key = 3;
+  string display_name = 4;
+}
+
+message RegisterDeviceResponse {
+  string device_id = 1;
+  string account_id = 2;
+  string session_token = 3;
+  int64 session_expires_at_unix_ms = 4;
+}
+
+message CreateLinkCodeRequest {}
+
+message CreateLinkCodeResponse {
+  string code = 1;
+  int64 expires_at_unix_ms = 2;
+}
+
+message LinkDeviceRequest {
+  string code = 1;
+  lockin.common.v1.Platform platform = 2;
+  bytes ed25519_public_key = 3;
+  bytes x25519_public_key = 4;
+  string display_name = 5;
+  // Ed25519 signature over "lockin-link-device-v1\0" || code || ed25519_public_key || x25519_public_key.
+  bytes key_proof = 6;
+}
+
+message LinkDeviceResponse {
+  string device_id = 1;
+  string session_token = 2;
+  int64 session_expires_at_unix_ms = 3;
+  string account_id = 4;
+}
+
+message ListDevicesRequest {}
+
+message ListDevicesResponse {
+  repeated RelayDevice devices = 1;
+}
+
+message RemoveDeviceRequest {
+  string device_id = 1;
+}
+
+message RemoveDeviceResponse {}
+
+message RefreshSessionRequest {
+  // Signed challenge from the device key.
+  bytes proof = 1;
+  string device_id = 2;
+  // Optional updated human-readable name (e.g. "Pixel 11 Pro", "cappx13").
+  string display_name = 3;
+}
+
+message GetChallengeRequest {
+  string device_id = 1;
+}
+
+message GetChallengeResponse {
+  bytes nonce = 1;
+  int64 expires_at_unix_ms = 2;
+}
+
+message PutKeyTransferRequest {
+  string to_device_id = 1;
+  SealedEnvelope envelope = 2;
+}
+
+message PutKeyTransferResponse {}
+
+message GetKeyTransferRequest {}
+
+message GetKeyTransferResponse {
+  SealedEnvelope envelope = 1;
+}
+
+message IssueAuthorTicketRequest {}
+
+message IssueAuthorTicketResponse {
+  bytes ticket = 1;
+  int64 expires_at_unix_ms = 2;
+}
+
+message RefreshSessionResponse {
+  string session_token = 1;
+  int64 session_expires_at_unix_ms = 2;
+}
+
+message SetPushTokenRequest {
+  string token = 1;
+}
+
+message SetPushTokenResponse {}
+
+enum JoinRequestStatus {
+  JOIN_REQUEST_STATUS_UNSPECIFIED = 0;
+  JOIN_REQUEST_STATUS_PENDING = 1;
+  JOIN_REQUEST_STATUS_APPROVED = 2;
+  JOIN_REQUEST_STATUS_EXPIRED = 3;
+}
+
+message CreateJoinRequestRequest {
+  lockin.common.v1.Platform platform = 1;
+  bytes ed25519_public_key = 2;
+  bytes x25519_public_key = 3;
+  string display_name = 4;
+  // Ed25519 signature over "lockin-join-create-v1\0" || ed25519_public_key || x25519_public_key.
+  bytes key_proof = 5;
+}
+
+message CreateJoinRequestResponse {
+  string join_id = 1;
+  int64 expires_at_unix_ms = 2;
+}
+
+message ApproveJoinRequestRequest {
+  string join_id = 1;
+  // Expected Ed25519 public key read out-of-band from the QR code.
+  bytes expected_ed25519_public_key = 2;
+  // Sealed account key transfer envelope encrypted to the joining device.
+  SealedEnvelope key_transfer = 3;
+}
+
+message ApproveJoinRequestResponse {
+  RelayDevice device = 1;
+}
+
+message PollJoinRequestRequest {
+  string join_id = 1;
+  // Ed25519 signature over "lockin-join-poll-v1" || join_id proving key ownership.
+  bytes proof = 2;
+}
+
+message PollJoinRequestResponse {
+  JoinRequestStatus status = 1;
+  string device_id = 2;
+  string account_id = 3;
+  string session_token = 4;
+  int64 session_expires_at_unix_ms = 5;
+  SealedEnvelope key_transfer = 6;
+  string approver_device_id = 7;
+  bytes approver_ed25519_public_key = 8;
+  bytes approver_x25519_public_key = 9;
+}
+
+message MigrateSoloDeviceRequest {
+  string code = 1;
+  string display_name = 2;
+}
+
+message MigrateSoloDeviceResponse {
+  string device_id = 1;
+  string account_id = 2;
+  string session_token = 3;
+  int64 session_expires_at_unix_ms = 4;
+}
+
+message RenameDeviceRequest {
+  string display_name = 1;
+}
+
+message RenameDeviceResponse {
+  RelayDevice device = 1;
+}
+
+message SetRecoveryKeyRequest {
+  bytes recovery_ed25519_public_key = 1;
+  // Opaque AEAD blob encrypted under the recovery key holding account_id + account.key + key_epoch.
+  bytes wrapped_account_blob = 2;
+}
+
+message SetRecoveryKeyResponse {
+  int64 updated_at_unix_ms = 1;
+}
+
+message GetRecoveryStatusRequest {}
+
+message GetRecoveryStatusResponse {
+  bool configured = 1;
+  int64 updated_at_unix_ms = 2;
+  bytes recovery_ed25519_public_key = 3;
+}
+
+message GetRecoveryChallengeRequest {
+  bytes recovery_ed25519_public_key = 1;
+}
+
+message GetRecoveryChallengeResponse {
+  bytes nonce = 1;
+  int64 expires_at_unix_ms = 2;
+}
+
+message RecoverAccountRequest {
+  bytes recovery_ed25519_public_key = 1;
+  // Ed25519 signature over "lockin-recovery-challenge-v1\0" || recovery_ed25519_public_key || nonce using the recovery auth key.
+  bytes proof = 2;
+  lockin.common.v1.Platform platform = 3;
+  bytes ed25519_public_key = 4;
+  bytes x25519_public_key = 5;
+  string display_name = 6;
+  // Ed25519 signature over "lockin-recover-device-v1\0" || nonce || recovery_ed25519_public_key || ed25519_public_key || x25519_public_key using the device key.
+  bytes device_proof = 7;
+}
+
+message RecoverAccountResponse {
+  string device_id = 1;
+  string account_id = 2;
+  string session_token = 3;
+  int64 session_expires_at_unix_ms = 4;
+  bytes wrapped_account_blob = 5;
+}

@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package lockin.network.v1;
+
+import "lockin/network/v1/observation.proto";
+import "lockin/network/v1/policy.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "ClientProto";
+option java_package = "dev.lockin.proto.network.v1";
+
+// Which stored config the session imported. Unspecified means the producer
+// did not have that config, not a guess from the display name.
+enum TunnelProtocol {
+  TUNNEL_PROTOCOL_UNSPECIFIED = 0;
+  TUNNEL_PROTOCOL_WIREGUARD = 1;
+  TUNNEL_PROTOCOL_OPENVPN = 2;
+  TUNNEL_PROTOCOL_TOR = 3;
+}
+
+// One upstream the VPN screen can list without the WireGuard secrets.
+message TunnelSummary {
+  string id = 1;
+  string name = 2;
+  // host:port of the first hop. Empty when the tunnel has no peer.
+  string endpoint = 3;
+  bool active = 4;
+  repeated string hops = 5;
+  TunnelProtocol protocol = 6;
+}
+
+// What the VPN screen reads. Secrets stay in UpstreamTunnel on the bundle.
+message NetworkClientState {
+  repeated TunnelSummary tunnels = 1;
+  string active_id = 2;
+  NetworkHealth health = 3;
+  repeated string included_packages = 4;
+  repeated string excluded_packages = 5;
+  DomainAllow domain_allow = 6;
+  bool lan_bypass = 7;
+  OnDemandRules on_demand = 8;
+  bool lockdown = 9;
+  bool private_dns_degraded = 10;
+  UidByteCounts byte_counts = 11;
+  // The Lock-In VPN service holds the Android VPN slot and its tun is up.
+  bool service_running = 12;
+  // Why the service last stopped or refused to start. Empty after a clean start or stop.
+  string service_note = 13;
+  // The mode the user chose. Health can still report DNS-only while Private DNS is on.
+  NetworkMode configured_mode = 14;
+  // True when policy exceptions include the Pixel TailSocks package
+  // (io.github.bropines.tailscaled). This is not an official Tailscale VPN session.
+  bool tailsocks_excepted = 15;
+  // Distinct blocked requests recorded in the current VPN session log.
+  uint32 blocked_request_count = 16;
+  // Live Tor bootstrap/lifecycle token: stopped, bootstrapping:<pct>, ready, dormant, failed.
+  string tor_status = 17;
+  // Linux Coexist mode: Lock-In filters at Layer 1 and passes allowed traffic to another active VPN.
+  bool coexist_mode = 18;
+  // True when Coexist automatically fell back to nftables DNS Guard due to another VPN's kill-switch.
+  bool coexist_fallback_dns_guard = 19;
+  // Detected competing VPN interface when Coexist is active or available (e.g. wg0-mullvad, nordlynx).
+  string coexist_other_vpn_iface = 20;
+}

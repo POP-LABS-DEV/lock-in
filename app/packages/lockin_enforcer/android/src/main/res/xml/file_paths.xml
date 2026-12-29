@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- The install guide copies the bundled .xpi here before it shares it. -->
+    <cache-path
+        name="lockin_extension"
+        path="export/" />
+</paths>

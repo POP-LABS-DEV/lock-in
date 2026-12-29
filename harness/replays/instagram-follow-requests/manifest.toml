@@ -1,0 +1,4 @@
+id = "instagram-follow-requests"
+package = "com.instagram.android"
+device = "Pixel_11_Pro"
+note = "Instagram Follow requests screen (with Suggested for you rows) on Pixel 11 Pro"

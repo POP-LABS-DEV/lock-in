@@ -1,0 +1,14 @@
+[Unit]
+Description=Lock-In blind relay
+After=network-online.target
+
+[Service]
+Environment=LOCKIN_STATE_DIR=%h/.local/share/lockin
+Environment=LOCKIN_RELAY_ADDR=127.0.0.1:8790
+Environment=LOCKIN_ATTEST=off
+ExecStart=%h/.local/share/lockin/bin/lockin-relay
+Restart=on-failure
+UMask=0077
+
+[Install]
+WantedBy=default.target

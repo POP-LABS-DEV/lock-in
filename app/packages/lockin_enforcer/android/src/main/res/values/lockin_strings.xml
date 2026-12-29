@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lockin_accessibility_description">Lock-In watches which app is open so a rule can block it.</string>
+</resources>

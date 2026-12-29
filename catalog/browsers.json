@@ -1,0 +1,1084 @@
+{
+  "revision": "1",
+  "entries": [
+    {
+      "id": "firefox",
+      "displayName": "Firefox",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.firefox"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": true,
+      "notes": "Any AMO add-on since Firefox 120. Lock-In AMO listing is not published yet.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "firefox-beta",
+      "displayName": "Firefox Beta",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.firefox_beta"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": true,
+      "notes": "Same engine and store as Firefox.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "firefox-nightly",
+      "displayName": "Firefox Nightly",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.fenix"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_FILE_PROVIDER",
+      "verified": true,
+      "notes": "Signed unlisted AMO build bundled as asset. Install via FileProvider content URI.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "content://chrisalexanderpop.lockin.app.fileprovider/lockin_extension/lockin-firefox.xpi",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "fennec-fdroid",
+      "displayName": "Fennec F-Droid",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.fennec_fdroid"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Firefox rebuild. Uses AMO.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "iceraven",
+      "displayName": "Iceraven",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "io.github.forkmaintainers.iceraven"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Firefox fork. Uses AMO.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "tor-browser",
+      "displayName": "Tor Browser",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.torproject.torbrowser"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Firefox-based. Tor traffic never uses Lock-In DNS, so the netcore unresolved rule blocks it regardless.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "firefox-debug",
+      "displayName": "Firefox Debug",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.fenix.debug"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Debug build of Fenix. Uses AMO.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "firefox-nightly-nightly",
+      "displayName": "Firefox Nightly Nightly",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.fenix.nightly"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Second Nightly build id. Uses AMO.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "fennec",
+      "displayName": "Fennec",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.fennec"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Legacy pre-GeckoView Firefox for Android. Uses AMO.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "fennec-aurora",
+      "displayName": "Fennec Aurora",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.fennec_aurora"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Aurora channel build. Uses AMO.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "firefox-focus",
+      "displayName": "Firefox Focus",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.focus"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": false,
+      "notes": "Privacy browser. No extension support.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "firefox-focus-beta",
+      "displayName": "Firefox Focus Beta",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.focus.beta"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": false,
+      "notes": "Privacy browser. No extension support.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "firefox-focus-debug",
+      "displayName": "Firefox Focus Debug",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.focus.debug"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": false,
+      "notes": "Privacy browser. No extension support.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "firefox-focus-nightly",
+      "displayName": "Firefox Focus Nightly",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.focus.nightly"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": false,
+      "notes": "Privacy browser. No extension support.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "firefox-klar",
+      "displayName": "Firefox Klar",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.klar"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": false,
+      "notes": "Privacy browser. No extension support.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "firefox-reference-browser",
+      "displayName": "Firefox Reference Browser",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.reference.browser"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Mozilla's reference GeckoView build. Uses AMO.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "firefox-reference-browser-debug",
+      "displayName": "Firefox Reference Browser Debug",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.mozilla.reference.browser.debug"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Mozilla's reference GeckoView build. Uses AMO.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "tor-browser-alpha",
+      "displayName": "Tor Browser Alpha",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.torproject.torbrowser_alpha"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Firefox-based. Tor traffic never uses Lock-In DNS, so the netcore unresolved rule blocks it regardless.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "icecat",
+      "displayName": "GNU IceCat",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "org.gnu.icecat"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Firefox fork. Uses AMO.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "fennec-dos",
+      "displayName": "Fennec DOS",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "us.spotco.fennec_dos"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Firefox fork. Uses AMO.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "iode-firefox",
+      "displayName": "IODE Firefox",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "com.iode.firefox"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Firefox fork. Uses AMO.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "smart-cookie-web",
+      "displayName": "Smart Cookie Web",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "com.cookiejarapps.android.smartcookieweb"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Firefox fork. Uses AMO.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "qwant-liberty",
+      "displayName": "Qwant Liberty",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "com.qwant.liberty"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Firefox fork. Uses AMO.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET",
+      "installUrl": "https://addons.mozilla.org/android/addon/lock-in/",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "booleanExtra": "private_browsing_mode",
+        "notes": "Firefox honors this extra. Its own setting can still force a private tab when Lock-In asks for a normal one."
+      }
+    },
+    {
+      "id": "kiwi",
+      "displayName": "Kiwi Browser",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "com.kiwibrowser.browser"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_DEVELOPER_LOAD",
+      "verified": true,
+      "notes": "Chromium with Chrome Web Store support. Development ended in January 2025.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET"
+    },
+    {
+      "id": "edge",
+      "displayName": "Microsoft Edge",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "com.microsoft.emmx"
+      ],
+      "support": "EXTENSION_SUPPORT_CURATED",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Extension support on Android is a curated list. Lock-In must be accepted onto it.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET"
+    },
+    {
+      "id": "yandex",
+      "displayName": "Yandex Browser",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "com.yandex.browser"
+      ],
+      "support": "EXTENSION_SUPPORT_CURATED",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Some Chrome Web Store extensions work.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET"
+    },
+    {
+      "id": "lemur",
+      "displayName": "Lemur Browser",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "com.lemurbrowser.exts"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Chromium fork that advertises Chrome Web Store support.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET"
+    },
+    {
+      "id": "quetta",
+      "displayName": "Quetta Browser",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "net.quetta.browser"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Chromium fork that advertises Chrome Web Store support.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET"
+    },
+    {
+      "id": "mises",
+      "displayName": "Mises Browser",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "site.mises.browser"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Chromium fork that advertises Chrome Web Store support.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET"
+    },
+    {
+      "id": "samsung-internet",
+      "displayName": "Samsung Internet",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "com.sec.android.app.sbrowser"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": false,
+      "notes": "Only Samsung's own add-on list. Falls back to VPN plus screen watch."
+    },
+    {
+      "id": "chrome",
+      "displayName": "Chrome",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "com.android.chrome"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": true,
+      "notes": "No extensions on Android.",
+      "privateTab": {
+        "acceptedFromOtherApps": false,
+        "booleanExtra": "com.google.android.apps.chrome.EXTRA_OPEN_NEW_INCOGNITO_TAB",
+        "notes": "Chrome ignores this extra unless the sender is Chrome. The private switch stays off."
+      }
+    },
+    {
+      "id": "brave",
+      "displayName": "Brave",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "com.brave.browser"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": true,
+      "notes": "No extensions on Android."
+    },
+    {
+      "id": "vivaldi",
+      "displayName": "Vivaldi",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "com.vivaldi.browser"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": true,
+      "notes": "No extensions on Android."
+    },
+    {
+      "id": "duckduckgo",
+      "displayName": "DuckDuckGo",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "com.duckduckgo.mobile.android"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": true,
+      "notes": "No extensions."
+    },
+    {
+      "id": "opera",
+      "displayName": "Opera",
+      "platform": "PLATFORM_ANDROID",
+      "appIds": [
+        "com.opera.browser"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": false,
+      "notes": "No extensions on Android."
+    },
+    {
+      "id": "linux-firefox",
+      "displayName": "Firefox",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "firefox",
+        "firefox-esr",
+        "firefox-developer-edition",
+        "firefox-nightly",
+        "org.mozilla.firefox"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "verified": true,
+      "notes": "policies.json ExtensionSettings force-installs it and enables private browsing.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "argv": [
+          "firefox",
+          "--private-window",
+          "{url}"
+        ],
+        "notes": "Opens a private window."
+      }
+    },
+    {
+      "id": "linux-zen",
+      "displayName": "Zen Browser",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "zen",
+        "zen-browser",
+        "zen-bin",
+        "app.zen_browser.zen"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "verified": true,
+      "notes": "distribution/policies.json ExtensionSettings force-installs it.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "argv": [
+          "zen-browser",
+          "--private-window",
+          "{url}"
+        ],
+        "notes": "Opens a private window."
+      }
+    },
+    {
+      "id": "linux-librewolf",
+      "displayName": "LibreWolf",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "librewolf",
+        "io.gitlab.librewolf-community"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "verified": true,
+      "notes": "/etc/librewolf/policies/policies.json force-installs it.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "argv": [
+          "librewolf",
+          "--private-window",
+          "{url}"
+        ],
+        "notes": "Opens a private window."
+      }
+    },
+    {
+      "id": "linux-floorp",
+      "displayName": "Floorp",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "floorp",
+        "one.ablaze.floorp"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "verified": false,
+      "notes": "Firefox-based policies.json force-install.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "argv": [
+          "floorp",
+          "--private-window",
+          "{url}"
+        ],
+        "notes": "Opens a private window."
+      }
+    },
+    {
+      "id": "linux-waterfox",
+      "displayName": "Waterfox",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "waterfox",
+        "net.waterfox.waterfox"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "verified": false,
+      "notes": "Firefox-based policies.json force-install.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "argv": [
+          "waterfox",
+          "--private-window",
+          "{url}"
+        ],
+        "notes": "Opens a private window."
+      }
+    },
+    {
+      "id": "linux-chromium",
+      "displayName": "Chromium",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "chromium",
+        "chromium-browser",
+        "org.chromium.Chromium"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "verified": true,
+      "notes": "/etc/chromium/policies/managed/lockin.json ExtensionSettings force-installs it.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "argv": [
+          "chromium",
+          "--incognito",
+          "{url}"
+        ],
+        "notes": "Opens an incognito window."
+      }
+    },
+    {
+      "id": "linux-ungoogled-chromium",
+      "displayName": "Ungoogled Chromium",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "ungoogled-chromium",
+        "io.github.ungoogled_software.ungoogled_chromium"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "verified": false,
+      "notes": "Chromium managed policy + local CRX update URL.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "argv": [
+          "ungoogled-chromium",
+          "--incognito",
+          "{url}"
+        ],
+        "notes": "Opens an incognito window."
+      }
+    },
+    {
+      "id": "linux-chrome",
+      "displayName": "Google Chrome",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "google-chrome",
+        "google-chrome-stable",
+        "com.google.Chrome"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "verified": true,
+      "notes": "/etc/opt/chrome/policies/managed/lockin.json ExtensionSettings force-installs it.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "argv": [
+          "google-chrome-stable",
+          "--incognito",
+          "{url}"
+        ],
+        "notes": "Opens an incognito window."
+      }
+    },
+    {
+      "id": "linux-brave",
+      "displayName": "Brave",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "brave",
+        "brave-browser",
+        "com.brave.Browser"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "verified": true,
+      "notes": "/etc/brave/policies/managed/lockin.json ExtensionSettings force-installs it.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "argv": [
+          "brave",
+          "--incognito",
+          "{url}"
+        ],
+        "notes": "Opens an incognito window."
+      }
+    },
+    {
+      "id": "linux-vivaldi",
+      "displayName": "Vivaldi",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "vivaldi",
+        "vivaldi-stable",
+        "com.vivaldi.Vivaldi"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "verified": false,
+      "notes": "/etc/vivaldi/policies/managed/lockin.json managed policy.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "argv": [
+          "vivaldi-stable",
+          "--incognito",
+          "{url}"
+        ],
+        "notes": "Opens a private window."
+      }
+    },
+    {
+      "id": "linux-edge",
+      "displayName": "Microsoft Edge",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "microsoft-edge",
+        "microsoft-edge-stable",
+        "com.microsoft.Edge"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "verified": false,
+      "notes": "/etc/opt/edge/policies/managed/lockin.json managed policy.",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "argv": [
+          "microsoft-edge-stable",
+          "--inprivate",
+          "{url}"
+        ],
+        "notes": "Opens an InPrivate window."
+      }
+    },
+    {
+      "id": "linux-opera",
+      "displayName": "Opera",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "opera",
+        "com.opera.Opera"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "verified": false,
+      "notes": "Chromium-based browser; requires extension heartbeat."
+    },
+    {
+      "id": "linux-tor-browser",
+      "displayName": "Tor Browser",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "tor-browser",
+        "torbrowser",
+        "start-tor-browser",
+        "org.torproject.torbrowser-launcher"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": true,
+      "notes": "Bypasses host network and blocks native messaging; blocked when unmanaged browsers are blocked."
+    },
+    {
+      "id": "linux-mullvad-browser",
+      "displayName": "Mullvad Browser",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "mullvad-browser"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": true,
+      "notes": "Hardened anti-extension browser; blocked when extension enforcement is active."
+    },
+    {
+      "id": "linux-epiphany",
+      "displayName": "GNOME Web",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "epiphany",
+        "org.gnome.Epiphany"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": true,
+      "notes": "No WebExtension native messaging support."
+    },
+    {
+      "id": "linux-qutebrowser",
+      "displayName": "qutebrowser",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "qutebrowser",
+        "org.qutebrowser.qutebrowser"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": true,
+      "notes": "QtWebEngine browser without WebExtension native messaging."
+    },
+    {
+      "id": "linux-falkon",
+      "displayName": "Falkon",
+      "platform": "PLATFORM_LINUX",
+      "appIds": [
+        "falkon",
+        "org.kde.falkon"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": true,
+      "notes": "QtWebEngine browser without WebExtension native messaging."
+    },
+    {
+      "id": "macos-safari",
+      "displayName": "Safari",
+      "platform": "PLATFORM_MACOS",
+      "appIds": [
+        "com.apple.Safari",
+        "com.apple.safari"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": true,
+      "notes": "Safari Web Extension. Native messaging host is owned by the Mac daemon.",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING"
+    },
+    {
+      "id": "macos-chrome",
+      "displayName": "Google Chrome",
+      "platform": "PLATFORM_MACOS",
+      "appIds": [
+        "com.google.Chrome",
+        "com.google.chrome"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "verified": true,
+      "notes": "Managed Chrome policies can force-install the Lock-In extension. Native messaging host at /Library/Lock-In/bin/lockin-native-host-macos.",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "argv": [
+          "open",
+          "-a",
+          "Google Chrome",
+          "--args",
+          "--incognito",
+          "{url}"
+        ],
+        "notes": "Opens an incognito window."
+      }
+    },
+    {
+      "id": "macos-chromium",
+      "displayName": "Chromium",
+      "platform": "PLATFORM_MACOS",
+      "appIds": [
+        "org.chromium.Chromium"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "verified": false,
+      "notes": "Same native messaging host as Chrome.",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING"
+    },
+    {
+      "id": "macos-firefox",
+      "displayName": "Firefox",
+      "platform": "PLATFORM_MACOS",
+      "appIds": [
+        "org.mozilla.firefox"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "verified": false,
+      "notes": "Firefox Enterprise Policies can force-install the Lock-In add-on.",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING",
+      "privateTab": {
+        "acceptedFromOtherApps": true,
+        "argv": [
+          "open",
+          "-a",
+          "Firefox",
+          "--args",
+          "--private-window",
+          "{url}"
+        ],
+        "notes": "Opens a private window."
+      }
+    },
+    {
+      "id": "macos-brave",
+      "displayName": "Brave",
+      "platform": "PLATFORM_MACOS",
+      "appIds": [
+        "com.brave.Browser"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "verified": false,
+      "notes": "Chromium managed policies can force-install the Lock-In extension.",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING"
+    },
+    {
+      "id": "macos-edge",
+      "displayName": "Edge",
+      "platform": "PLATFORM_MACOS",
+      "appIds": [
+        "com.microsoft.edgemac"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_MANAGED_POLICY",
+      "verified": false,
+      "notes": "Same native messaging host as Chrome.",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING"
+    },
+    {
+      "id": "macos-arc",
+      "displayName": "Arc",
+      "platform": "PLATFORM_MACOS",
+      "appIds": [
+        "company.thebrowser.Browser"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Chromium-based. Extension install is user-driven until managed policies land.",
+      "transport": "EXTENSION_TRANSPORT_NATIVE_MESSAGING"
+    },
+    {
+      "id": "ios-safari",
+      "displayName": "Safari",
+      "platform": "PLATFORM_IOS",
+      "appIds": [
+        "com.apple.mobilesafari"
+      ],
+      "support": "EXTENSION_SUPPORT_FULL",
+      "install": "INSTALL_METHOD_STORE_LISTING",
+      "verified": false,
+      "notes": "Safari Web Extension on iOS. The extension target is owned by the iPhone enforcer.",
+      "transport": "EXTENSION_TRANSPORT_LOOPBACK_WEBSOCKET"
+    },
+    {
+      "id": "ios-chrome",
+      "displayName": "Chrome",
+      "platform": "PLATFORM_IOS",
+      "appIds": [
+        "com.google.chrome.ios"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": true,
+      "notes": "iOS Chrome cannot load the desktop Lock-In extension."
+    },
+    {
+      "id": "ios-firefox",
+      "displayName": "Firefox",
+      "platform": "PLATFORM_IOS",
+      "appIds": [
+        "org.mozilla.ios.Firefox"
+      ],
+      "support": "EXTENSION_SUPPORT_NONE",
+      "install": "INSTALL_METHOD_NOT_POSSIBLE",
+      "verified": true,
+      "notes": "iOS Firefox cannot load the desktop Lock-In extension."
+    }
+  ]
+}

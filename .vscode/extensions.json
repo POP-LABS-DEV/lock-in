@@ -1,0 +1,7 @@
+{
+  "recommendations": [
+    "jetbrains.kotlin",
+    "vscjava.vscode-gradle"
+  ],
+  "unwantedRecommendations": ["fwcd.kotlin"]
+}

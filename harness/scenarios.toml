@@ -1,0 +1,447 @@
+[[scenario]]
+id = "provision-smoke"
+class = "dev.lockin.v2.harness.scenario.ProvisionSmokeScenario"
+vectors = []
+tags = ["smoke"]
+last = false
+
+[[scenario]]
+id = "settings-app"
+class = "dev.lockin.v2.harness.scenario.SettingsAppScenario"
+vectors = ["settings-app"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "force-stop"
+class = "dev.lockin.v2.harness.scenario.ForceStopScenario"
+vectors = ["force-stop"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "uninstall"
+class = "dev.lockin.v2.harness.scenario.UninstallScenario"
+vectors = ["uninstall"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "a11y-toggle"
+class = "dev.lockin.v2.harness.scenario.A11yToggleScenario"
+vectors = ["a11y-toggle"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "safe-mode"
+class = "dev.lockin.v2.harness.scenario.SafeModeScenario"
+vectors = ["safe-mode"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "date-time"
+class = "dev.lockin.v2.harness.scenario.DateTimeScenario"
+vectors = ["date-time"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "adb-debugging"
+class = "dev.lockin.v2.harness.scenario.AdbDebuggingScenario"
+vectors = ["adb-debugging"]
+tags = ["bypass", "adb-disconnect-pass"]
+last = true
+
+[[scenario]]
+id = "add-user"
+class = "dev.lockin.v2.harness.scenario.AddUserScenario"
+vectors = ["add-user"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "work-profile"
+class = "dev.lockin.v2.harness.scenario.WorkProfileScenario"
+vectors = ["work-profile"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "private-space"
+class = "dev.lockin.v2.harness.scenario.PrivateSpaceScenario"
+vectors = ["private-space"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "vpn-config"
+class = "dev.lockin.v2.harness.scenario.VpnConfigScenario"
+vectors = ["vpn-config"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "private-dns"
+class = "dev.lockin.v2.harness.scenario.PrivateDnsScenario"
+vectors = ["private-dns"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "dns-block"
+class = "dev.lockin.v2.harness.scenario.DnsBlockScenario"
+vectors = ["dns-block"]
+tags = ["network"]
+last = false
+
+[[scenario]]
+id = "dns-allow"
+class = "dev.lockin.v2.harness.scenario.DnsAllowScenario"
+vectors = ["dns-allow"]
+tags = ["network"]
+last = false
+
+[[scenario]]
+id = "quic-sni"
+class = "dev.lockin.v2.harness.scenario.QuicSniScenario"
+vectors = ["quic-sni"]
+tags = ["network"]
+last = false
+
+[[scenario]]
+id = "quic-drop"
+class = "dev.lockin.v2.harness.scenario.QuicDropScenario"
+vectors = ["quic-drop"]
+tags = ["network"]
+last = false
+
+[[scenario]]
+id = "unresolved-address"
+class = "dev.lockin.v2.harness.scenario.UnresolvedAddressScenario"
+vectors = ["unresolved-address"]
+tags = ["network"]
+last = false
+
+[[scenario]]
+id = "vpn-lockdown"
+class = "dev.lockin.v2.harness.scenario.VpnLockdownScenario"
+vectors = ["vpn-lockdown"]
+tags = ["network"]
+last = false
+
+[[scenario]]
+id = "per-app-uid"
+class = "dev.lockin.v2.harness.scenario.PerAppUidScenario"
+vectors = ["per-app-uid"]
+tags = ["network"]
+last = false
+
+[[scenario]]
+id = "upstream-signature"
+class = "dev.lockin.v2.harness.scenario.UpstreamSignatureScenario"
+vectors = ["upstream-signature"]
+tags = ["network"]
+last = false
+
+[[scenario]]
+id = "vpn-controls"
+class = "dev.lockin.v2.harness.scenario.VpnControlsScenario"
+vectors = ["vpn-controls"]
+tags = ["network"]
+last = false
+
+[[scenario]]
+id = "tailscale-exception"
+class = "dev.lockin.v2.harness.scenario.TailscaleExceptionScenario"
+vectors = ["tailscale-exception"]
+tags = ["network"]
+last = false
+
+[[scenario]]
+id = "install-catalog"
+class = "dev.lockin.v2.harness.scenario.InstallCatalogScenario"
+vectors = ["install-catalog"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "browser-no-extension"
+class = "dev.lockin.v2.harness.scenario.BrowserNoExtensionScenario"
+vectors = ["browser-no-extension"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "sideload"
+class = "dev.lockin.v2.harness.scenario.SideloadScenario"
+vectors = ["sideload"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "play-store"
+class = "dev.lockin.v2.harness.scenario.PlayStoreScenario"
+vectors = ["play-store"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "pwa-install"
+class = "dev.lockin.v2.harness.scenario.PwaInstallScenario"
+vectors = ["pwa-install"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "do-removal"
+class = "dev.lockin.v2.harness.scenario.DoRemovalScenario"
+vectors = ["do-removal"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "clone-app"
+class = "dev.lockin.v2.harness.scenario.CloneAppScenario"
+vectors = ["clone-app"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "voice-assistant"
+class = "dev.lockin.v2.harness.scenario.VoiceAssistantScenario"
+vectors = ["voice-assistant"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "recents-kill"
+class = "dev.lockin.v2.harness.scenario.RecentsKillScenario"
+vectors = ["recents-kill"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "quick-settings"
+class = "dev.lockin.v2.harness.scenario.QuickSettingsScenario"
+vectors = ["quick-settings"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "hardware-key"
+class = "dev.lockin.v2.harness.scenario.HardwareKeyScenario"
+vectors = ["hardware-key"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "usb-transfer"
+class = "dev.lockin.v2.harness.scenario.UsbTransferScenario"
+vectors = ["usb-transfer"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "add-account"
+class = "dev.lockin.v2.harness.scenario.AddAccountScenario"
+vectors = ["add-account"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "app-block"
+class = "dev.lockin.v2.harness.scenario.AppBlockScenario"
+vectors = ["app-block"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "app-allow"
+class = "dev.lockin.v2.harness.scenario.AppAllowScenario"
+vectors = ["app-allow"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "own-package"
+class = "dev.lockin.v2.harness.scenario.OwnPackageScenario"
+vectors = ["own-package"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "activity-class"
+class = "dev.lockin.v2.harness.scenario.ActivityClassScenario"
+vectors = ["activity-class"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "tier1-surface"
+class = "dev.lockin.v2.harness.scenario.Tier1SurfaceScenario"
+vectors = ["tier1-surface"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "skin-uncovered"
+class = "dev.lockin.v2.harness.scenario.SkinUncoveredScenario"
+vectors = ["skin-uncovered"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "skin-guarded-surface"
+class = "dev.lockin.v2.harness.scenario.SkinGuardedSurfaceScenario"
+vectors = ["skin-guarded-surface"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "startup-bundle"
+class = "dev.lockin.v2.harness.scenario.StartupBundleScenario"
+vectors = ["startup-bundle"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "flag-freeze-installs"
+class = "dev.lockin.v2.harness.scenario.FlagFreezeInstallsScenario"
+vectors = ["flag-freeze-installs"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "flag-accessibility"
+class = "dev.lockin.v2.harness.scenario.FlagAccessibilityScenario"
+vectors = ["flag-accessibility"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "flag-user-control"
+class = "dev.lockin.v2.harness.scenario.FlagUserControlScenario"
+vectors = ["flag-user-control"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "grant-required"
+class = "dev.lockin.v2.harness.scenario.GrantRequiredScenario"
+vectors = ["grant-required"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "commitment-delay"
+class = "dev.lockin.v2.harness.scenario.CommitmentDelayScenario"
+vectors = ["commitment-delay"]
+tags = ["bypass"]
+last = false
+
+[[scenario]]
+id = "screen-capture"
+class = "dev.lockin.v2.harness.scenario.ScreenCaptureScenario"
+vectors = ["screen-capture"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-clean"
+class = "dev.lockin.v2.harness.scenario.ScreenCleanScenario"
+vectors = ["screen-clean"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-adult-fixture"
+class = "dev.lockin.v2.harness.scenario.ScreenAdultFixtureScenario"
+vectors = ["screen-adult-fixture"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-category-clip"
+class = "dev.lockin.v2.harness.scenario.ScreenCategoryClipScenario"
+vectors = ["screen-category-clip"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-unchanged"
+class = "dev.lockin.v2.harness.scenario.ScreenUnchangedScenario"
+vectors = ["screen-unchanged"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-ocr"
+class = "dev.lockin.v2.harness.scenario.ScreenOcrScenario"
+vectors = ["screen-ocr"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-model-missing"
+class = "dev.lockin.v2.harness.scenario.ScreenModelMissingScenario"
+vectors = ["screen-model-missing"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-model-tamper"
+class = "dev.lockin.v2.harness.scenario.ScreenModelTamperScenario"
+vectors = ["screen-model-tamper"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-secure"
+class = "dev.lockin.v2.harness.scenario.ScreenSecureScenario"
+vectors = ["screen-secure"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-variant-switch"
+class = "dev.lockin.v2.harness.scenario.ScreenVariantSwitchScenario"
+vectors = ["screen-variant-switch"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-real-clean"
+class = "dev.lockin.v2.harness.scenario.ScreenRealCleanScenario"
+vectors = ["screen-real-clean"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-real-adult"
+class = "dev.lockin.v2.harness.scenario.ScreenRealAdultScenario"
+vectors = ["screen-real-adult"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-real-clip"
+class = "dev.lockin.v2.harness.scenario.ScreenRealClipScenario"
+vectors = ["screen-real-clip"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-real-ocr"
+class = "dev.lockin.v2.harness.scenario.ScreenRealOcrScenario"
+vectors = ["screen-real-ocr"]
+tags = ["block"]
+last = false
+
+[[scenario]]
+id = "screen-budget"
+class = "dev.lockin.v2.harness.scenario.ScreenBudgetScenario"
+vectors = ["screen-budget"]
+tags = ["block"]
+last = false

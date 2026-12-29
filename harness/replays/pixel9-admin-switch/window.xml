@@ -1,0 +1,6 @@
+<hierarchy activity="com.android.settings.Settings$DeviceAdminSettingsActivity">
+  <node text="Localizator" resource-id="android:id/title" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="" resource-id="com.android.settings:id/switchWidget" class="android.widget.Switch" package="com.android.settings" content-desc="" focused="false" />
+  <node text="Lock-In" resource-id="android:id/title" class="android.widget.TextView" package="com.android.settings" content-desc="" focused="false" />
+  <node text="" resource-id="com.android.settings:id/switchWidget" class="android.widget.Switch" package="com.android.settings" content-desc="" focused="false" />
+</hierarchy>

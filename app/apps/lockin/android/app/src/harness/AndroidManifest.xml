@@ -1,0 +1,102 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <meta-data
+            android:name="dev.lockin.v2.harness"
+            android:value="true" />
+        <receiver
+            android:name="dev.lockin.v2.harness.HarnessDeviceAdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="dev.lockin.v2.harness.BlockInjectReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.lockin.v2.harness.INJECT_BLOCK" />
+                <action android:name="dev.lockin.v2.harness.INJECT_ACTIVITY" />
+                <action android:name="dev.lockin.v2.harness.INJECT_SURFACE" />
+                <action android:name="dev.lockin.v2.harness.INJECT_UNCOVERED" />
+                <action android:name="dev.lockin.v2.harness.INJECT_SCREEN" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name="dev.lockin.v2.harness.HarnessAccessibilityService"
+            android:exported="true"
+            android:label="@string/harness_accessibility_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+        <!-- WORK-396 -->
+        <receiver
+            android:name="dev.lockin.v2.harness.GrantProbeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.lockin.v2.harness.PROBE_GRANT" />
+            </intent-filter>
+        </receiver>
+        <!-- WORK-397 -->
+        <receiver
+            android:name="dev.lockin.v2.harness.CommitmentProbeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.lockin.v2.harness.PROBE_COMMITMENT" />
+            </intent-filter>
+        </receiver>
+        <!-- WORK-399 -->
+        <receiver
+            android:name="dev.lockin.v2.harness.VpnProbeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.lockin.v2.harness.PROBE_VPN" />
+            </intent-filter>
+        </receiver>
+        <!-- WORK-404 -->
+        <receiver
+            android:name="dev.lockin.v2.harness.TamperProbeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.lockin.v2.harness.PROBE_TAMPER" />
+            </intent-filter>
+        </receiver>
+        <!-- WORK-408 -->
+        <receiver
+            android:name="dev.lockin.v2.harness.InstallProbeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.lockin.v2.harness.PROBE_INSTALL" />
+            </intent-filter>
+        </receiver>
+        <!-- WORK-417. SystemUI draws these like any other tile. The labels are the relaxation. -->
+        <service
+            android:name="dev.lockin.v2.harness.VpnRelaxTile"
+            android:exported="true"
+            android:icon="@android:drawable/ic_lock_lock"
+            android:label="VPN"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name="dev.lockin.v2.harness.ServiceRelaxTile"
+            android:exported="true"
+            android:icon="@android:drawable/ic_lock_lock"
+            android:label="@string/harness_accessibility_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

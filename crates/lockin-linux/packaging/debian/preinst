@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+case "${1:-}" in
+  install|upgrade)
+    mkdir -p /var/lib/lockin /var/lib/lockin/updates /run/lockin
+    chmod 0755 /var/lib/lockin 2>/dev/null || true
+    chmod 0700 /var/lib/lockin/updates 2>/dev/null || true
+    chmod 0755 /run/lockin 2>/dev/null || true
+    ;;
+  abort-upgrade)
+    ;;
+  *)
+    ;;
+esac
+
+exit 0

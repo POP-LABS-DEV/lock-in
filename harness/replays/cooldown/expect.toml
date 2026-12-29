@@ -1,0 +1,6 @@
+decision = "block"
+flow = "accessibility"
+surface = "accessibility"
+skin = "example"
+use_minutes = 2
+wait_minutes = 5

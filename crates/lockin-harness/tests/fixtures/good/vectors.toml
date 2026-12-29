@@ -1,0 +1,20 @@
+[[vector]]
+id = "settings"
+tamper_kinds = ["TAMPER_KIND_SETTINGS_SURFACE"]
+status = "covered"
+scenarios = ["settings"]
+reason = ""
+
+[[vector]]
+id = "force"
+tamper_kinds = ["TAMPER_KIND_FORCE_STOP"]
+status = "pending"
+scenarios = []
+reason = ""
+
+[[vector]]
+id = "by-hand"
+tamper_kinds = []
+status = "manual"
+scenarios = []
+reason = "needs a person on the device"

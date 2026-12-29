@@ -1,0 +1,474 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing git tag to build (e.g. v2.0.1)'
+        required: true
+        type: string
+      draft:
+        description: 'Publish as a draft release'
+        required: false
+        default: false
+        type: boolean
+      notes:
+        description: 'Release notes'
+        required: false
+        default: ''
+        type: string
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify-tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.ver.outputs.version }}
+      version_code: ${{ steps.ver.outputs.version_code }}
+      notes: ${{ steps.meta.outputs.notes }}
+      draft: ${{ steps.meta.outputs.draft }}
+    steps:
+      - name: Determine tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          INPUT_DRAFT: ${{ github.event.inputs.draft }}
+          INPUT_NOTES: ${{ github.event.inputs.notes }}
+        run: |
+          TAG="${INPUT_TAG:-$GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid release tag: $TAG (expected vX.Y.Z)" >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "draft=${INPUT_DRAFT:-false}" >> "$GITHUB_OUTPUT"
+          NOTES_VAL="${INPUT_NOTES:-Lock-In $TAG}"
+          {
+            echo "notes<<EOF_NOTES"
+            echo "$NOTES_VAL"
+            echo "EOF_NOTES"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+          fetch-depth: 0
+
+      - name: Verify monorepo versions match tag
+        id: ver
+        run: |
+          python3 scripts/release-version.py --check --expect-tag "${{ steps.meta.outputs.tag }}"
+          FULL="$(python3 scripts/release-version.py --print-current)"
+          echo "version=${FULL%%+*}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${FULL##*+}" >> "$GITHUB_OUTPUT"
+
+      - name: Check release public key is configured
+        run: |
+          PUB="$(grep -v '^[[:space:]]*#' catalog/release-pubkey.txt | tr -d '[:space:]')"
+          if [[ ${#PUB} -ne 64 ]]; then
+            echo "catalog/release-pubkey.txt must contain a 64-hex Ed25519 public key" >&2
+            exit 1
+          fi
+
+  build-android:
+    needs: verify-tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.verify-tag.outputs.tag }}
+
+      - name: Read version
+        id: ver
+        run: |
+          FULL="$(python3 scripts/release-version.py --print-current)"
+          echo "version=${FULL%%+*}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${FULL##*+}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+
+      - name: Install Android NDK 28.2.13676358
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "ndk;28.2.13676358" "platforms;android-36" "build-tools;35.0.0"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - name: Install Rust toolchain & cargo-ndk
+        run: |
+          rustup show active-toolchain
+          cargo install cargo-ndk --locked
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+
+      - name: Install protoc, buf, pnpm, and just
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq protobuf-compiler
+          BUF_SHA=154ea883ce098eac4fa106ff9ee4e4964bb97f809dd8ec9c34a432b466ce1494
+          curl --proto '=https' --tlsv1.2 -sSfL \
+            "https://github.com/bufbuild/buf/releases/download/v1.50.0/buf-Linux-x86_64" \
+            -o /tmp/buf
+          echo "${BUF_SHA}  /tmp/buf" | sha256sum -c
+          sudo install -m 755 /tmp/buf /usr/local/bin/buf
+          JUST_VERSION=1.60.0
+          JUST_SHA=c8f0c3c43a4ad4061857a491dce23427f2828f24cff2ebb6dd8d8024ba79a131
+          curl --proto '=https' --tlsv1.2 -sSfL \
+            "https://github.com/casey/just/releases/download/${JUST_VERSION}/just-${JUST_VERSION}-x86_64-unknown-linux-musl.tar.gz" \
+            -o /tmp/just.tar.gz
+          echo "${JUST_SHA}  /tmp/just.tar.gz" | sha256sum -c
+          mkdir -p "$HOME/.local/bin"
+          tar -xzf /tmp/just.tar.gz -C "$HOME/.local/bin" just
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+          npm install -g pnpm@12
+          dart pub global activate protoc_plugin
+
+      - name: Decode Android signing keystore
+        env:
+          LOCKIN_KEYSTORE_BASE64: ${{ secrets.LOCKIN_KEYSTORE_BASE64 }}
+        run: |
+          if [[ -z "$LOCKIN_KEYSTORE_BASE64" ]]; then
+            echo "LOCKIN_KEYSTORE_BASE64 secret is required for signed releases" >&2
+            exit 1
+          fi
+          printf '%s' "$LOCKIN_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/lockin-release.keystore"
+          chmod 600 "$RUNNER_TEMP/lockin-release.keystore"
+          echo "LOCKIN_KEYSTORE_PATH=$RUNNER_TEMP/lockin-release.keystore" >> "$GITHUB_ENV"
+
+      - name: Hydrate Flutter packages
+        run: (cd app && flutter pub get)
+
+      - name: Build signed Android phone & Wear OS release APKs
+        env:
+          LOCKIN_KEYSTORE_PASSWORD: ${{ secrets.LOCKIN_KEYSTORE_PASSWORD }}
+          LOCKIN_KEY_ALIAS: ${{ secrets.LOCKIN_KEY_ALIAS }}
+          LOCKIN_KEY_PASSWORD: ${{ secrets.LOCKIN_KEY_PASSWORD }}
+          LOCKIN_UPDATE_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || 'Chris-Alexander-Pop/lock-in-releases' }}
+          LOCKIN_UPDATE_TOKEN: ${{ secrets.LOCKIN_UPDATE_TOKEN }}
+        run: |
+          just app release
+          (cd app/apps/lockin/android && ./gradlew --console=plain :wear:assembleRelease)
+          mkdir -p dist/android
+          cp app/apps/lockin/build/app/outputs/flutter-apk/app-prod-release.apk \
+            "dist/android/lockin-android-${{ steps.ver.outputs.version }}.apk"
+          cp app/apps/lockin/build/wear/outputs/apk/release/wear-release.apk \
+            "dist/android/lockin-wear-${{ steps.ver.outputs.version }}.apk"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-android
+          path: dist/android/*.apk
+          retention-days: 7
+
+  build-linux-arch:
+    needs: verify-tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install Arch build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed \
+            base-devel git curl unzip xz python nodejs pnpm \
+            gtk3 gtk4 gtk4-layer-shell wayland wayland-protocols pkgconf \
+            clang cmake ninja rustup nftables iproute2 libnotify
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.verify-tag.outputs.tag }}
+
+      - name: Install Rust 1.99 & Flutter 3.47.7
+        run: |
+          useradd -m builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          su - builder -c "rustup toolchain install 1.99 --profile minimal && rustup default 1.99"
+          FLUTTER_SHA=af7455f540df951184c7953fbe3cf884766e7541dacf8571f9f582db03dd6230
+          curl --proto '=https' --tlsv1.2 -sSfL \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.47.7-stable.tar.xz" \
+            -o /tmp/flutter.tar.xz
+          echo "${FLUTTER_SHA}  /tmp/flutter.tar.xz" | sha256sum -c
+          su - builder -c "tar -xJ -C /home/builder -f /tmp/flutter.tar.xz"
+
+      - name: Optional Chromium CRX signing key
+        env:
+          LOCKIN_CRX_PEM_BASE64: ${{ secrets.LOCKIN_CRX_PEM_BASE64 }}
+        run: |
+          if [[ -n "$LOCKIN_CRX_PEM_BASE64" ]]; then
+            printf '%s' "$LOCKIN_CRX_PEM_BASE64" | base64 -d > extensions/.local-crx.pem
+            chown builder:builder extensions/.local-crx.pem
+            chmod 600 extensions/.local-crx.pem
+          fi
+
+      - name: Build Arch Linux package via makepkg
+        env:
+          LOCKIN_UPDATE_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || 'Chris-Alexander-Pop/lock-in-releases' }}
+          LOCKIN_UPDATE_TOKEN: ${{ secrets.LOCKIN_UPDATE_TOKEN }}
+        run: |
+          su -w LOCKIN_UPDATE_REPO,LOCKIN_UPDATE_TOKEN,GITHUB_WORKSPACE - builder -c '
+            set -euo pipefail
+            export PATH="/home/builder/.cargo/bin:/home/builder/flutter/bin:$PATH"
+            cd "$GITHUB_WORKSPACE"
+            (cd app && flutter pub get)
+            (cd extensions && pnpm install --frozen-lockfile --ignore-scripts)
+            stage=$(mktemp -d)
+            cp crates/lockin-linux/packaging/PKGBUILD "$stage/PKGBUILD"
+            cp crates/lockin-linux/packaging/lockin-v2.install "$stage/lockin-v2.install"
+            (cd "$stage" && LOCKIN_SRC="$GITHUB_WORKSPACE" makepkg -sf --noconfirm)
+            mkdir -p "$GITHUB_WORKSPACE/dist/linux"
+            cp "$stage"/*.pkg.tar.zst "$GITHUB_WORKSPACE/dist/linux/"
+          '
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-linux-arch
+          path: dist/linux/*.pkg.tar.zst
+          retention-days: 7
+
+  build-linux-deb:
+    needs: verify-tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    container:
+      image: ubuntu:24.04
+    steps:
+      - name: Install Debian/Ubuntu build dependencies
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            build-essential ca-certificates git curl unzip xz-utils python3 nodejs npm \
+            libgtk-3-dev libgtk-4-dev libgtk4-layer-shell-dev \
+            libwayland-dev wayland-protocols pkg-config \
+            clang cmake ninja-build dpkg-dev nftables iproute2 libnotify-bin
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.verify-tag.outputs.tag }}
+
+      - name: Install Rust 1.99, pnpm 12 & Flutter 3.47.7
+        run: |
+          RUSTUP_SHA=dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13
+          curl --proto '=https' --tlsv1.2 -sSfL \
+            "https://static.rust-lang.org/rustup/archive/1.29.4/x86_64-unknown-linux-gnu/rustup-init" \
+            -o /tmp/rustup-init
+          echo "${RUSTUP_SHA}  /tmp/rustup-init" | sha256sum -c
+          chmod +x /tmp/rustup-init
+          /tmp/rustup-init -y --default-toolchain 1.99 --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          npm install -g pnpm@12
+          FLUTTER_SHA=af7455f540df951184c7953fbe3cf884766e7541dacf8571f9f582db03dd6230
+          curl --proto '=https' --tlsv1.2 -sSfL \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.47.7-stable.tar.xz" \
+            -o /tmp/flutter.tar.xz
+          echo "${FLUTTER_SHA}  /tmp/flutter.tar.xz" | sha256sum -c
+          tar -xJ -C /opt -f /tmp/flutter.tar.xz
+          git config --global --add safe.directory /opt/flutter
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          echo "/opt/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Optional Chromium CRX signing key
+        env:
+          LOCKIN_CRX_PEM_BASE64: ${{ secrets.LOCKIN_CRX_PEM_BASE64 }}
+        run: |
+          if [[ -n "$LOCKIN_CRX_PEM_BASE64" ]]; then
+            printf '%s' "$LOCKIN_CRX_PEM_BASE64" | base64 -d > extensions/.local-crx.pem
+            chmod 600 extensions/.local-crx.pem
+          fi
+
+      - name: Build Debian/Ubuntu .deb package
+        env:
+          LOCKIN_UPDATE_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || 'Chris-Alexander-Pop/lock-in-releases' }}
+          LOCKIN_UPDATE_TOKEN: ${{ secrets.LOCKIN_UPDATE_TOKEN }}
+        run: |
+          (cd app && flutter pub get)
+          (cd extensions && pnpm install --frozen-lockfile --ignore-scripts)
+          crates/lockin-linux/packaging/debian/build-deb.sh --out-dir dist/linux
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-linux-deb
+          path: dist/linux/*.deb
+          retention-days: 7
+
+  build-linux-rpm:
+    needs: verify-tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    container:
+      image: fedora:41
+    steps:
+      - name: Install Fedora RPM build dependencies
+        run: |
+          dnf install -y \
+            gcc gcc-c++ make pkgconf-pkg-config git curl unzip xz python3 nodejs npm \
+            gtk3-devel gtk4-devel gtk4-layer-shell-devel wayland-devel wayland-protocols-devel \
+            clang cmake ninja-build rpm-build nftables iproute libnotify
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.verify-tag.outputs.tag }}
+
+      - name: Install Rust 1.99, pnpm 12 & Flutter 3.47.7
+        run: |
+          RUSTUP_SHA=dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13
+          curl --proto '=https' --tlsv1.2 -sSfL \
+            "https://static.rust-lang.org/rustup/archive/1.29.4/x86_64-unknown-linux-gnu/rustup-init" \
+            -o /tmp/rustup-init
+          echo "${RUSTUP_SHA}  /tmp/rustup-init" | sha256sum -c
+          chmod +x /tmp/rustup-init
+          /tmp/rustup-init -y --default-toolchain 1.99 --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          npm install -g pnpm@12
+          FLUTTER_SHA=af7455f540df951184c7953fbe3cf884766e7541dacf8571f9f582db03dd6230
+          curl --proto '=https' --tlsv1.2 -sSfL \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.47.7-stable.tar.xz" \
+            -o /tmp/flutter.tar.xz
+          echo "${FLUTTER_SHA}  /tmp/flutter.tar.xz" | sha256sum -c
+          tar -xJ -C /opt -f /tmp/flutter.tar.xz
+          git config --global --add safe.directory /opt/flutter
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          echo "/opt/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Optional Chromium CRX signing key
+        env:
+          LOCKIN_CRX_PEM_BASE64: ${{ secrets.LOCKIN_CRX_PEM_BASE64 }}
+        run: |
+          if [[ -n "$LOCKIN_CRX_PEM_BASE64" ]]; then
+            printf '%s' "$LOCKIN_CRX_PEM_BASE64" | base64 -d > extensions/.local-crx.pem
+            chmod 600 extensions/.local-crx.pem
+          fi
+
+      - name: Build Fedora .rpm package
+        env:
+          LOCKIN_UPDATE_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || 'Chris-Alexander-Pop/lock-in-releases' }}
+          LOCKIN_UPDATE_TOKEN: ${{ secrets.LOCKIN_UPDATE_TOKEN }}
+        run: |
+          (cd app && flutter pub get)
+          (cd extensions && pnpm install --frozen-lockfile --ignore-scripts)
+          crates/lockin-linux/packaging/rpm/build-rpm.sh --out-dir dist/linux
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-linux-rpm
+          path: dist/linux/*.rpm
+          retention-days: 7
+
+  publish:
+    needs: [verify-tag, build-android, build-linux-arch, build-linux-deb, build-linux-rpm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.verify-tag.outputs.tag }}
+
+      - name: Read version
+        id: ver
+        run: |
+          FULL="$(python3 scripts/release-version.py --print-current)"
+          echo "version=${FULL%%+*}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${FULL##*+}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-android
+          path: dist/publish
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-linux-arch
+          path: dist/publish
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-linux-deb
+          path: dist/publish
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-linux-rpm
+          path: dist/publish
+
+      - name: Sign release.json & generate SHA256SUMS
+        env:
+          LOCKIN_RELEASE_SIGNING_KEY: ${{ secrets.LOCKIN_RELEASE_SIGNING_KEY }}
+          RELEASE_NOTES: ${{ needs.verify-tag.outputs.notes }}
+        run: |
+          VER="${{ steps.ver.outputs.version }}"
+          CODE="${{ steps.ver.outputs.version_code }}"
+          shopt -s nullglob
+          debs=(dist/publish/lockin-v2_*.deb)
+          rpms=(dist/publish/lockin-v2-*.rpm)
+          if (( ${#debs[@]} != 1 )); then
+            echo "Expected exactly 1 .deb in dist/publish, found ${#debs[@]}" >&2
+            exit 1
+          fi
+          if (( ${#rpms[@]} != 1 )); then
+            echo "Expected exactly 1 .rpm in dist/publish, found ${#rpms[@]}" >&2
+            exit 1
+          fi
+          python3 scripts/release-manifest.py \
+            --out-dir dist/publish \
+            --version "$VER" \
+            --version-code "$CODE" \
+            --notes "$RELEASE_NOTES" \
+            --android-apk "dist/publish/lockin-android-${VER}.apk" \
+            --wear-apk "dist/publish/lockin-wear-${VER}.apk" \
+            --linux-arch "dist/publish/lockin-v2-${VER}-1-x86_64.pkg.tar.zst" \
+            --linux-deb "${debs[0]}" \
+            --linux-rpm "${rpms[0]}" \
+            --key-env LOCKIN_RELEASE_SIGNING_KEY
+
+      - name: Publish GitHub Release to lock-in-releases
+        env:
+          GH_TOKEN: ${{ secrets.LOCKIN_RELEASES_PUSH_TOKEN }}
+          TARGET_REPO: ${{ vars.LOCKIN_UPDATE_REPO || secrets.LOCKIN_UPDATE_REPO || 'Chris-Alexander-Pop/lock-in-releases' }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          RELEASE_NOTES: ${{ needs.verify-tag.outputs.notes }}
+          IS_DRAFT: ${{ needs.verify-tag.outputs.draft }}
+        run: |
+          DRAFT_FLAG=""
+          if [[ "$IS_DRAFT" == "true" ]]; then
+            DRAFT_FLAG="--draft"
+          fi
+          gh release create "$TAG" \
+            --repo "$TARGET_REPO" \
+            --title "Lock-In $TAG" \
+            --notes "$RELEASE_NOTES" \
+            $DRAFT_FLAG \
+            dist/publish/lockin-android-*.apk \
+            dist/publish/lockin-wear-*.apk \
+            dist/publish/lockin-v2-*.pkg.tar.zst \
+            dist/publish/lockin-v2_*.deb \
+            dist/publish/lockin-v2-*.rpm \
+            dist/publish/release.json \
+            dist/publish/release.json.sig \
+            dist/publish/SHA256SUMS

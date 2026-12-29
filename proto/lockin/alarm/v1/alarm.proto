@@ -1,0 +1,123 @@
+syntax = "proto3";
+
+package lockin.alarm.v1;
+
+import "lockin/common/v1/effect.proto";
+import "lockin/common/v1/time.proto";
+import "lockin/extension/v1/selector.proto";
+import "lockin/policy/v1/gate.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "AlarmProto";
+option java_package = "dev.lockin.proto.alarm.v1";
+
+// Rings on an interval. A met stop gate disarms it until that gate clears.
+// Snooze is not a stop. Missing the gate means it rings again when the interval elapses.
+// The decider never sets armed. The caller does, and clears last_fired_unix_ms for a new episode.
+// require and quiet_while hold the ring without disarming and without clearing last_fired.
+message AlarmPlan {
+  string id = 1 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  // Milliseconds between rings. Must be positive. 300000 is five minutes.
+  int64 interval_ms = 2 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_LOWER];
+  // Local window when a ring is allowed. Unset means any time.
+  // The decider takes the same UTC offset EvalContext uses for other schedules.
+  lockin.common.v1.WeeklyWindow active_window = 3 [(lockin.common.v1.effect) = EFFECT_SCHEDULE];
+  // Same gate tree a flow uses. An app open, a signal, a schedule, a quota, or a profile
+  // is an ordinary gate. This package does not special-case any of them.
+  // Unset does not count as met, so the alarm keeps ringing until the caller disarms it.
+  // A met stop disarms. A schedule or profile clears on a clock edge and starts a new episode.
+  lockin.policy.v1.Gate stop = 4 [(lockin.common.v1.effect) = EFFECT_INVERTED_GATE];
+  // Sound and copy. The enforcer plays it. This is not a widget.
+  AlarmRing ring = 5 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  // Extra requirement before a ring. Unset means no extra requirement.
+  // A signal or a quota that does not pass stays silent and does not schedule a clock.
+  lockin.policy.v1.Gate require = 6 [(lockin.common.v1.effect) = EFFECT_GATE_NODE];
+  // Apps that keep this alarm quiet while one of them is in front. Empty means no app silence.
+  // A match stays silent and does not disarm. An empty foreground matches nothing.
+  repeated lockin.extension.v1.SelectorRef quiet_while = 7 [(lockin.common.v1.effect) = EFFECT_SET_GROWTH_LOOSER];
+  // Unset means on, so a plan saved before this field keeps ringing.
+  // Explicit false does not ring and does not schedule a clock.
+  optional bool enabled = 8 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_TRUE];
+}
+
+message AlarmRing {
+  // Audio selection is barrier-protected while active so a silent tone cannot bypass an alarm.
+  string sound_id = 1 [(lockin.common.v1.effect) = EFFECT_UNORDERED];
+  string title = 2 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  string body = 3 [(lockin.common.v1.effect) = EFFECT_NEUTRAL];
+  // 0 means full, so a plan saved before this field stays loud.
+  // 1 to 100 is the percent the enforcer plays. Lowering volume is edit-gated while active.
+  uint32 volume_percent = 4 [(lockin.common.v1.effect) = EFFECT_TIGHTER_WHEN_HIGHER];
+}
+
+// Plans the editor saved. Each plan is decided on its own.
+message AlarmPlans {
+  repeated AlarmPlan plans = 1;
+}
+
+// Runtime for one plan. Passed into the decider. Not fields on EvalContext.
+message AlarmState {
+  // Plan this state belongs to. The decider copies the plan id when this is empty.
+  string plan_id = 1;
+  bool armed = 2;
+  // 0 means this arming has not fired.
+  int64 last_fired_unix_ms = 3;
+  // Set by an unlock-gated disarm. A disarmed plan rings nothing and schedules
+  // nothing, and it stays disarmed until the plan is saved again from the editor.
+  // A met stop gate, a require, or a quiet hold does not set this.
+  bool disarmed = 4;
+}
+
+message AlarmStates {
+  repeated AlarmState states = 1;
+}
+
+enum AlarmOutcome {
+  ALARM_OUTCOME_UNSPECIFIED = 0;
+  // The stop condition passed. The returned state is disarmed.
+  ALARM_OUTCOME_STOP = 1;
+  // Outside the active window. Nothing rings.
+  // next_fire_unix_ms is the next time a ring would be allowed.
+  ALARM_OUTCOME_SILENT = 2;
+  // Armed, inside the window, and due. last_fired_unix_ms becomes now.
+  ALARM_OUTCOME_FIRE = 3;
+  // Not ringing. next_fire_unix_ms is the next due ring, or 0 when nothing should be scheduled.
+  ALARM_OUTCOME_WAIT = 4;
+}
+
+message AlarmDecision {
+  AlarmOutcome outcome = 1;
+  AlarmState state = 2;
+  // When the enforcer should evaluate again. 0 means do not schedule.
+  // Play the ring only for ALARM_OUTCOME_FIRE. Reaching this timestamp is not itself a ring.
+  int64 next_fire_unix_ms = 3;
+  // Copied from the plan on ALARM_OUTCOME_FIRE only.
+  AlarmRing ring = 4;
+}
+
+// Scheduler runtime. Not part of EvalContext and not a field on the bundle.
+// registered_ids are the clocks last handed to the registrar.
+message AlarmRuntime {
+  repeated AlarmState states = 1;
+  repeated string registered_ids = 2;
+}
+
+// One clock. audible is setAlarmClock. A quiet stop re-check is not audible.
+message AlarmClock {
+  string plan_id = 1;
+  int64 at_unix_ms = 2;
+  bool audible = 3;
+}
+
+// A ring to play now. Produced only for ALARM_OUTCOME_FIRE.
+message AlarmPlay {
+  string plan_id = 1;
+  AlarmRing ring = 2;
+}
+
+// Clocks to set, rings to play, and clocks to cancel after one sync.
+message AlarmSync {
+  repeated AlarmClock clocks = 1;
+  repeated AlarmPlay plays = 2;
+  repeated string cancelled_ids = 3;
+}

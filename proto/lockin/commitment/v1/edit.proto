@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package lockin.commitment.v1;
+
+import "lockin/extension/v1/selector.proto";
+
+option java_multiple_files = true;
+option java_outer_classname = "EditProto";
+option java_package = "dev.lockin.proto.commitment.v1";
+
+// One field change. Applying it does not change the active commitment level.
+message EditOp {
+  // flow, night, alarm, android, network, linux, extension, browser, upstream, buddy, apps.
+  string entity = 1;
+  string entity_id = 2;
+  string field_path = 3;
+  oneof body {
+    bool set_bool = 4;
+    int64 set_int = 5;
+    double set_double = 6;
+    string set_string = 7;
+    string add_string = 8;
+    string remove_string = 9;
+    lockin.extension.v1.SelectorRef add_selector = 10;
+    lockin.extension.v1.SelectorRef remove_selector = 11;
+    // Encoded message for that field. A gate, a step, or an upstream request.
+    bytes replace = 12;
+    bool delete_entity = 13;
+    SelectRewrite select_rewrite = 14;
+    NightSpan night_span = 15;
+    // -1 clears an optional double. Any other value is stored.
+    double set_optional_double = 16;
+  }
+}
+
+message SelectRewrite {
+  int32 select_mode = 1;
+  repeated lockin.extension.v1.SelectorRef selects = 2;
+}
+
+message NightSpan {
+  int32 lights_out_minute = 1;
+  int32 wake_minute = 2;
+}
+
+message PendingEdit {
+  string id = 1;
+  string sentence = 2;
+  PendingKind kind = 3;
+  EditOp op = 4;
+  int64 requested_at_unix_ms = 5;
+  // A route wait. 0 means the barrier has not stamped a wait.
+  int64 eligible_at_unix_ms = 6;
+  // Bundle revision this edit was computed against. 0 means unset.
+  int64 expected_revision = 7;
+  // Stable node this edit names. Empty means it is not node-scoped.
+  string node_id = 8;
+  // Remaining field changes from the same rule save, applied with op in order.
+  // All ops in the batch target the same flow.
+  repeated EditOp extra_ops = 9;
+}
+
+enum PendingKind {
+  PENDING_KIND_UNSPECIFIED = 0;
+  PENDING_KIND_LOOSEN = 1;
+  PENDING_KIND_UNCLASSIFIED = 2;
+}
+
+message PendingEdits {
+  repeated PendingEdit edits = 1;
+}

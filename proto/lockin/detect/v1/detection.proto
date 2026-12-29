@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package lockin.detect.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "DetectionProto";
+option java_package = "dev.lockin.proto.detect.v1";
+
+message Detection {
+  string category_id = 1;
+  // 0..1
+  float confidence = 2;
+  DetectionSource source = 3;
+  string model_id = 4;
+  // A specialist model agreed.
+  bool confirmed = 5;
+}
+
+enum DetectionSource {
+  DETECTION_SOURCE_UNSPECIFIED = 0;
+  DETECTION_SOURCE_SCREEN_IMAGE = 1;
+  DETECTION_SOURCE_SCREEN_TEXT = 2;
+  DETECTION_SOURCE_NETWORK = 3;
+  DETECTION_SOURCE_APP_TRAITS = 4;
+  DETECTION_SOURCE_BROWSER_PAGE = 5;
+  DETECTION_SOURCE_BROWSER_MEDIA = 6;
+  DETECTION_SOURCE_USER = 7;
+}
+
+// One sampled frame. The pixels never leave the classifier.
+message FrameObservation {
+  string app_id = 1;
+  int64 at_unix_ms = 2;
+  // FLAG_SECURE came back black. That is a signal too.
+  bool secure_window = 3;
+  uint64 phash = 4;
+  repeated Detection detections = 5;
+  int32 latency_ms = 6;
+}

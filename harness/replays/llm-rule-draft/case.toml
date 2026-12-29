@@ -1,0 +1,9 @@
+sentence = "Block Reddit until I leave the house."
+
+[[installed]]
+id = "lockin.builtin.apps"
+version = "1"
+
+[[installed]]
+id = "lockin.builtin.context"
+version = "1"

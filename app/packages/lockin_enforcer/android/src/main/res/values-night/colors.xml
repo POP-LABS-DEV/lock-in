@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lockin_notif_surface">#1A1B1E</color>
+    <color name="lockin_notif_tile">#1E2024</color>
+    <color name="lockin_notif_line">#2A2C30</color>
+    <color name="lockin_notif_text">#F2EEE8</color>
+    <color name="lockin_notif_muted">#A29D96</color>
+    <color name="lockin_notif_faint">#6F6B66</color>
+    <color name="lockin_notif_accent">#E8C4A2</color>
+    <color name="lockin_notif_ok">#B2C9A6</color>
+    <color name="lockin_notif_info">#AEBFD6</color>
+    <color name="lockin_notif_danger">#E5A197</color>
+    <color name="lockin_notif_pill_ok">#33B2C9A6</color>
+    <color name="lockin_notif_pill_accent">#33E8C4A2</color>
+    <color name="lockin_notif_pill_info">#33AEBFD6</color>
+    <color name="lockin_notif_pill_danger">#33E5A197</color>
+    <color name="lockin_notif_pill_neutral">#336F6B66</color>
+</resources>

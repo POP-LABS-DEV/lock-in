@@ -1,0 +1,8 @@
+kind = "classify"
+decision = "allow"
+flow = "com.sec.android.app.sbrowser"
+surface = "allow"
+browser = "Samsung Internet"
+browser_reason = "browser that sends DNS"
+calculator = "calculator"
+calculator_store = "com.google.android.calculator"

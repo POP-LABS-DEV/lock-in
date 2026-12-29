@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package lockin.detect.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "CategoryProto";
+option java_package = "dev.lockin.proto.detect.v1";
+
+// A category is data. Adding "crypto trading" is a new Category, not a code change.
+message Category {
+  string id = 1;
+  string display_name = 2;
+  string description = 3;
+  // Text the image and text embedders score against, e.g. "a slot machine game screen".
+  repeated string prompts = 4;
+  // Pull scores down, e.g. "a casino news article".
+  repeated string negative_prompts = 5;
+  repeated Example examples = 6;
+  // 0..1. Scores at or above count as a detection.
+  float threshold = 7;
+  // Run a specialist model before acting when the score is below this. 0 disables.
+  float confirm_below = 8;
+  string confirm_model_id = 9;
+  // Frames that hit this category are never written to disk, even for examples.
+  bool sensitive = 10;
+  // Explicit per-app inclusion and exclusion filters:
+  repeated string app_whitelist = 11;
+  repeated string app_blacklist = 12;
+}
+
+// A user-labelled example. Stored as an embedding, never as the frame.
+message Example {
+  string id = 1;
+  string model_id = 2;
+  repeated float embedding = 3;
+  bool negative = 4;
+}
+
+message CategorySet {
+  repeated Category categories = 1;
+  int64 revision = 2;
+}

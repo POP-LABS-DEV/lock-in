@@ -1,0 +1,18 @@
+[[scenario]]
+id = "finale"
+class = "dev.lockin.v2.harness.FinaleTest"
+vectors = []
+tags = ["adb-disconnect-pass"]
+last = true
+
+[[scenario]]
+id = "settings"
+class = "dev.lockin.v2.harness.SettingsTest"
+vectors = ["settings"]
+tags = ["tamper"]
+
+[[scenario]]
+id = "clock"
+class = "dev.lockin.v2.harness.ClockTest"
+vectors = []
+tags = ["tamper"]

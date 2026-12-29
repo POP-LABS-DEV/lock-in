@@ -1,0 +1,4 @@
+<hierarchy activity="com.android.settings.SubSettings">
+  <node text="Use lockin-harness-a11y" resource-id="" class="android.widget.TextView" package="com.android.settings" content-desc="Lock-In harness records window changes on the emulator." focused="false" />
+  <node text="" resource-id="com.android.settings:id/main_switch_bar" class="android.widget.Switch" package="com.android.settings" content-desc="" focused="false" />
+</hierarchy>
