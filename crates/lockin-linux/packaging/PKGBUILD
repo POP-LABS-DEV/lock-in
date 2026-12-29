@@ -1,6 +1,6 @@
 # Maintainer: Lock-In Project
 pkgname=lockin-v2
-pkgver=1.3.0
+pkgver=1.3.1
 pkgrel=1
 pkgdesc="Lock-In v2 Linux desktop app, enforcer daemon, native messaging host, and overlay"
 arch=('x86_64')
