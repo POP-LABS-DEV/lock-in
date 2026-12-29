@@ -92,6 +92,12 @@ dart_sources() {
 }
 
 flutter_test_all() {
+  # Ensure debug Rust helpers expected by Flutter integration/contract tests exist
+  # on fresh checkouts.
+  cargo build -q --manifest-path "$LOCKIN_ROOT/Cargo.toml" \
+    -p lockin-crypto --all-features --bin lockin-envelope \
+    -p lockin-relay --bins \
+    -p lockin-macos --bin lockind-macos
   local dir rel
   while IFS= read -r dir; do
     rel="${dir#"$LOCKIN_ROOT"/}"
