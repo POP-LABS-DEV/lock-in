@@ -51,8 +51,10 @@ message SavedBluetoothDevice {
   string address = 3;
 }
 
-// lockin.builtin.animal publishes "kcal_delta" (today's intake minus target).
+// Deprecated: kept for wire compatibility only. Integrate private or third-party
+// companion apps using lockin.extension.v1.ExternalCompanionConfig instead.
 message AnimalConfig {
+  option deprecated = true;
   string provider_package = 1;
 }
 

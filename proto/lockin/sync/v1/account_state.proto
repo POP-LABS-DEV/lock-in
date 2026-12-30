@@ -50,7 +50,7 @@ message BuddyLinkTombstone {
 }
 
 // E2EE synced accountability runtime state: cross-device night/general pass budgets,
-// active grants/leases, lockouts, strikes, and Lychnikon prayer completion snapshots.
+// active grants/leases, lockouts, strikes, and live extension signals.
 message SyncedRuntimeState {
   // Keyed by "<epoch_day>:<device_id>" so each device increments only its own slot (G-Counter).
   map<string, DeviceNightPassUsage> night_pass_usage = 1;
@@ -59,9 +59,10 @@ message SyncedRuntimeState {
   repeated string revoked_grant_ids = 4;
   repeated lockin.policy.v1.Lockout lockouts = 5;
   repeated lockin.policy.v1.PackageStrike strikes = 6;
-  SyncedPrayerSnapshot prayer = 7;
-  // Live extension signals (Lychnikon prayers/readings/miss-days, Calendar, Health, Driving, etc.)
-  // synced across linked devices so desktop and phone evaluate identical SignalGates.
+  // Deprecated: kept for wire compatibility with older peers. Use `signals` (field 8).
+  SyncedPrayerSnapshot prayer = 7 [deprecated = true];
+  // Live extension signals (built-in and external third-party companions) synced
+  // across linked devices so desktop and phone evaluate identical SignalGates.
   repeated lockin.extension.v1.SignalValue signals = 8;
 }
 
@@ -73,8 +74,10 @@ message DeviceNightPassUsage {
   int64 pass_ends_at_unix_ms = 5;
 }
 
-// Synced binary completion state published from Lychnikon on Android for desktop rules.
+// Deprecated: kept for wire compatibility only. Publish companion facts through
+// SyncedRuntimeState.signals (field 8) using lockin.extension.v1.SignalValue.
 message SyncedPrayerSnapshot {
+  option deprecated = true;
   bool morning_done = 1;
   bool evening_done = 2;
   int64 usage_day_epoch = 3;

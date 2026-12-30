@@ -42,6 +42,7 @@ enum ExtensionClass {
   EXTENSION_CLASS_APP = 3;
   EXTENSION_CLASS_SITE_LIST = 4;
   EXTENSION_CLASS_FREE_MEDIA = 5;
+  EXTENSION_CLASS_EXTERNAL_COMPANION = 6;
 }
 
 // One labeled choice a pack offers. The key is what a flow stores.
@@ -138,4 +139,27 @@ message NamidaInstall {
   bool delete_video_downloads = 3;
   // Preferred download protector. Unset falls back to delete_video_downloads.
   NamidaDownloadGuard download_guard = 4;
+}
+
+// Config for a third-party or private external companion app that publishes typed
+// signals to Lock-In out-of-repo without modifying Lock-In core code.
+// Use with ExtensionOrigin.EXTENSION_ORIGIN_THIRD_PARTY (or EXTENSION_ORIGIN_USER)
+// and ExtensionClass.EXTENSION_CLASS_EXTERNAL_COMPANION.
+// config_type is "lockin.extension.v1.ExternalCompanionConfig".
+message ExternalCompanionConfig {
+  // Android ContentProvider URI to query and observe, e.g.
+  // "content://com.example.companion.signals/state".
+  string provider_uri = 1;
+  // Android package name expected to own provider_uri. Verified before querying.
+  string provider_package = 2;
+  // Optional hex-encoded SHA-256 signing certificate fingerprints (colons allowed).
+  // When non-empty, the resolved provider package must match at least one cert.
+  repeated string signing_cert_sha256 = 3;
+  // Optional periodic refresh fallback in seconds. 0 means observer-driven only.
+  int32 poll_interval_seconds = 4;
+  // Optional local feed identifier or file path for desktop companion apps.
+  // Cross-device state syncs via SyncedRuntimeState.signals.
+  string desktop_signal_file = 5;
+  // When true, exempts provider_package from Screen Watch scoring and browser heuristics.
+  bool exempt_from_screen_watch = 6;
 }
