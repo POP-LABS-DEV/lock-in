@@ -6,8 +6,8 @@ void main() {
   group('Flow DSL Parser, Compiler, and Printer', () {
     test('parses and round-trips a complete multi-condition flow', () {
       const source = '''
-flow "Evening Prayer Guard" {
-  id "evening-prayers"
+flow "Evening Habit Guard" {
+  id "evening-habits"
   enabled true
   profile "evening"
   devices platforms [android, linux]
@@ -24,22 +24,22 @@ flow "Evening Prayer Guard" {
   }
 
   when schedule(20:00..06:00, days: [mon, tue, wed, thu, fri])
-    and (lychnikon([evening], mode: both, penalty_days: 2, fail_closed: true)
+    and (signal("com.example.habits", "evening_done", op: eq, value: false, fail_closed: true)
       or not profile("weekend"))
 
   then "Close Distractions" {
     close detected for 2h
     stop_media true
     disable_notifications true
-    instead "Finish evening prayers first."
-    clear_when lychnikon([evening], mode: incomplete)
+    instead "Finish evening habits first."
+    clear_when signal("com.example.habits", "evening_done", op: eq, value: true)
     escalate {
       attempt 1: warn
       attempt 2: block
     }
   }
 
-  then "Prayer Reminder" {
+  then "Habit Reminder" {
     alarm sound: "morning_bell", volume: 90%, repeat: 5m, protected: true for until_cleared
   }
 }
@@ -52,8 +52,8 @@ flow "Evening Prayer Guard" {
         reason: parsed.diagnostics.map((d) => d.message).join('; '),
       );
       final graph = parsed.graph!;
-      expect(graph.id, 'evening-prayers');
-      expect(graph.title, 'Evening Prayer Guard');
+      expect(graph.id, 'evening-habits');
+      expect(graph.title, 'Evening Habit Guard');
       expect(graph.enabled, isTrue);
       expect(graph.profileId, 'evening');
       expect(graph.deviceScopeMode, 'platforms');
@@ -81,7 +81,7 @@ flow "Evening Prayer Guard" {
 
       // Round-trip through canonical printer and re-parse.
       final formatted = formatFlowDsl(graph);
-      expect(formatted, contains('flow "Evening Prayer Guard"'));
+      expect(formatted, contains('flow "Evening Habit Guard"'));
       expect(formatted, contains('clear_when'));
       expect(formatted, contains('escalate'));
 
@@ -277,10 +277,10 @@ flow "Too Deep" {
       expect(find.text('Flow DSL · Synced'), findsOneWidget);
     });
 
-    test('parses warn ladder, counted goal quota, lychnikon done, and paren targets', () {
+    test('parses warn ladder, counted goal quota, companion signal, and paren targets', () {
       const src = '''
-flow "Anki & Prayers" {
-  id "anki-prayers"
+flow "Anki & Habits" {
+  id "anki-habits"
   detect {
     apps [app("com.google.android.youtube", "YouTube")]
   }
@@ -291,7 +291,7 @@ flow "Anki & Prayers" {
   then "Warn then Block" {
     warn
     clear_when {
-      lychnikon([evening], mode: done)
+      signal("com.example.habits", "evening_done", op: eq, value: true)
     }
     escalate {
       attempt 2: block detected for 1h
@@ -310,10 +310,11 @@ flow "Anki & Prayers" {
       final counted = countedTargetsFromParams(quota.params);
       expect(counted.map((t) => t.id), contains('com.ichi2.anki'));
 
-      final lych = graph.nodes.firstWhere(
-        (n) => n.kind == FlowNodeKind.lychnikon,
+      final sig = graph.nodes.firstWhere(
+        (n) => n.kind == FlowNodeKind.extensionSignal,
       );
-      expect(lych.params['matchMode'], 'done');
+      expect(sig.params['signalId'], 'evening_done');
+      expect(sig.params['value'], isTrue);
 
       final punish = graph.nodes.firstWhere(
         (n) => n.category == FlowNodeCategory.punish,

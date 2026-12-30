@@ -59,10 +59,10 @@ class AlarmClocksTest {
         assertArrayEquals(seeded, store)
 
         evaluations = 0
-        val prayer = AlarmClocks.onQuietFire("prayer", store) { evaluations += 1 }
+        val companion = AlarmClocks.onQuietFire("companion", store) { evaluations += 1 }
         val night = AlarmClocks.onQuietFire("night", store) { evaluations += 1 }
         assertEquals(0, evaluations)
-        assertArrayEquals(seeded, prayer)
+        assertArrayEquals(seeded, companion)
         assertArrayEquals(seeded, night)
         assertArrayEquals(seeded, store)
     }

@@ -25,7 +25,7 @@ void main() {
             ),
           ],
           syncStatus: 'Synced version 196 to server (14 rules).',
-          factsSummary: 'Morning prayers done · Readings done · Evening prayers open · 50 facts',
+          factsSummary: 'Morning habit done · Readings done · Evening habit open · 50 facts',
           onSync: _noop,
           onRestore: _noop,
         ),
@@ -39,9 +39,9 @@ void main() {
     expect(find.text('2 devices'), findsOneWidget);
     expect(find.text('SHARED FACTS'), findsOneWidget);
     expect(find.text('50 facts'), findsOneWidget);
-    expect(find.text('Morning prayers done'), findsOneWidget);
+    expect(find.text('Morning habit done'), findsOneWidget);
     expect(find.text('Readings done'), findsOneWidget);
-    expect(find.text('Evening prayers open'), findsOneWidget);
+    expect(find.text('Evening habit open'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Sync now'), findsOneWidget);
     expect(find.text('Pull latest'), findsOneWidget);

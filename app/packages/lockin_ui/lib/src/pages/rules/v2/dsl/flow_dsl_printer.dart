@@ -466,19 +466,6 @@ String? _fmtConditionNode(FlowNode node) {
       final pid = (p['profileId'] as String?) ?? '';
       return pid.isEmpty ? null : 'profile(${_quote(pid)})';
 
-    case FlowNodeKind.lychnikon:
-      final routines =
-          (p['routines'] as List?)?.cast<String>() ?? const ['morning'];
-      final mode = (p['matchMode'] as String?) ?? 'incomplete';
-      final days = (p['penaltyDays'] as int?) ?? 1;
-      final fc = p['failClosed'] == true;
-      final extra = <String>[
-        'mode: $mode',
-        if (mode != 'incomplete' && mode != 'done') 'penalty_days: $days',
-        if (fc) 'fail_closed: true',
-      ];
-      return 'lychnikon([${routines.join(', ')}], ${extra.join(', ')})';
-
     case FlowNodeKind.contextPlace:
       final ids = (p['placeIds'] as List?)?.cast<String>() ?? const [];
       final mode = switch (p['locationMode']) {

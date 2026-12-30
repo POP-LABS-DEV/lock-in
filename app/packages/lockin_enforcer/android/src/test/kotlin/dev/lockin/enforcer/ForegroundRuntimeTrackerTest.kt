@@ -27,7 +27,7 @@ class ForegroundRuntimeTrackerTest {
         store.record(
             listOf(
                 Lockout.newBuilder()
-                    .setFlowId("evening-prayers")
+                    .setFlowId("evening-habits")
                     .setBranchId("p1")
                     .setUntilUnixMs(now + 60_000L)
                     .build(),
@@ -38,7 +38,7 @@ class ForegroundRuntimeTrackerTest {
         val reloaded = ForegroundLockoutStore(file)
         val active = reloaded.active(now + 10_000L)
         assertEquals(1, active.size)
-        assertEquals("evening-prayers", active[0].flowId)
+        assertEquals("evening-habits", active[0].flowId)
         assertEquals("p1", active[0].branchId)
 
         assertTrue(reloaded.active(now + 120_000L).isEmpty())
@@ -83,7 +83,7 @@ class ForegroundRuntimeTrackerTest {
                         AlarmAction.newBuilder()
                             .setSoundId("morning_bell")
                             .setVolumePercent(90)
-                            .setTitle("Prayer Alarm"),
+                            .setTitle("Habit Alarm"),
                     ),
             )
             .build()
@@ -93,7 +93,7 @@ class ForegroundRuntimeTrackerTest {
         assertTrue(copy.isAlarm)
         assertEquals("morning_bell", copy.alarmSoundId)
         assertEquals(90, copy.alarmVolumePercent)
-        assertEquals("Prayer Alarm", copy.alarmTitle)
+        assertEquals("Habit Alarm", copy.alarmTitle)
         assertFalse(copy.isWarn)
     }
 }

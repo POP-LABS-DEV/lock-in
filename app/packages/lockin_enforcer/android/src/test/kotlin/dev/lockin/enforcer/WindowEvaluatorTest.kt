@@ -141,7 +141,7 @@ class WindowEvaluatorTest {
 
     @Test
     fun legacyStopMediaStepDismissesOnlyWithCloseDetail() {
-        val prayerClose = Verdict.newBuilder()
+        val habitClose = Verdict.newBuilder()
             .setDecision(Decision.DECISION_BLOCK)
             .setExplanation(Explanation.newBuilder().setDetail("close"))
             .setStep(
@@ -157,7 +157,7 @@ class WindowEvaluatorTest {
             )
             .build()
 
-        val closeCopy = BlockCopy.fromVerdict(prayerClose.toByteArray())
+        val closeCopy = BlockCopy.fromVerdict(habitClose.toByteArray())
         assertEquals(true, closeCopy?.dismiss)
         assertEquals(true, closeCopy?.stopMedia)
         assertEquals(true, closeCopy?.abandonAudioFocus)

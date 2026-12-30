@@ -3,7 +3,6 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="com.chrisalexanderpop.lychnikon.permission.READ_PRAYER_COMPLETION" />
     <uses-permission android:name="android.permission.health.READ_NUTRITION" />
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
@@ -50,12 +49,10 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
-        <package android:name="com.chrisalexanderpop.lychnikon" />
         <package android:name="com.google.android.apps.healthdata" />
         <package android:name="chrisalexanderpop.lockin.wear" />
         <package android:name="com.msob7y.namida" />
         <package android:name="moe.shizuku.privileged.api" />
-        <provider android:authorities="com.chrisalexanderpop.lychnikon.completion" />
     </queries>
     <application>
         <provider
@@ -176,20 +173,6 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="dev.lockin.enforcer.HEALTH_CONNECT_BOUNDARY" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
-        <receiver
-            android:name=".PrayerBoundaryReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="dev.lockin.enforcer.PRAYER_BOUNDARY" />
-                <action android:name="com.chrisalexanderpop.lychnikon.ACTION_PRAYER_COMPLETION_CHANGED" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

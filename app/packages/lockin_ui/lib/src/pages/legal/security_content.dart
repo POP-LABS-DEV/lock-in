@@ -87,8 +87,8 @@ const relayCannotSeePoints = <SecurityPoint>[
     title: 'Places, Driving GPS, Health, Calendar, and Alarms',
     subtitle:
         'Sensor rules are evaluated on your device. Saved places sync only '
-        'inside your encrypted account bundle. Lychnikon shares only a '
-        'binary done/not-done flag.',
+        'inside your encrypted account bundle. External companions share only '
+        'their declared typed signals.',
   ),
   SecurityPoint(
     icon: Icons.people_outline_rounded,

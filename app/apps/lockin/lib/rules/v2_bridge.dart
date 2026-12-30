@@ -723,7 +723,6 @@ FlowNode _downloadNodeFromConfig(DownloadRuleConfig cfg) {
 }
 
 const _recognizedSignalExtensions = <String>{
-  'lock-in.extension.chrisalexanderpop.lychnikon',
   'lock-in.extension.calendar',
   'lock-in.extension.health_connect',
   'lock-in.extension.wearable',

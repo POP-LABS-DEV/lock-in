@@ -52,8 +52,8 @@ final rulesDeck = <DeckPage>[
         groups: const [
           ActiveBlockGroupView(
             flowId: 'evening',
-            title: 'Evening Prayers',
-            cause: 'Missed evening prayer',
+            title: 'Evening Habits',
+            cause: 'Missed evening habit',
             entries: [
               ActiveBlockEntry(
                 id: 'evening-discord',
@@ -114,8 +114,8 @@ final rulesDeck = <DeckPage>[
         groups: const [
           ActiveBlockGroupView(
             flowId: 'evening',
-            title: 'Evening Prayers',
-            cause: 'Missed evening prayer',
+            title: 'Evening Habits',
+            cause: 'Missed evening habit',
             entries: [
               ActiveBlockEntry(
                 id: 'evening-discord',
@@ -160,8 +160,8 @@ final rulesDeck = <DeckPage>[
         RuleCardView(
           id: 'evening',
           tag: 'Enforced',
-          title: 'Evening Prayers',
-          summary: 'Discord stays blocked until evening prayers are done.',
+          title: 'Evening Habits',
+          summary: 'Discord stays blocked until evening habits are done.',
           pending: true,
         ),
       ],
@@ -175,7 +175,7 @@ final rulesDeck = <DeckPage>[
       onBack: nav.onBack,
       initialModel: const BasicRuleModel(
         id: 'evening',
-        title: 'Evening Prayers',
+        title: 'Evening Habits',
       ),
       pendingSentence: 'Turn this rule off.',
       onDiscardPending: () {},
@@ -201,7 +201,7 @@ final rulesDeck = <DeckPage>[
       onBack: nav.onBack,
       draft: _factsDraft,
       profiles: _profileNames,
-      signalChoices: _prayerFacts,
+      signalChoices: _habitFacts,
     ),
     height: 3200,
   ),
@@ -630,29 +630,29 @@ const _packsDraft = RuleDraft(
   profileId: 'work',
 );
 
-const _prayerId = 'lock-in.extension.chrisalexanderpop.lychnikon';
+const _habitId = 'com.example.habits';
 
-const _prayerFacts = <RuleSignalChoice>[
+const _habitFacts = <RuleSignalChoice>[
   RuleSignalChoice(
-    extensionId: _prayerId,
+    extensionId: _habitId,
     id: 'morning_done',
     label: 'Morning done',
     number: false,
   ),
   RuleSignalChoice(
-    extensionId: _prayerId,
+    extensionId: _habitId,
     id: 'morning_enabled',
     label: 'Morning enabled',
     number: false,
   ),
   RuleSignalChoice(
-    extensionId: _prayerId,
+    extensionId: _habitId,
     id: 'morning_days_since_miss',
     label: 'Days since a missed morning',
     number: true,
   ),
   RuleSignalChoice(
-    extensionId: _prayerId,
+    extensionId: _habitId,
     id: 'evening_done',
     label: 'Evening done',
     number: false,
@@ -670,13 +670,13 @@ const _factsDraft = RuleDraft(
   when: 1,
   signals: [
     RuleSignalClause(
-      extensionId: _prayerId,
+      extensionId: _habitId,
       signalId: 'morning_done',
       label: 'Morning done',
       boolValue: false,
     ),
     RuleSignalClause(
-      extensionId: _prayerId,
+      extensionId: _habitId,
       signalId: 'morning_days_since_miss',
       label: 'Days since a missed morning',
       number: true,
@@ -1193,8 +1193,8 @@ const _alwaysAllowed = <AllowedApp>[
   ),
   AllowedApp(
     icon: Icons.menu_book_outlined,
-    name: 'Lychnikon',
-    reason: 'Evening prayers and Compline',
+    name: 'Habits',
+    reason: 'Evening routine and reading',
   ),
 ];
 

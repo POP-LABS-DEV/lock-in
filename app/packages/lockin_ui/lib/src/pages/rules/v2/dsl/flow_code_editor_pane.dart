@@ -41,7 +41,10 @@ class _FlowCodeEditorPaneState extends State<FlowCodeEditorPane> {
   static const _snippets = <(String, String)>[
     ('Schedule condition', 'schedule(20:00..06:00, days: weekdays)'),
     ('Cooldown condition', 'cooldown(use: 20m, rest: 10m)'),
-    ('Lychnikon condition', 'lychnikon([evening], mode: incomplete)'),
+    (
+      'External companion',
+      'signal("com.example.habits", "daily_done", op: eq, value: false)',
+    ),
     (
       'Extension signal',
       'signal("lockin.builtin.context", "inside_place", key: "home", op: eq, value: true)',

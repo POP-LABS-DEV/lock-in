@@ -15,7 +15,7 @@ final _igIcon = mockAppIconPng(bgR: 193, bgG: 53, bgB: 132, shape: 'square');
 final _ytIcon = mockAppIconPng(bgR: 215, bgG: 38, bgB: 44, shape: 'play');
 final _zenIcon = mockAppIconPng(bgR: 52, bgG: 134, bgB: 224, shape: 'compass');
 
-/// Rules home while Evening Prayers is holding Discord and Namida.
+/// Rules home while Evening Habits is holding Discord and Namida.
 Widget buildActiveBlocksHome() {
   return RulesHomeScreen(
     usageSummary: UsageSnapshotCard(data: mockUsageSnapshot(), onTap: () {}),
@@ -33,8 +33,8 @@ Widget buildActiveBlocksHome() {
         tag: 'Enforced',
         tone: LockinTone.accent,
         status: 'Live',
-        title: 'Evening Prayers',
-        summary: 'A missed evening prayer blocks Discord and Namida.',
+        title: 'Evening Habits',
+        summary: 'A missed evening habit blocks Discord and Namida.',
         details: [
           RuleDetail(
             icon: Icons.nightlight_outlined,
@@ -188,8 +188,8 @@ void _restore(DismissedBlock _) {}
 
 final _evening = ActiveBlockGroupView(
   flowId: 'evening',
-  title: 'Evening Prayers',
-  cause: 'Missed evening prayers',
+  title: 'Evening Habits',
+  cause: 'Missed evening habits',
   entries: [
     ActiveBlockEntry(
       id: 'evening\u0000com.discord',

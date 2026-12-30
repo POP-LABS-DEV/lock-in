@@ -66,23 +66,26 @@ void main() {
     expect(again.stop.profile.profileId, 'blank');
   });
 
-  test('a prayer require is dropped, and another signal still round-trips', () {
-    const prayer = AlarmDraft(
-      id: 'prayer',
-      title: 'Prayer',
+  test('external companion signal require round-trips cleanly', () {
+    const habit = AlarmDraft(
+      id: 'habit',
+      title: 'Habit',
       clauses: [
         AlarmClauseDraft(
           role: AlarmRole.ringWhen,
           kind: AlarmClauseKind.signalDone,
-          signalExtensionId: 'lockin.builtin.prayer',
+          signalExtensionId: 'com.example.habits',
           signalId: 'morning_done',
-          signalLabel: 'Morning prayer',
+          signalLabel: 'Morning habit',
         ),
       ],
     );
-    final dropped = alarmFromDraft(prayer);
-    expect(dropped.hasRequire(), isFalse);
-    expect(alarmDraftFrom(dropped).clauses, isEmpty);
+    final savedHabit = alarmFromDraft(habit);
+    expect(savedHabit.hasRequire(), isTrue);
+    expect(
+      alarmDraftFrom(savedHabit).clauses.single.signalExtensionId,
+      'com.example.habits',
+    );
 
     const draft = AlarmDraft(
       id: 'ready',

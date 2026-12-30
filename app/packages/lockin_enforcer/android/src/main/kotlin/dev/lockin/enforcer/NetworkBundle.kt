@@ -27,7 +27,7 @@ private val rulesRefreshPending = AtomicBoolean(false)
 
 /**
  * Builds the live [dev.lockin.proto.policy.v1.EvalContext] for VPN DNS/SNI and app-UID rule
- * evaluation so prayer/context signals, local timezone schedules, grants, usage, and strikes
+ * evaluation so companion/context signals, local timezone schedules, grants, usage, and strikes
  * match the foreground enforcer.
  */
 fun networkEvalContext(context: Context, encoded: ByteArray): ByteArray {
@@ -75,7 +75,7 @@ fun applyNetworkRules(context: Context, encoded: ByteArray) {
 
 /**
  * Coalesced background refresh of VPN rules from the saved bundle. Safe to call after any
- * signal change (e.g. prayer completion) or periodic schedule tick; quietly skips when the
+ * signal change (e.g. companion signal update) or periodic schedule tick; quietly skips when the
  * VPN session is not open.
  */
 fun refreshNetworkRulesAsync(context: Context) {

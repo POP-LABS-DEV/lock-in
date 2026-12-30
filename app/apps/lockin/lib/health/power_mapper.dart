@@ -389,7 +389,6 @@ IconData _iconForResource(ResourceScopeKind scope, String id) {
     'lock-in.extension.calendar' => Icons.calendar_today_outlined,
     'lock-in.extension.health_connect' => Icons.favorite_border_rounded,
     'lock-in.extension.wearable' => Icons.watch_outlined,
-    'lock-in.extension.chrisalexanderpop.lychnikon' => Icons.auto_awesome,
     'lockin.builtin.context' => Icons.place_outlined,
     _ => Icons.extension_outlined,
   };

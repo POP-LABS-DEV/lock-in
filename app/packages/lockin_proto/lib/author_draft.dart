@@ -3,7 +3,7 @@ import 'src/gen/lockin/author/v1/author.pb.dart';
 DraftRuleRequest redditBlockRequest(List<int> ticket) {
   return draftRequest(
     sentence: 'Block Reddit.',
-    installed: const [(id: 'lockin.builtin.prayer', version: '1')],
+    installed: const [(id: 'example.companion.habits', version: '1')],
     ticket: ticket,
   );
 }

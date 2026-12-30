@@ -337,11 +337,11 @@ void main() {
     expect(
       extensionKind(
         const ExtensionRow(
-          id: 'lock-in.extension.chrisalexanderpop.lychnikon',
-          name: 'Lychnikon',
+          id: 'com.example.habits',
+          name: 'Habits',
           version: '1',
-          origin: 'Yours',
-          classLabel: 'App',
+          origin: 'Third-party',
+          classLabel: 'External companion',
         ),
       )?.id,
       ExtensionKind.companions.id,

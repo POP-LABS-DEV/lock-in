@@ -93,9 +93,28 @@ class SampleIntervalTest {
             .addFlows(flow("org.mozilla.firefox", 30_000, enabled = true, watch = true))
             .build()
 
-        assertEquals("org.mozilla.firefox", visionFlow(bundle, "org.mozilla.firefox")?.id)
-        assertEquals("rule-open", visionFlow(bundle, "com.android.chrome")?.id)
-        assertNull(visionFlow(bundle, ScreenPolicy.LYCHNIKON_PACKAGE))
+        val exemptPkg = "com.example.companion"
+        val withCompanion = bundle.toBuilder()
+            .addExtensions(
+                dev.lockin.proto.extension.v1.InstalledExtension.newBuilder()
+                    .setEnabled(true)
+                    .setManifest(
+                        dev.lockin.proto.extension.v1.ExtensionManifest.newBuilder()
+                            .setId(exemptPkg)
+                            .setConfigType(EXTERNAL_COMPANION_CONFIG_TYPE),
+                    )
+                    .setConfig(
+                        dev.lockin.proto.extension.v1.ExternalCompanionConfig.newBuilder()
+                            .setProviderPackage(exemptPkg)
+                            .setExemptFromScreenWatch(true)
+                            .build()
+                            .toByteString(),
+                    ),
+            )
+            .build()
+        assertEquals("org.mozilla.firefox", visionFlow(withCompanion, "org.mozilla.firefox")?.id)
+        assertEquals("rule-open", visionFlow(withCompanion, "com.android.chrome")?.id)
+        assertNull(visionFlow(withCompanion, exemptPkg))
         // Firefox has explicit 30000
         assertEquals(30_000, captureFloorMs(bundle, "org.mozilla.firefox"))
         // rule-open covers Chrome and has its own 8000

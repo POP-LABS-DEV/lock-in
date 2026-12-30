@@ -6,7 +6,7 @@ import dev.lockin.enforcer.ContextWatch
 import dev.lockin.enforcer.HealthConnectWatch
 import dev.lockin.enforcer.WearableWatch
 import dev.lockin.enforcer.PolicyBundleFile
-import dev.lockin.enforcer.PrayerWatch
+import dev.lockin.enforcer.ExternalCompanionWatch
 import dev.lockin.proto.activity.v1.LocalPowerPrefs
 import dev.lockin.proto.activity.v1.PowerSnapshot
 import dev.lockin.proto.sync.v1.PolicyBundle
@@ -55,7 +55,7 @@ internal object PowerService {
         runCatching { HealthConnectWatch.refresh(app) }
         runCatching { WearableWatch.refresh(app) }
         runCatching { CalendarWatch.refresh(app) }
-        runCatching { PrayerWatch.refresh(app) }
+        runCatching { ExternalCompanionWatch.refresh(app) }
         runCatching { ContextWatch.refresh(app) }
         return snapshot(app, 24)
     }

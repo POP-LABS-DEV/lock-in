@@ -113,28 +113,6 @@ Gate? gateFromConditionNode(
       if (pid.isEmpty) return null;
       return Gate(profile: ProfileGate(profileId: pid));
 
-    case FlowNodeKind.lychnikon:
-      final routines =
-          ((node.params['routines'] as List?)?.cast<String>() ?? ['morning'])
-              .toSet();
-      final rawMode = node.params['matchMode'] as String?;
-      final penaltyFlag = (node.params['penaltyEnabled'] as bool?) ?? false;
-      final incomplete = rawMode == 'missed' ? false : true;
-      final penalty = switch (rawMode) {
-        'missed' => true,
-        'both' => true,
-        'incomplete' => false,
-        _ => penaltyFlag,
-      };
-      final days = ((node.params['penaltyDays'] as int?) ?? 1).clamp(1, 14);
-      return lychnikonGate(
-        routines: routines,
-        incompleteEnabled: incomplete,
-        penaltyEnabled: penalty,
-        penaltyDays: days,
-        failClosed: failClosed,
-      );
-
     case FlowNodeKind.healthConnect:
       final rawChecks = (node.params['calorieChecks'] as List?) ?? const [];
       final checks = <CalorieRangeCheck>[
@@ -453,6 +431,11 @@ List<FlowNode> extractBasicCompanionsFromGate(Gate gate) {
       visit(g.negate);
       return;
     }
+    if (g.hasSignal() && !g.signal.extensionId.startsWith('lockin.builtin.')) {
+      final node = _genericSignalNode(g.signal, 'comp_${out.length}');
+      if (node != null) out.add(node);
+      return;
+    }
   }
 
   visit(gate);
@@ -620,39 +603,6 @@ String? hydrateGateTree(
 }
 
 FlowNode? _tryMatchStructuredNode(Gate gate, String id) {
-  final lych = extractLychnikonGate(gate);
-  if (lych != null) {
-    final modeStr = !lych.incompleteEnabled
-        ? 'missed'
-        : (lych.penaltyEnabled ? 'both' : 'incomplete');
-    final names = [
-      for (final cat in lychnikonRoutinesCatalog)
-        if (lych.routines.contains(cat.id)) cat.label,
-    ];
-    final label = names.isEmpty ? lych.routines.join(', ') : names.join(', ');
-    final summary = switch (modeStr) {
-      'missed' => '$label · Missed (${lych.penaltyDays}d)',
-      'both' => '$label incomplete or missed (${lych.penaltyDays}d)',
-      _ => '$label incomplete',
-    };
-    return FlowNode(
-      id: id,
-      category: FlowNodeCategory.condition,
-      kind: FlowNodeKind.lychnikon,
-      title: 'Lychnikon',
-      summary: summary,
-      extensionId: lychnikonExtensionId,
-      extensionLabel: 'Lychnikon',
-      params: {
-        'routines': lych.routines.toList(),
-        'matchMode': modeStr,
-        'penaltyEnabled': lych.penaltyEnabled,
-        'penaltyDays': lych.penaltyDays,
-        'failClosed': lych.failClosed,
-      },
-    );
-  }
-
   final health = extractHealthConnectGate(gate);
   if (health != null) {
     final parts = <String>[

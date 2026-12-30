@@ -9,8 +9,6 @@ import dev.lockin.proto.sync.v1.PolicyBundle
  */
 internal object ScreenPolicy {
     const val DETECT = "lockin.builtin.detect"
-    /** Prayer and confession app: binary completion seam only, never scored or inspected. */
-    const val LYCHNIKON_PACKAGE = "com.chrisalexanderpop.lychnikon"
 
     fun treeIsBlind(nodes: List<CapturedNode>): Boolean =
         nodes.none { it.text.isNotBlank() || it.contentDesc.isNotBlank() }
@@ -22,7 +20,7 @@ internal object ScreenPolicy {
     }
 
     fun exempt(bundle: PolicyBundle, packageName: String): Boolean {
-        if (packageName == LYCHNIKON_PACKAGE) return true
+        if (packageName.isNotEmpty() && packageName in exemptCompanionPackages(bundle)) return true
         val flows = watchedFlows(bundle)
         return flows.isNotEmpty() && flows.all { flow -> excepts(flow, packageName) }
     }

@@ -146,10 +146,6 @@ class RuleEditorController extends ChangeNotifier {
   late final TextEditingController exceptionInputController;
   late bool suspendPackage;
   late bool lockoutRestOfDay;
-  late Set<String> lychnikonRoutines;
-  late bool lychnikonPenaltyEnabled;
-  late int lychnikonPenaltyDays;
-  late bool lychnikonFailClosed;
   late List<CalorieRangeCheck> healthCalorieChecks;
   late int? healthMaxDaysSinceWorkout;
   late bool healthFailClosed;

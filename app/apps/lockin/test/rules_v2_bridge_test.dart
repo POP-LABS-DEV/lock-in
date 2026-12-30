@@ -23,46 +23,52 @@ class _SimFakePolicyRepo extends FakePolicyRepo {
 
 void main() {
   group('Rules v2 live bridge', () {
-    test(
-      'round-trips BasicRuleModel with Ring Alarm and Lychnikon condition',
-      () {
-        const model = BasicRuleModel(
-          id: 'wake-alarm',
-          title: 'Wake-Up Routine',
-          whenKind: BasicWhenKind.window,
-          windowSummary: '9:00 pm – 7:00 am',
-          companionConditions: [
-            FlowNode(
-              id: 'c1',
-              category: FlowNodeCategory.condition,
-              kind: FlowNodeKind.lychnikon,
-              title: 'Lychnikon',
-              summary: 'Morning routine incomplete',
-              extensionId: 'lock-in.extension.chrisalexanderpop.lychnikon',
-            ),
-          ],
-          action: BasicActionKind.ringAlarm,
-          alarmConfig: AlarmAudioConfig(
-            toneId: 'morning_bell',
-            toneLabel: 'Morning Bell',
-            isProtected: true,
+    test('round-trips BasicRuleModel with Ring Alarm and external companion signal', () {
+      const model = BasicRuleModel(
+        id: 'wake-alarm',
+        title: 'Wake-Up Routine',
+        whenKind: BasicWhenKind.window,
+        windowSummary: '9:00 pm – 7:00 am',
+        companionConditions: [
+          FlowNode(
+            id: 'c1',
+            category: FlowNodeCategory.condition,
+            kind: FlowNodeKind.extensionSignal,
+            title: 'Habits',
+            summary: 'Morning routine incomplete',
+            extensionId: 'com.example.habits',
+            params: {
+              'extensionId': 'com.example.habits',
+              'signalId': 'morning_done',
+              'op': 'eq',
+              'value': false,
+            },
           ),
-          notifyBuddy: true,
-        );
+        ],
+        action: BasicActionKind.ringAlarm,
+        alarmConfig: AlarmAudioConfig(
+          toneId: 'morning_bell',
+          toneLabel: 'Morning Bell',
+          isProtected: true,
+        ),
+        notifyBuddy: true,
+      );
 
-        final proto = flowFromBasicModel(model);
-        expect(proto.id, 'wake-alarm');
-        expect(proto.respond.steps.single.hasAlarm(), isTrue);
-        expect(proto.respond.steps.single.alarm.soundId, 'morning_bell');
+      final proto = flowFromBasicModel(model);
+      expect(proto.id, 'wake-alarm');
+      expect(proto.respond.steps.single.hasAlarm(), isTrue);
+      expect(proto.respond.steps.single.alarm.soundId, 'morning_bell');
 
-        final back = basicModelFromFlow(proto);
-        expect(back.title, 'Wake-Up Routine');
-        expect(back.action, BasicActionKind.ringAlarm);
-        expect(back.alarmConfig.isProtected, isTrue);
-        expect(back.companionConditions.length, 1);
-        expect(back.companionConditions.single.kind, FlowNodeKind.lychnikon);
-      },
-    );
+      final back = basicModelFromFlow(proto);
+      expect(back.title, 'Wake-Up Routine');
+      expect(back.action, BasicActionKind.ringAlarm);
+      expect(back.alarmConfig.isProtected, isTrue);
+      expect(back.companionConditions.length, 1);
+      expect(
+        back.companionConditions.single.kind,
+        FlowNodeKind.extensionSignal,
+      );
+    });
 
     test('compiles cross-target Advanced Flow into PunishmentBranches & DrivingRuleConfig', () {
       const graph = RuleFlowGraph(
@@ -447,8 +453,8 @@ void main() {
 
     test('legacy stopMedia step with close detail reads as Close + Stop media and cleans detail on save', () {
       final legacyFlow = Flow(
-        id: 'evening-prayers',
-        title: 'Evening Prayers',
+        id: 'evening-habits',
+        title: 'Evening Habits',
         enabled: true,
         selects: [
           SelectorRef(
@@ -697,7 +703,7 @@ void main() {
   });
 
   group('Phase 0, 1, 3, 4 Advanced Flow DAG & Fidelity', () {
-    test('Evening Prayers + Next-Day Missed Penalty compiles exact nested ANY(ALL(Schedule, Incomplete), Missed) and round-trips with and without layout JSON', () {
+    test('Evening Habits + Next-Day Missed Penalty compiles exact nested ANY(ALL(Schedule, Incomplete), Missed) and round-trips with and without layout JSON', () {
       final detect = FlowNode(
         id: 'd1',
         category: FlowNodeCategory.detect,
@@ -721,28 +727,30 @@ void main() {
       const lycIncomplete = FlowNode(
         id: 'c_inc',
         category: FlowNodeCategory.condition,
-        kind: FlowNodeKind.lychnikon,
-        title: 'Lychnikon',
+        kind: FlowNodeKind.extensionSignal,
+        title: 'Habits',
         summary: 'Evening incomplete',
-        extensionId: 'lock-in.extension.chrisalexanderpop.lychnikon',
+        extensionId: 'com.example.habits',
         params: {
-          'routines': ['evening'],
-          'matchMode': 'incomplete',
-          'penaltyEnabled': false,
+          'extensionId': 'com.example.habits',
+          'signalId': 'evening_done',
+          'op': 'eq',
+          'value': false,
         },
       );
       const lycMissed = FlowNode(
         id: 'c_miss',
         category: FlowNodeCategory.condition,
-        kind: FlowNodeKind.lychnikon,
-        title: 'Lychnikon',
-        summary: 'Evening missed (1d)',
-        extensionId: 'lock-in.extension.chrisalexanderpop.lychnikon',
+        kind: FlowNodeKind.extensionSignal,
+        title: 'Habits',
+        summary: 'Evening missed',
+        extensionId: 'com.example.habits',
         params: {
-          'routines': ['evening'],
-          'matchMode': 'missed',
-          'penaltyEnabled': true,
-          'penaltyDays': 1,
+          'extensionId': 'com.example.habits',
+          'signalId': 'evening_days_since_miss',
+          'valueType': 'int',
+          'op': 'lt',
+          'value': 1,
         },
       );
       const allNode = FlowNode(
@@ -769,8 +777,8 @@ void main() {
       );
 
       final graph = RuleFlowGraph(
-        id: 'evening-prayers',
-        title: 'Evening Prayers',
+        id: 'evening-habits',
+        title: 'Evening Habits',
         nodes: [
           detect,
           sched,
@@ -804,22 +812,16 @@ void main() {
       final branch0 = proto.gate.any.gates[0];
       expect(branch0.whichKind(), Gate_Kind.all);
       expect(branch0.all.gates.any((g) => g.hasSchedule()), isTrue);
-      final incGate = branch0.all.gates.firstWhere((g) => g.hasAll());
-      expect(
-        incGate.all.gates.map((g) => g.signal.signalId),
-        containsAll(['evening_enabled', 'evening_done']),
-      );
+      final incGate = branch0.all.gates.firstWhere((g) => g.hasSignal());
+      expect(incGate.signal.extensionId, 'com.example.habits');
+      expect(incGate.signal.signalId, 'evening_done');
+      expect(incGate.signal.comparison.operand.boolValue, isFalse);
 
       final branch1 = proto.gate.any.gates[1];
-      expect(branch1.whichKind(), Gate_Kind.all);
-      expect(branch1.all.gates.map((g) => g.signal.signalId), [
-        'evening_days_since_miss',
-        'evening_days_since_miss',
-      ]);
-      expect(
-        branch1.all.gates[1].signal.comparison.operand.intValue.toInt(),
-        1,
-      );
+      expect(branch1.whichKind(), Gate_Kind.signal);
+      expect(branch1.signal.extensionId, 'com.example.habits');
+      expect(branch1.signal.signalId, 'evening_days_since_miss');
+      expect(branch1.signal.comparison.operand.intValue.toInt(), 1);
 
       // Round-trip WITH flowLayoutJson
       final withLayout = flowGraphFromProto(proto);
@@ -837,13 +839,13 @@ void main() {
         hydrated.nodes.where((n) => n.kind == FlowNodeKind.logicAll).length,
         1,
       );
-      final lycNodes = hydrated.nodes
-          .where((n) => n.kind == FlowNodeKind.lychnikon)
+      final sigNodes = hydrated.nodes
+          .where((n) => n.kind == FlowNodeKind.extensionSignal)
           .toList();
-      expect(lycNodes.length, 2);
+      expect(sigNodes.length, 2);
       expect(
-        lycNodes.map((n) => n.params['matchMode']),
-        containsAll(['incomplete', 'missed']),
+        sigNodes.map((n) => n.params['signalId']),
+        containsAll(['evening_done', 'evening_days_since_miss']),
       );
     });
 
@@ -1305,10 +1307,7 @@ void main() {
         startMinute: 23 * 60,
         endMinute: 23 * 60 + 20,
         targets: [
-          BasicTargetItem(
-            id: 'com.chrisalexanderpop.lychnikon',
-            label: 'Lychnikon',
-          ),
+          BasicTargetItem(id: 'com.example.companion', label: 'Companion'),
         ],
       );
 
@@ -1319,16 +1318,16 @@ void main() {
         UniverseDomain.UNIVERSE_DOMAIN_INSTALLED_APPS,
       );
       expect(saved.selects.map((selector) => selector.key), [
-        'com.chrisalexanderpop.lychnikon',
+        'com.example.companion',
       ]);
       expect(saved.exceptions, isEmpty);
       expect(isAdvancedFlow(saved), isFalse);
-      expect(saved.summary, contains('except Lychnikon'));
+      expect(saved.summary, contains('except Companion'));
 
       final again = basicModelFromFlow(saved);
       expect(again.everythingMode, isTrue);
-      expect(again.targets.single.id, 'com.chrisalexanderpop.lychnikon');
-      expect(again.plainEnglishSummary, contains('except Lychnikon'));
+      expect(again.targets.single.id, 'com.example.companion');
+      expect(again.plainEnglishSummary, contains('except Companion'));
     });
 
     test('a site list saves under its name', () {

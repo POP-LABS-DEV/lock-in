@@ -11,7 +11,6 @@ import 'flow_gate_ops.dart';
 import 'flow_response_steps.dart';
 import 'flow_selectors.dart';
 import 'health_connect_gate.dart';
-import 'lychnikon_flow_gate.dart';
 import 'wearable_gate.dart';
 
 const blockingDefaultsFlowId = 'blocking-defaults';
@@ -216,7 +215,6 @@ Gate? _combinedGate(RuleDraft draft) {
   final built = _additionsGate(draft.additions);
   if (built != null) return built;
   final window = _windowGate(draft);
-  final lychnikon = lychnikonGateFromDraft(draft);
   final health = healthConnectGateFromDraft(draft);
   final wearable = wearableGateFromDraft(draft);
   final calendar = calendarGateFromDraft(draft);
@@ -226,7 +224,6 @@ Gate? _combinedGate(RuleDraft draft) {
   final bluetooth = bluetoothGateFromDraft(draft);
   final parts = <Gate>[
     ?window,
-    ?lychnikon,
     ?health,
     ?wearable,
     ?calendar,
@@ -303,7 +300,6 @@ Gate? _windowGate(RuleDraft draft) {
 void readGateSkippingSpecial(
   Gate gate,
   void Function(Gate gate) visit, {
-  required void Function(LychnikonGateMatch found) onLychnikon,
   required void Function(HealthConnectGateMatch found) onHealth,
   required void Function(WearableGateMatch found) onWearable,
   required void Function(CalendarGateMatch found) onCalendar,
@@ -311,11 +307,6 @@ void readGateSkippingSpecial(
   required void Function(NetworkGateMatch found) onNetwork,
   required void Function(BluetoothGateMatch found) onBluetooth,
 }) {
-  final foundLychnikon = extractLychnikonGate(gate);
-  if (foundLychnikon != null) {
-    onLychnikon(foundLychnikon);
-    return;
-  }
   final foundHealth = extractHealthConnectGate(gate);
   if (foundHealth != null) {
     onHealth(foundHealth);
@@ -352,7 +343,6 @@ void readGateSkippingSpecial(
         readGateSkippingSpecial(
           child,
           visit,
-          onLychnikon: onLychnikon,
           onHealth: onHealth,
           onWearable: onWearable,
           onCalendar: onCalendar,
@@ -366,7 +356,6 @@ void readGateSkippingSpecial(
         readGateSkippingSpecial(
           child,
           visit,
-          onLychnikon: onLychnikon,
           onHealth: onHealth,
           onWearable: onWearable,
           onCalendar: onCalendar,

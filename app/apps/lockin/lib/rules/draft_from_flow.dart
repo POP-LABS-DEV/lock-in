@@ -12,7 +12,6 @@ import 'flow_gate_ops.dart';
 import 'flow_response_steps.dart';
 import 'flow_selectors.dart';
 import 'health_connect_gate.dart';
-import 'lychnikon_flow_gate.dart';
 import 'wearable_gate.dart';
 
 RuleDraft draftFromFlow(
@@ -64,7 +63,6 @@ RuleDraft draftFromFlow(
   var goalTargets = <RuleTarget>[];
   CooldownGate? cooldown;
   final signals = <RuleSignalClause>[];
-  LychnikonGateMatch? lychnikon;
   HealthConnectGateMatch? health;
   WearableGateMatch? wearable;
   CalendarGateMatch? calendar;
@@ -80,30 +78,23 @@ RuleDraft draftFromFlow(
   NetworkGateMatch? network;
   BluetoothGateMatch? bluetooth;
   if (flow.hasGate()) {
-    lychnikon = extractLychnikonGate(flow.gate);
     health = extractHealthConnectGate(flow.gate);
     wearable = extractWearableGate(flow.gate);
-    calendar = (lychnikon == null && health == null && wearable == null)
+    calendar = (health == null && wearable == null)
         ? extractCalendarGate(flow.gate)
         : null;
-    driving =
-        (lychnikon == null &&
-            health == null &&
-            wearable == null &&
-            calendar == null)
+    driving = (health == null && wearable == null && calendar == null)
         ? extractDrivingGate(flow.gate)
         : null;
     location =
-        (lychnikon == null &&
-            health == null &&
+        (health == null &&
             wearable == null &&
             calendar == null &&
             driving == null)
         ? extractLocationGate(flow.gate)
         : null;
     network =
-        (lychnikon == null &&
-            health == null &&
+        (health == null &&
             wearable == null &&
             calendar == null &&
             driving == null &&
@@ -111,8 +102,7 @@ RuleDraft draftFromFlow(
         ? extractNetworkGate(flow.gate)
         : null;
     bluetooth =
-        (lychnikon == null &&
-            health == null &&
+        (health == null &&
             wearable == null &&
             calendar == null &&
             driving == null &&
@@ -120,8 +110,7 @@ RuleDraft draftFromFlow(
             network == null)
         ? extractBluetoothGate(flow.gate)
         : null;
-    if (lychnikon == null &&
-        health == null &&
+    if (health == null &&
         wearable == null &&
         calendar == null &&
         driving == null &&
@@ -186,7 +175,6 @@ RuleDraft draftFromFlow(
               break;
           }
         },
-        onLychnikon: (found) => lychnikon ??= found,
         onHealth: (found) => health ??= found,
         onWearable: (found) => wearable ??= found,
         onCalendar: (found) => calendar ??= found,
@@ -372,10 +360,6 @@ RuleDraft draftFromFlow(
       NumericPrecision.NUMERIC_PRECISION_FP8 => 2,
       _ => 0,
     },
-    lychnikonRoutines: lychnikon?.routines ?? const {},
-    lychnikonPenaltyEnabled: lychnikon?.penaltyEnabled ?? false,
-    lychnikonPenaltyDays: lychnikon?.penaltyDays ?? 3,
-    lychnikonFailClosed: lychnikon?.failClosed ?? false,
     healthCalorieChecks: health?.checks ?? const [],
     healthMaxDaysSinceWorkout: health?.maxDaysSinceWorkout,
     healthFailClosed: health?.failClosed ?? false,

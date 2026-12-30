@@ -137,7 +137,7 @@ void main() {
             groups: const [
               ActiveBlockGroupView(
                 flowId: 'evening',
-                title: 'Evening Prayers',
+                title: 'Evening Habits',
                 cause: 'Missed',
                 entries: [
                   ActiveBlockEntry(

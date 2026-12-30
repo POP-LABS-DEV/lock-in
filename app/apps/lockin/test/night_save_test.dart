@@ -41,7 +41,7 @@ void main() {
         base: NightPlan(
           release: Gate(
             signal: SignalGate(
-              extensionId: 'lockin.builtin.prayer',
+              extensionId: 'com.example.habits',
               signalId: 'morning_done',
             ),
           ),

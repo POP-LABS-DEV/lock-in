@@ -115,7 +115,6 @@ export 'src/pages/rules/calendar_section.dart';
 export 'src/pages/rules/driving_section.dart';
 export 'src/pages/rules/health_connect_section.dart';
 export 'src/pages/rules/wearable_section.dart';
-export 'src/pages/rules/lychnikon_section.dart';
 export 'src/pages/rules/quota_options_section.dart';
 export 'src/pages/rules/rule_draft_screen.dart';
 export 'src/pages/rules/v2/basic/basic_action_card.dart';

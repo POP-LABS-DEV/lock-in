@@ -399,7 +399,6 @@ internal object PowerAttribution {
         PowerIds.EXT_NAMIDA -> Descriptor("Namida Guard", "/settings/extensions")
         PowerIds.EXT_CALENDAR -> Descriptor("Calendar", "/settings/calendar")
         PowerIds.EXT_HEALTH_CONNECT -> Descriptor("Health Connect", "/settings/extensions")
-        PowerIds.EXT_LYCHNIKON -> Descriptor("Lychnikon", "/settings/extensions")
         PowerIds.EXT_CONTEXT -> Descriptor("Places & Context", "/rules/places")
         PowerIds.EXT_BROWSER_FIREFOX -> Descriptor("Firefox Extension", "/settings/browsers")
         else -> Descriptor(

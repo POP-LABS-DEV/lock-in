@@ -6,39 +6,13 @@ import 'package:lockin/settings/extension_catalog.dart';
 import 'package:lockin_proto/lockin_proto.dart';
 
 void main() {
-  test('the lychnikon pack publishes done, enabled, and days since a miss', () {
+  test('catalog excludes private personal companion packs', () {
     final entries = catalogEntries(
       File('assets/extensions.json').readAsStringSync(),
     );
-    final row = entries.singleWhere(
-      (entry) =>
-          entry.manifest.id == 'lock-in.extension.chrisalexanderpop.lychnikon',
-    );
-    final ids = row.manifest.signals.map((spec) => spec.id).toList();
-    expect(ids, contains('morning_done'));
-    expect(ids, contains('morning_enabled'));
-    expect(ids, contains('morning_days_since_miss'));
-    expect(ids, contains('previous_evening_done'));
-    expect(ids, contains('readings_days_since_miss'));
-    expect(ids, contains('evening_plains_done'));
-    expect(ids, hasLength(16));
     expect(
-      row.manifest.signals
-          .singleWhere((spec) => spec.id == 'previous_evening_done')
-          .type,
-      ValueType.VALUE_TYPE_BOOL,
-    );
-    expect(
-      row.manifest.signals
-          .singleWhere((spec) => spec.id == 'morning_done')
-          .type,
-      ValueType.VALUE_TYPE_BOOL,
-    );
-    expect(
-      row.manifest.signals
-          .singleWhere((spec) => spec.id == 'morning_days_since_miss')
-          .type,
-      ValueType.VALUE_TYPE_INT,
+      entries.any((entry) => entry.manifest.id.contains('chrisalexanderpop')),
+      isFalse,
     );
   });
 

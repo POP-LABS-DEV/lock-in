@@ -68,13 +68,13 @@ bool extensionLocked(ExtensionRow row) {
 ExtensionKind? extensionKind(ExtensionRow row) {
   if (extensionLocked(row)) return null;
   if (row.id == 'lock-in.extension.vision.adult') return ExtensionKind.vision;
-  if (row.id == 'lock-in.extension.chrisalexanderpop.lychnikon' ||
-      row.id == 'lock-in.extension.health_connect' ||
+  if (row.id == 'lock-in.extension.health_connect' ||
       row.id == 'lock-in.extension.wearable' ||
       row.id == 'lock-in.extension.calendar' ||
       row.id == 'lock-in.extension.driving' ||
       row.id == 'lock-in.extension.com.msob7y.namida' ||
-      row.id == 'lock-in.extension.download_protection') {
+      row.id == 'lock-in.extension.download_protection' ||
+      row.classLabel == 'External companion') {
     return ExtensionKind.companions;
   }
   if (row.id.startsWith('lock-in.extension.list.') ||
@@ -133,7 +133,6 @@ IconData extensionIcon(String id) {
     'lock-in.extension.browser.jelly' => Icons.water_drop_outlined,
     'lock-in.extension.browser.linux' => Icons.terminal_outlined,
     'lock-in.extension.vision.adult' => Icons.center_focus_strong_outlined,
-    'lock-in.extension.chrisalexanderpop.lychnikon' => Icons.menu_book_outlined,
     'lock-in.extension.health_connect' => Icons.monitor_heart_outlined,
     'lock-in.extension.wearable' => Icons.watch_outlined,
     'lock-in.extension.calendar' => Icons.calendar_month_outlined,

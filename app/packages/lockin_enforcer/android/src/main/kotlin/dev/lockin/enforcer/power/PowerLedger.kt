@@ -506,7 +506,6 @@ internal object PowerIds {
     const val EXT_CALENDAR = "lock-in.extension.calendar"
     const val EXT_HEALTH_CONNECT = "lock-in.extension.health_connect"
     const val EXT_WEARABLE = "lock-in.extension.wearable"
-    const val EXT_LYCHNIKON = "lock-in.extension.chrisalexanderpop.lychnikon"
     const val EXT_CONTEXT = "lockin.builtin.context"
     const val EXT_BROWSER_FIREFOX = "lockin.user.browser.firefox"
 }

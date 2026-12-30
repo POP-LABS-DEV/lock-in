@@ -14,7 +14,6 @@ import '../../context_conditions_section.dart';
 import '../../context_draft.dart';
 import '../../driving_section.dart';
 import '../../health_connect_section.dart';
-import '../../lychnikon_section.dart';
 import '../../minute_label.dart';
 import '../../wearable_section.dart';
 import '../basic/quota_scope_section.dart';
@@ -109,7 +108,6 @@ class _FlowNodeConditionEditorState extends State<FlowNodeConditionEditor> {
       FlowNodeKind.keywords => _buildKeywords(context),
       FlowNodeKind.drivingSpeed => _buildDriving(),
       FlowNodeKind.downloadProtection => _buildDownloads(context),
-      FlowNodeKind.lychnikon => _buildLychnikon(),
       FlowNodeKind.calendar => _buildCalendar(),
       FlowNodeKind.healthConnect => _buildHealth(),
       FlowNodeKind.wearable => _buildWearable(),
@@ -1129,77 +1127,6 @@ class _FlowNodeConditionEditorState extends State<FlowNodeConditionEditor> {
           style: LockinType.small(p),
         ),
       ],
-    );
-  }
-
-  Widget _buildLychnikon() {
-    final routines =
-        ((node.params['routines'] as List?)?.cast<String>() ?? ['morning'])
-            .toSet();
-    final rawMode = node.params['matchMode'] as String?;
-    final penaltyEnabled = (node.params['penaltyEnabled'] as bool?) ?? false;
-    final mode = switch (rawMode) {
-      'missed' => LychnikonMatchMode.missedOnly,
-      'both' => LychnikonMatchMode.both,
-      'incomplete' => LychnikonMatchMode.incompleteOnly,
-      _ =>
-        penaltyEnabled
-            ? LychnikonMatchMode.both
-            : LychnikonMatchMode.incompleteOnly,
-    };
-    final penaltyDays = ((node.params['penaltyDays'] as int?) ?? 1).clamp(
-      1,
-      14,
-    );
-    final failClosed = (node.params['failClosed'] as bool?) ?? false;
-
-    void save(Set<String> r, LychnikonMatchMode m, int pd, bool fc) {
-      final names = [
-        for (final cat in lychnikonRoutinesCatalog)
-          if (r.contains(cat.id)) cat.label,
-      ];
-      final modeStr = switch (m) {
-        LychnikonMatchMode.missedOnly => 'missed',
-        LychnikonMatchMode.both => 'both',
-        LychnikonMatchMode.incompleteOnly => 'incomplete',
-      };
-      final pe = m != LychnikonMatchMode.incompleteOnly;
-      final summary = names.isEmpty
-          ? 'No routine selected'
-          : switch (m) {
-              LychnikonMatchMode.missedOnly =>
-                '${names.join(', ')} · Missed (${pd}d)',
-              LychnikonMatchMode.both =>
-                '${names.join(', ')} incomplete or missed (${pd}d)',
-              LychnikonMatchMode.incompleteOnly =>
-                '${names.join(', ')} incomplete',
-            };
-      _emitParams({
-        'routines': r.toList(),
-        'matchMode': modeStr,
-        'penaltyEnabled': pe,
-        'penaltyDays': pd,
-        'failClosed': fc,
-      }, summary: summary);
-    }
-
-    return LychnikonSection(
-      routines: routines,
-      matchMode: mode,
-      penaltyEnabled: mode != LychnikonMatchMode.incompleteOnly,
-      penaltyDays: penaltyDays,
-      failClosed: failClosed,
-      onRoutinesChanged: (next) => save(next, mode, penaltyDays, failClosed),
-      onMatchModeChanged: (nextMode) =>
-          save(routines, nextMode, penaltyDays, failClosed),
-      onPenaltyEnabledChanged: (v) => save(
-        routines,
-        v ? LychnikonMatchMode.both : LychnikonMatchMode.incompleteOnly,
-        penaltyDays,
-        failClosed,
-      ),
-      onPenaltyDaysChanged: (v) => save(routines, mode, v, failClosed),
-      onFailClosedChanged: (v) => save(routines, mode, penaltyDays, v),
     );
   }
 

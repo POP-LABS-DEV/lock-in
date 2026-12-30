@@ -43,44 +43,8 @@ Duration deviceSyncInterval({required bool handshakePending}) {
 /// Fires after a shared-state sync so an open screen can reload.
 final syncPulses = StreamController<void>.broadcast();
 
-/// The live session registers this when it starts watching.
-///
-/// Lychnikon calls it the moment a done flag changes, ahead of the minute poll.
-void Function()? onPrayerFactsPosted;
-
-/// Prayer snapshot for the done flags Lychnikon actually returned.
-///
-/// A missing morning flag is left unset. Writing it as false is how a phone
-/// that only knew the evening stamped `morning_done` false for every device.
-SyncedPrayerSnapshot? prayerSnapshotForSignals({
-  required List<SignalValue> signals,
-  required String extensionId,
-  required int nowUnixMs,
-  required String sourceDeviceId,
-}) {
-  bool? boolFact(String id) {
-    for (final signal in signals) {
-      if (signal.extensionId == extensionId &&
-          signal.signalId == id &&
-          signal.value.hasBoolValue()) {
-        return signal.value.boolValue;
-      }
-    }
-    return null;
-  }
-
-  final morning = boolFact('morning_done');
-  final evening = boolFact('evening_done');
-  if (morning == null && evening == null) return null;
-  final snapshot = SyncedPrayerSnapshot(
-    usageDayEpoch: Int64(nowUnixMs ~/ Duration.millisecondsPerDay),
-    updatedAtUnixMs: Int64(nowUnixMs),
-    sourceDeviceId: sourceDeviceId,
-  );
-  if (morning != null) snapshot.morningDone = morning;
-  if (evening != null) snapshot.eveningDone = evening;
-  return snapshot;
-}
+/// External companion watcher invokes this when live signals change, ahead of the minute poll.
+void Function()? onCompanionSignalsPosted;
 
 typedef PolicySyncResult = ({
   PolicyBundle bundle,
@@ -134,7 +98,8 @@ class BuddySession implements BuddyChannel {
   String lastFactsSummary = '';
   int lastSignalCount = 0;
   String lastFactsError = '';
-  late final void Function() _postPrayerFacts = notePrayerFactsChanged;
+  late final void Function() _postCompanionSignals =
+      noteCompanionSignalsChanged;
 
   int get linkedDeviceCount => _linkedDeviceCount;
 
@@ -336,7 +301,7 @@ class BuddySession implements BuddyChannel {
   void startWatching() {
     if (_watching) return;
     _watching = true;
-    onPrayerFactsPosted = _postPrayerFacts;
+    onCompanionSignalsPosted = _postCompanionSignals;
     unawaited(poll());
     _scheduleNextWatch();
     final watch = AccountWatch(
@@ -350,8 +315,8 @@ class BuddySession implements BuddyChannel {
 
   void stopWatching() {
     _watching = false;
-    if (identical(onPrayerFactsPosted, _postPrayerFacts)) {
-      onPrayerFactsPosted = null;
+    if (identical(onCompanionSignalsPosted, _postCompanionSignals)) {
+      onCompanionSignalsPosted = null;
     }
     _accountWatch?.stop();
     _accountWatch = null;
@@ -378,8 +343,8 @@ class BuddySession implements BuddyChannel {
     });
   }
 
-  /// Posts shared prayer facts now. Does not wait for [deviceSyncInterval].
-  Future<void> notePrayerFactsChanged() {
+  /// Posts live companion signals now. Does not wait for [deviceSyncInterval].
+  Future<void> noteCompanionSignalsChanged() {
     return syncRuntimeFacts().then(
       (_) {},
       onError: (Object error) {
@@ -517,7 +482,7 @@ class BuddySession implements BuddyChannel {
     return false;
   }
 
-  /// Syncs live on-device extension signals (Lychnikon prayers/readings/miss-days,
+  /// Syncs live on-device extension signals (external companions, Calendar, Health, Driving,
   /// Calendar, Health Connect, Driving) and runtime state with linked devices.
   Future<({int signalCount, String factsSummary})> syncRuntimeFacts() async {
     final link = deviceLink;
@@ -533,13 +498,6 @@ class BuddySession implements BuddyChannel {
     try {
       final signals = await host.currentSignals();
       final local = SyncedRuntimeState(signals: signals);
-      final prayer = prayerSnapshotForSignals(
-        signals: signals,
-        extensionId: DeviceLink.lychnikonExtensionId,
-        nowUnixMs: now,
-        sourceDeviceId: link.deviceId,
-      );
-      if (prayer != null) local.prayer = prayer;
       // Include active night-pass leases, pass budget usage, lockouts, and strikes.
       try {
         final night = await host.readNightRuntime();

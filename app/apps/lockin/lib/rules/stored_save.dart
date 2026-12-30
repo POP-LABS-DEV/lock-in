@@ -132,8 +132,7 @@ Set<String> storedLockedSignals(Flow flow) {
   if (!flow.hasGate()) return const {};
   final locked = <String>{};
   void walk(Gate gate) {
-    if (extractLychnikonGate(gate) != null ||
-        extractHealthConnectGate(gate) != null ||
+    if (extractHealthConnectGate(gate) != null ||
         extractWearableGate(gate) != null ||
         extractCalendarGate(gate) != null ||
         extractDrivingGate(gate) != null) {
@@ -167,8 +166,7 @@ Set<String> storedLockedSignals(Flow flow) {
 enum _Kind { always, schedule, quota, cooldown, opaque }
 
 _Kind _kind(Gate gate) {
-  if (extractLychnikonGate(gate) != null ||
-      extractHealthConnectGate(gate) != null ||
+  if (extractHealthConnectGate(gate) != null ||
       extractWearableGate(gate) != null ||
       extractCalendarGate(gate) != null ||
       extractDrivingGate(gate) != null) {
@@ -193,8 +191,7 @@ _Kind _kind(Gate gate) {
 _Kind _allKind(Gate gate) {
   var kind = _Kind.always;
   for (final child in gate.all.gates) {
-    if (extractLychnikonGate(child) != null ||
-        extractHealthConnectGate(child) != null ||
+    if (extractHealthConnectGate(child) != null ||
         extractWearableGate(child) != null ||
         extractCalendarGate(child) != null ||
         extractDrivingGate(child) != null) {
@@ -541,7 +538,6 @@ void _patchGate(Flow flow, RuleDraft edited, RuleDraft loaded) {
       break;
   }
   if (_sameClauses(edited.signals, loaded.signals) &&
-      _sameLychnikon(edited, loaded) &&
       sameHealthConnect(edited, loaded) &&
       sameWearable(edited, loaded) &&
       sameCalendar(edited, loaded)) {
@@ -552,14 +548,6 @@ void _patchGate(Flow flow, RuleDraft edited, RuleDraft loaded) {
     return;
   }
   _touchSignals(flow, edited);
-}
-
-bool _sameLychnikon(RuleDraft left, RuleDraft right) {
-  return left.lychnikonPenaltyEnabled == right.lychnikonPenaltyEnabled &&
-      left.lychnikonPenaltyDays == right.lychnikonPenaltyDays &&
-      left.lychnikonFailClosed == right.lychnikonFailClosed &&
-      left.lychnikonRoutines.length == right.lychnikonRoutines.length &&
-      left.lychnikonRoutines.containsAll(right.lychnikonRoutines);
 }
 
 void _removeChild(Flow flow, int index) {
@@ -689,14 +677,12 @@ Gate? _whenFromDraft(RuleDraft draft) {
 }
 
 void _install(Flow flow, Gate? when, RuleDraft draft) {
-  final lychnikon = lychnikonGateFromDraft(draft);
   final health = healthConnectGateFromDraft(draft);
   final wearable = wearableGateFromDraft(draft);
   final calendar = calendarGateFromDraft(draft);
   final driving = drivingGateFromDraft(draft);
   final parts = <Gate>[
     ?when,
-    ?lychnikon,
     ?health,
     ?wearable,
     ?calendar,
@@ -718,8 +704,7 @@ bool _signalsPlain(Flow flow) {
   if (!flow.hasGate()) return true;
   var plain = true;
   void walk(Gate gate) {
-    if (extractLychnikonGate(gate) != null ||
-        extractHealthConnectGate(gate) != null ||
+    if (extractHealthConnectGate(gate) != null ||
         extractWearableGate(gate) != null ||
         extractCalendarGate(gate) != null ||
         extractDrivingGate(gate) != null) {

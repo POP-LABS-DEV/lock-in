@@ -44,7 +44,7 @@ internal fun screenProtection(bundle: PolicyBundle): Boolean {
  * An app block without [Flow.getScreenWatch] does not count.
  */
 internal fun visionFlow(bundle: PolicyBundle, packageName: String): Flow? {
-    if (packageName.isEmpty() || packageName == ScreenPolicy.LYCHNIKON_PACKAGE || adultScreenVariant(bundle) == null) return null
+    if (packageName.isEmpty() || packageName in exemptCompanionPackages(bundle) || adultScreenVariant(bundle) == null) return null
     val named = bundle.flowsList.firstOrNull { flow ->
         flow.enabled && flow.screenWatch && selectsPackage(flow, packageName) && !exceptsPackage(flow, packageName)
     }

@@ -9,6 +9,8 @@ const adultScreenConfigType = 'lockin.extension.v1.AdultScreenInstall';
 const namidaExtensionId = 'lock-in.extension.com.msob7y.namida';
 const namidaConfigType = 'lockin.extension.v1.NamidaInstall';
 const namidaPackageId = 'com.msob7y.namida';
+const externalCompanionConfigType =
+    'lockin.extension.v1.ExternalCompanionConfig';
 
 class CatalogEntry {
   const CatalogEntry({required this.manifest, required this.pack});
@@ -376,6 +378,7 @@ ExtensionClass _class(String name) {
     'app' => ExtensionClass.EXTENSION_CLASS_APP,
     'site_list' => ExtensionClass.EXTENSION_CLASS_SITE_LIST,
     'free_media' => ExtensionClass.EXTENSION_CLASS_FREE_MEDIA,
+    'external_companion' => ExtensionClass.EXTENSION_CLASS_EXTERNAL_COMPANION,
     _ => ExtensionClass.EXTENSION_CLASS_UNSPECIFIED,
   };
 }
@@ -405,6 +408,7 @@ String classLabel(ExtensionClass kind) {
     ExtensionClass.EXTENSION_CLASS_APP => 'App',
     ExtensionClass.EXTENSION_CLASS_SITE_LIST => 'Site list',
     ExtensionClass.EXTENSION_CLASS_FREE_MEDIA => 'Free media',
+    ExtensionClass.EXTENSION_CLASS_EXTERNAL_COMPANION => 'External companion',
     _ => '',
   };
 }

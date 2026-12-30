@@ -24,7 +24,12 @@ import kotlin.concurrent.thread
  */
 object UnknownBrowsers {
     private const val TAG = "LockinBrowser"
-    private val COMPANION_PACKAGES = setOf(NAMIDA_PACKAGE, ScreenPolicy.LYCHNIKON_PACKAGE)
+    private val COMPANION_PACKAGES = setOf(NAMIDA_PACKAGE)
+    private fun exemptPackages(context: Context): Set<String> {
+        val bundle = runCatching { PolicyBundleFile.readParsed(context) }.getOrNull()
+        val dynamic = if (bundle != null) exemptCompanionPackages(bundle) else emptySet()
+        return if (dynamic.isEmpty()) COMPANION_PACKAGES else COMPANION_PACKAGES + dynamic
+    }
     private val scanning = AtomicBoolean(false)
     private val considered = ConcurrentHashMap.newKeySet<String>()
     private val lock = Any()
@@ -90,7 +95,7 @@ object UnknownBrowsers {
             val ids = installCatalog(context).entriesList.flatMap { it.appIdsList }
             openUnknownBrowsers(
                 deviceFiles(context).absolutePath,
-                ids + context.packageName + COMPANION_PACKAGES,
+                ids + context.packageName + exemptPackages(context),
             )
             true
         } catch (error: Exception) {
@@ -100,7 +105,7 @@ object UnknownBrowsers {
     }
 
     private fun foregroundReason(context: Context, appId: String): String? {
-        if (appId in COMPANION_PACKAGES) return null
+        if (appId in exemptPackages(context)) return null
         if (!open(context)) return null
         if (BrowserCatalogIndex(installCatalog(context)).entry(appId) != null) return null
         val info = try {
@@ -123,9 +128,10 @@ object UnknownBrowsers {
             Log.i(TAG, "scan ${error.message}")
             return
         }
+        val exempt = exemptPackages(context)
         for (info in apps) {
             if (info.packageName == context.packageName) continue
-            if (info.packageName in COMPANION_PACKAGES) continue
+            if (info.packageName in exempt) continue
             if (index.entry(info.packageName) != null) continue
             val reason = when {
                 embedsBrowserEngine(info) -> "engine"

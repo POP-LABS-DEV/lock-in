@@ -17,7 +17,6 @@ import 'device_names.dart';
 import 'device_session.dart';
 import 'envelope.dart';
 import 'pairing_payload.dart';
-import 'prayer_expiry.dart';
 
 export 'device_names.dart';
 export 'pairing_payload.dart';
@@ -465,8 +464,6 @@ class DeviceLink {
   static const runtimeStateNamespace = 'runtime_state';
   static const buddyVaultNamespace = 'buddy_vault';
   static const deviceAppsNamespace = 'device_apps';
-  static const lychnikonExtensionId =
-      'lock-in.extension.chrisalexanderpop.lychnikon';
 
   static String usageNamespace(String usageDay) => 'usage:$usageDay';
 
@@ -599,8 +596,8 @@ class DeviceLink {
     );
   }
 
-  /// Pulls, CRDT-merges, and CAS-pushes `SyncedRuntimeState` (live extension signals
-  /// including Lychnikon prayer completion, active grants, lockouts, strikes, and night passes).
+  /// Pulls, CRDT-merges, and CAS-pushes `SyncedRuntimeState` (live extension signals,
+  /// active grants, lockouts, strikes, and night passes).
   Future<({SyncedRuntimeState state, int version})> syncRuntimeState(
     SyncedRuntimeState local, {
     int? nowUnixMs,
@@ -1079,14 +1076,24 @@ SyncedRuntimeState mergeRuntimeStates(
     for (final k in strikes.keys.toList()..sort()) strikes[k]!,
   ];
 
+  // Preserve deprecated field 7 via LWW for wire compatibility with older peers.
+  // ignore: deprecated_member_use
   SyncedPrayerSnapshot? prayer;
+  // ignore: deprecated_member_use
   if (local.hasPrayer() && remote.hasPrayer()) {
+    // ignore: deprecated_member_use
     prayer = remote.prayer.updatedAtUnixMs >= local.prayer.updatedAtUnixMs
+        // ignore: deprecated_member_use
         ? remote.prayer.deepCopy()
+        // ignore: deprecated_member_use
         : local.prayer.deepCopy();
+    // ignore: deprecated_member_use
   } else if (local.hasPrayer()) {
+    // ignore: deprecated_member_use
     prayer = local.prayer.deepCopy();
+    // ignore: deprecated_member_use
   } else if (remote.hasPrayer()) {
+    // ignore: deprecated_member_use
     prayer = remote.prayer.deepCopy();
   }
 
@@ -1094,15 +1101,6 @@ SyncedRuntimeState mergeRuntimeStates(
   for (final sig in [...local.signals, ...remote.signals]) {
     if (sig.extensionId.isEmpty || sig.signalId.isEmpty) continue;
     final copy = sig.deepCopy();
-    if (copy.extensionId == DeviceLink.lychnikonExtensionId) {
-      copy.expiresAtUnixMs = Int64(
-        lychnikonDeadline(
-          observedAtUnixMs: copy.observedAtUnixMs.toInt(),
-          expiresAtUnixMs: copy.expiresAtUnixMs.toInt(),
-          utcOffsetMinutes: utcOffsetMinutes,
-        ),
-      );
-    }
     final exp = copy.expiresAtUnixMs.toInt();
     if (nowUnixMs > 0 && exp > 0 && exp <= nowUnixMs) continue;
     final key = '${copy.extensionId}\u0000${copy.signalId}\u0000${copy.key}';
@@ -1127,6 +1125,7 @@ SyncedRuntimeState mergeRuntimeStates(
     signals: sortedSignals,
   );
   out.nightPassUsage.addAll(nightPass);
+  // ignore: deprecated_member_use
   if (prayer != null) out.prayer = prayer;
   return out;
 }
@@ -1134,33 +1133,11 @@ SyncedRuntimeState mergeRuntimeStates(
 /// Concise human-readable summary of live extension signals (matching Rust `summarize_synced_facts`).
 String summarizeRuntimeFacts(List<SignalValue> signals) {
   if (signals.isEmpty) return '';
-  bool? boolFact(String ext, String id) {
-    for (final s in signals) {
-      if (s.extensionId == ext && s.signalId == id && s.value.hasBoolValue()) {
-        return s.value.boolValue;
-      }
-    }
-    return null;
-  }
-
   final parts = <String>[];
-  const lyc = DeviceLink.lychnikonExtensionId;
-  if (boolFact(lyc, 'morning_enabled') == true) {
-    final done = boolFact(lyc, 'morning_done');
-    if (done != null) {
-      parts.add(done ? 'Morning prayers done' : 'Morning prayers open');
-    }
-  }
-  if (boolFact(lyc, 'readings_enabled') == true) {
-    final done = boolFact(lyc, 'readings_done');
-    if (done != null) {
-      parts.add(done ? 'Readings done' : 'Readings open');
-    }
-  }
-  if (boolFact(lyc, 'evening_enabled') == true) {
-    final done = boolFact(lyc, 'evening_done');
-    if (done != null) {
-      parts.add(done ? 'Evening prayers done' : 'Evening prayers open');
+  for (final s in signals.take(3)) {
+    if (s.value.hasBoolValue()) {
+      final label = s.signalId.replaceAll('_', ' ');
+      parts.add('$label: ${s.value.boolValue ? 'yes' : 'no'}');
     }
   }
   if (parts.isEmpty) return '${signals.length} live facts synced';

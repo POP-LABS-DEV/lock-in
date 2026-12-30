@@ -148,7 +148,7 @@ final settingsDeck = <DeckPage>[
         ),
       ],
       syncStatus: 'Synced version 196 to server (14 rules).',
-      factsSummary: 'Morning prayers done · Readings open · 15 facts',
+      factsSummary: 'Morning habit done · Readings open · 15 facts',
       onSync: galleryNoop,
       onRestore: galleryNoop,
       onShowCode: galleryNoop,
@@ -914,8 +914,8 @@ final settingsDeck = <DeckPage>[
 
 const _builtinExtensions = <ExtensionRow>[
   ExtensionRow(
-    id: 'lockin.builtin.prayer',
-    name: 'Prayer',
+    id: 'lockin.builtin.context',
+    name: 'Context',
     version: '1',
     origin: 'Built-in',
   ),
@@ -1010,13 +1010,12 @@ const _adultInstalled = ExtensionRow(
 
 const _catalogPreview = <ExtensionRow>[
   ExtensionRow(
-    id: 'lock-in.extension.chrisalexanderpop.lychnikon',
-    name: 'Lychnikon',
+    id: 'com.example.habits',
+    name: 'Habits Companion',
     version: '1',
-    origin: 'Yours',
-    classLabel: 'App',
-    description:
-        'Prayer completion from Lychnikon. A rule decides what these facts do.',
+    origin: 'Third-party',
+    classLabel: 'External companion',
+    description: 'Daily habit completion from an external companion app. A rule decides what these facts do.',
     signalNames: ['Morning done', 'Evening done', 'Readings done'],
     packageCount: 1,
   ),

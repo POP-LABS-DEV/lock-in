@@ -64,7 +64,7 @@ internal object AlarmRegistrar {
                 val offset = TimeZone.getDefault().getOffset(now) / 60_000
                 val foreground = lastForeground.get()
                 val usage = usageBytes(app, now, offset, foreground)
-                PrayerWatch.prime(app)
+                ExternalCompanionWatch.prime(app)
                 val encoded = rustSyncAlarms(
                     deviceFiles(app).absolutePath,
                     now,

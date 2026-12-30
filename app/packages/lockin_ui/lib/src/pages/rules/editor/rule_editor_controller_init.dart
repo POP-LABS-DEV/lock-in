@@ -87,10 +87,6 @@ extension RuleEditorControllerInit on RuleEditorController {
     exceptionInputController = TextEditingController();
     suspendPackage = draft.suspendPackage;
     lockoutRestOfDay = draft.lockoutRestOfDay;
-    lychnikonRoutines = {...draft.lychnikonRoutines};
-    lychnikonPenaltyEnabled = draft.lychnikonPenaltyEnabled;
-    lychnikonPenaltyDays = draft.lychnikonPenaltyDays.clamp(1, 14);
-    lychnikonFailClosed = draft.lychnikonFailClosed;
     healthCalorieChecks = [...draft.healthCalorieChecks];
     healthMaxDaysSinceWorkout = draft.healthMaxDaysSinceWorkout;
     healthFailClosed = draft.healthFailClosed;
@@ -170,11 +166,6 @@ extension RuleEditorControllerInit on RuleEditorController {
       count++;
     }
     if (signals.isNotEmpty) count++;
-    if (lychnikonRoutines.isNotEmpty ||
-        lychnikonPenaltyEnabled ||
-        lychnikonFailClosed) {
-      count++;
-    }
     if (healthCalorieChecks.isNotEmpty ||
         healthMaxDaysSinceWorkout != null ||
         healthFailClosed) {

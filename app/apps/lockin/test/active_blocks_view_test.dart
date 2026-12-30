@@ -34,7 +34,7 @@ void main() {
     expect(flowDisplayTitle(crossDeviceDiscordFlow()), 'Discord');
     expect(flowDisplayTitle(Flow(id: 'rule-1796535660529', title: '')), 'Rule');
     expect(isGeneratedRuleId('rule-1796535660529'), isTrue);
-    expect(isGeneratedRuleId('evening-prayers'), isFalse);
+    expect(isGeneratedRuleId('evening-habits'), isFalse);
   });
 
   test('activeQuotaRows recovers cross-device Discord title and icon from legacy daemon payload', () {

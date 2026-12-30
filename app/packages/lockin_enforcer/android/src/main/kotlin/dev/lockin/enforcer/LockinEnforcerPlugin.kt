@@ -165,8 +165,8 @@ class LockinEnforcerPlugin :
             val deg = (bearing ?: -1f).toDouble()
             pushEvent { it.onDrivingLimitNeeded(lat, lon, deg) }
         }
-        PrayerWatch.onDoneFlagsChanged = {
-            pushEvent { it.onPrayerFactsChanged() }
+        ExternalCompanionWatch.onCompanionSignalsChanged = {
+            pushEvent { it.onCompanionSignalsChanged() }
         }
     }
 
@@ -192,7 +192,7 @@ class LockinEnforcerPlugin :
             SensorHooks.onSensor = null
             SensorHooks.onTamper = null
             DrivingWatch.setLiveLookup(null)
-            PrayerWatch.onDoneFlagsChanged = null
+            ExternalCompanionWatch.onCompanionSignalsChanged = null
         }
     }
 
@@ -1099,7 +1099,7 @@ class LockinEnforcerPlugin :
         }
         pushBundle(merged)
         if (id.startsWith("lock-in.extension.list.")) SiteListSync.fetch(context, id)
-        if (id == PRAYER_EXTENSION_ID) PrayerWatch.refresh(context)
+        ExternalCompanionWatch.refresh(context)
         if (id == HEALTH_EXTENSION_ID) {
             HealthConnectWatch.refresh(context)
             HealthConnectWatch.requestAccess(context)
@@ -1130,7 +1130,7 @@ class LockinEnforcerPlugin :
             removeStoredExtension(context, extensionId, System.currentTimeMillis())
         }
         if (extensionId == ADULT_SCREEN_ID) AdultWeights.deleteInstalled(context)
-        if (extensionId == PRAYER_EXTENSION_ID) PrayerWatch.refresh(context)
+        ExternalCompanionWatch.refresh(context)
         if (extensionId == HEALTH_EXTENSION_ID) HealthConnectWatch.refresh(context)
         if (extensionId == WEARABLE_EXTENSION_ID) WearableWatch.stop(context)
         if (extensionId == CALENDAR_EXTENSION_ID) CalendarWatch.refresh(context)
@@ -1499,6 +1499,7 @@ class LockinEnforcerPlugin :
     private fun pushBundle(bytes: ByteArray) {
         appContext?.let {
             dev.lockin.enforcer.install.BrowserHost.publishPolicy(it)
+            ExternalCompanionWatch.refresh(it)
             ContextWatch.refresh(it)
             CalendarWatch.noteBundle(bytes)
             CalendarWatch.refresh(it)
@@ -1523,8 +1524,8 @@ class LockinEnforcerPlugin :
 
     override fun currentSignals(): List<ByteArray> {
         val context = appContext
-        if (context != null && PrayerWatch.current().isEmpty()) {
-            PrayerWatch.currentOrQuery(context)
+        if (context != null && ExternalCompanionWatch.current().isEmpty()) {
+            ExternalCompanionWatch.currentOrQuery(context)
         }
         return SignalHub.current().map { it.toByteArray() }
     }

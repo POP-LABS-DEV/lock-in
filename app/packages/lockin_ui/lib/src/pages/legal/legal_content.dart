@@ -55,9 +55,10 @@ const privacyPolicySections = <LegalSection>[
       'Hardware-backed pass vaults: exception pass counters and protection '
           'state are sealed locally (using Android StrongBox/TEE when '
           'available) with rollback protection.',
-      'Lychnikon integration: reads only a binary prayer-completion status '
-          '(done or not done). Lock-In never inspects prayer or confession '
-          'content and exempts Lychnikon from Screen Watch.',
+      'External companion extensions: read only the typed signals declared '
+          'in an installed companion manifest. Lock-In verifies provider package '
+          'ownership and optional signing certificate pins, and exempts opted-in '
+          'companions from Screen Watch.',
     ],
   ),
   LegalSection(

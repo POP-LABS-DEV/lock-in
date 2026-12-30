@@ -311,7 +311,7 @@ void main() {
           value: Value(intValue: Int64(45)),
         ),
         SignalValue(
-          extensionId: 'lock-in.extension.chrisalexanderpop.lychnikon',
+          extensionId: 'com.example.habits',
           signalId: 'morning_days_since_miss',
           value: Value(intValue: Int64(2)),
         ),
@@ -320,6 +320,7 @@ void main() {
     expect(snap.signals.map((s) => s.signalId).toList(), [
       'days_since_workout',
       'place_dwell_minutes_today',
+      'morning_days_since_miss',
     ]);
     expect(snap.placeNames['p-gym'], 'Gym');
     expect(

@@ -124,7 +124,7 @@ final rulesV2Deck = <DeckPage>[
 const mockInstalledExtensions = <String>{
   'lock-in.extension.social.instagram',
   'lock-in.extension.driving',
-  'lock-in.extension.chrisalexanderpop.lychnikon',
+  'com.example.habits',
   'lock-in.extension.download_protection',
 };
 
@@ -157,12 +157,12 @@ Widget buildRulesV2Home([GalleryNav? nav]) {
         night: true,
       ),
       RuleCardView(
-        id: 'morning-prayer-guard',
+        id: 'morning-habit-guard',
         tag: 'Flow',
         tone: LockinTone.info,
         status: 'Live',
-        title: 'Morning Prayer Guard',
-        summary: 'Lychnikon missed · Block Social (2h) + Ring Alarm.',
+        title: 'Morning Habit Guard',
+        summary: 'Habits missed · Block Social (2h) + Ring Alarm.',
         details: [
           RuleDetail(
             icon: Icons.account_tree_outlined,
@@ -178,7 +178,7 @@ Widget buildRulesV2Home([GalleryNav? nav]) {
         status: 'Protected',
         title: 'Wake-Up Routine',
         summary:
-            'Rings protected alarm at 7:00 am until morning prayers are done.',
+            'Rings protected alarm at 7:00 am until morning habit is done.',
         details: [
           RuleDetail(icon: Icons.alarm_rounded, text: 'Daily, 7:00 am'),
         ],
@@ -219,14 +219,13 @@ Widget buildNewRuleHub([GalleryNav? nav]) {
         tone: LockinTone.info,
       ),
       RuleTemplate(
-        id: 'tpl-lychnikon-alarm',
+        id: 'tpl-companion-alarm',
         title: 'Wake-Up Routine Alarm',
-        subtitle:
-            'Lychnikon · Ring protected alarm until morning prayers done.',
+        subtitle: 'Habits · Ring protected alarm until morning routine done.',
         mode: RuleTemplateMode.basic,
         icon: Icons.local_fire_department_outlined,
-        extensionId: 'lock-in.extension.chrisalexanderpop.lychnikon',
-        extensionLabel: 'Lychnikon',
+        extensionId: 'com.example.habits',
+        extensionLabel: 'Habits',
         tone: LockinTone.ok,
       ),
       RuleTemplate(
@@ -290,13 +289,13 @@ Widget buildBasicRuleEditor([GalleryNav? nav]) {
       limitMinutes: 30,
       companionConditions: [
         FlowNode(
-          id: 'comp-lychnikon',
+          id: 'comp-habits',
           category: FlowNodeCategory.condition,
-          kind: FlowNodeKind.lychnikon,
-          title: 'Lychnikon',
+          kind: FlowNodeKind.extensionSignal,
+          title: 'Habits',
           summary: 'While morning routine incomplete',
-          extensionId: 'lock-in.extension.chrisalexanderpop.lychnikon',
-          extensionLabel: 'Lychnikon',
+          extensionId: 'com.example.habits',
+          extensionLabel: 'Habits',
         ),
       ],
       action: BasicActionKind.ringAlarm,
@@ -393,11 +392,11 @@ RuleFlowGraph mockDesktopAccountabilityFlow() {
       FlowNode(
         id: 'd1',
         category: FlowNodeCategory.detect,
-        kind: FlowNodeKind.lychnikon,
-        title: 'Morning Prayers Missed',
+        kind: FlowNodeKind.extensionSignal,
+        title: 'Morning Routine Missed',
         summary: 'Checks daily by 8:30 am · Fail closed',
-        extensionId: 'lock-in.extension.chrisalexanderpop.lychnikon',
-        extensionLabel: 'Lychnikon',
+        extensionId: 'com.example.habits',
+        extensionLabel: 'Habits',
       ),
       FlowNode(
         id: 'c1',
@@ -415,7 +414,7 @@ RuleFlowGraph mockDesktopAccountabilityFlow() {
         summary: 'Social Media, YouTube · 2h',
         targets: ['Social Media', 'YouTube'],
         duration: PunishmentDuration.minutes(120),
-        intention: 'Finish morning prayers before opening feeds.',
+        intention: 'Finish morning routine before opening feeds.',
       ),
       FlowNode(
         id: 'p2',

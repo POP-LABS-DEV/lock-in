@@ -11,7 +11,6 @@ const _wearableExt = 'lock-in.extension.wearable';
 const _contextExt = 'lockin.builtin.context';
 const _calendarExt = 'lock-in.extension.calendar';
 const _drivingExt = 'lock-in.extension.driving';
-const _lychnikonExt = 'lock-in.extension.chrisalexanderpop.lychnikon';
 
 const _excludedSignals = <String>{
   'sample_age_s',
@@ -32,10 +31,6 @@ MetricsSnapshot buildBuddyMetricsSnapshot({
   for (final sig in signals) {
     if (sig.extensionId.isEmpty || sig.signalId.isEmpty) continue;
     if (_excludedSignals.contains(sig.signalId)) continue;
-    if (sig.extensionId == _lychnikonExt &&
-        sig.signalId.endsWith('_days_since_miss')) {
-      continue;
-    }
     kept.add(sig.deepCopy());
   }
 
@@ -537,45 +532,13 @@ List<BuddyMetricGroupView> _buildGroups(
     groups.add(BuddyMetricGroupView(title: 'Driving', items: driveItems));
   }
 
-  // 6. Daily Routines (binary completion only, never scored)
-  const routines = [
-    ('morning', 'Morning Prayers'),
-    ('readings', 'Daily Readings'),
-    ('evening', 'Evening Prayers'),
-    ('weekday_prayers', 'Weekday Prayers'),
-    ('evening_plains', 'Evening Plains'),
-  ];
-  final routineItems = <BuddyMetricItemView>[];
-  for (final (id, label) in routines) {
-    final enabled = _boolSig(sigs, _lychnikonExt, '${id}_enabled');
-    final done = _boolSig(sigs, _lychnikonExt, '${id}_done');
-    if (enabled == true && done != null) {
-      routineItems.add(
-        BuddyMetricItemView(
-          label: label,
-          value: done ? 'Done' : 'Open',
-          icon: done
-              ? Icons.check_circle_outline_rounded
-              : Icons.radio_button_unchecked_rounded,
-          tone: done ? LockinTone.ok : LockinTone.neutral,
-        ),
-      );
-    }
-  }
-  if (routineItems.isNotEmpty) {
-    groups.add(
-      BuddyMetricGroupView(title: 'Daily Routines', items: routineItems),
-    );
-  }
-
-  // 7. Any other custom extension signals
+  // 6. Any other built-in or external companion extension signals
   const knownExts = {
     _healthExt,
     _wearableExt,
     _contextExt,
     _calendarExt,
     _drivingExt,
-    _lychnikonExt,
   };
   final byExt = <String, List<SignalValue>>{};
   for (final sig in sigs) {

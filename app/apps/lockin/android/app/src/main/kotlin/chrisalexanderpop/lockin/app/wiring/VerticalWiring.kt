@@ -12,7 +12,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import dev.lockin.enforcer.ContextWatch
-import dev.lockin.enforcer.PrayerWatch
+import dev.lockin.enforcer.ExternalCompanionWatch
 import dev.lockin.enforcer.ShieldLeaseFile
 import dev.lockin.enforcer.SiteListSync
 import dev.lockin.enforcer.applyNetworkRules
@@ -61,7 +61,7 @@ object VerticalWiring {
         reapplyFlowEdits(context)
         val encoded = reapplyInstalledExtensions(context)
         if (!NetworkSession.ensure(context, encoded)) SiteListSync.request(context)
-        PrayerWatch.start(context)
+        ExternalCompanionWatch.start(context)
         ContextWatch.start(context)
         val slotAdmin = ComponentName(context.packageName, ADMIN_CLASS)
         VpnSlotGuard.remember(slotAdmin)

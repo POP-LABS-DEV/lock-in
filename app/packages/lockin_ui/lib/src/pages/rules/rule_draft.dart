@@ -66,10 +66,6 @@ class RuleDraft {
     this.blockAtDns = true,
     this.suspendPackage = false,
     this.lockoutRestOfDay = false,
-    this.lychnikonRoutines = const {},
-    this.lychnikonPenaltyEnabled = false,
-    this.lychnikonPenaltyDays = 3,
-    this.lychnikonFailClosed = false,
     this.healthCalorieChecks = const [],
     this.healthMaxDaysSinceWorkout,
     this.healthFailClosed = false,
@@ -233,19 +229,6 @@ class RuleDraft {
   /// Keep the block/suspension active until the current usage day rolls over.
   final bool lockoutRestOfDay;
 
-  /// Lychnikon routines required by this rule (`morning`, `evening`, `readings`,
-  /// `weekday_prayers`, `evening_plains`).
-  final Set<String> lychnikonRoutines;
-
-  /// Whether missed Lychnikon routines enforce a multi-day penalty.
-  final bool lychnikonPenaltyEnabled;
-
-  /// Number of days (1..14) to lock on a missed Lychnikon routine.
-  final int lychnikonPenaltyDays;
-
-  /// Block when Lychnikon data is unavailable (`whenMissing: true`).
-  final bool lychnikonFailClosed;
-
   /// Calorie ranges that block when the reading is outside them.
   final List<CalorieRangeCheck> healthCalorieChecks;
 
@@ -389,10 +372,6 @@ class RuleDraft {
       blockAtDns: blockAtDns,
       suspendPackage: suspendPackage,
       lockoutRestOfDay: lockoutRestOfDay,
-      lychnikonRoutines: lychnikonRoutines,
-      lychnikonPenaltyEnabled: lychnikonPenaltyEnabled,
-      lychnikonPenaltyDays: lychnikonPenaltyDays,
-      lychnikonFailClosed: lychnikonFailClosed,
       healthCalorieChecks: healthCalorieChecks,
       healthMaxDaysSinceWorkout: healthMaxDaysSinceWorkout,
       healthFailClosed: healthFailClosed,

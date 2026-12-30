@@ -3,9 +3,8 @@
 // Resolution order:
 // 1. -PlockinPlugins (make PLUGINS= or ALL_PLUGINS=1)
 // 2. LOCKIN_PLUGINS in the environment, then repo-root .env
-// 3. When none of those are set, Ro Prayers stays on if the older flag is true
 
-val pluginIds = listOf("animal", "namida", "screen-ml", "speed", "health", "ro-prayers")
+val pluginIds = listOf("namida", "screen-ml", "speed", "health")
 
 fun envFileValue(key: String): String? {
     val envFile = rootProject.file("../.env")
@@ -31,7 +30,6 @@ fun envFileValue(key: String): String? {
 fun canonicalPlugin(token: String): String =
     when (token) {
         "exercise" -> "health"
-        "prayers", "lychnikon", "roprayers", "ro_prayers" -> "ro-prayers"
         "screenml", "screen_ml" -> "screen-ml"
         else -> token
     }
@@ -44,14 +42,6 @@ fun parsePlugins(raw: String): Set<String> =
         .filter { it in pluginIds }
         .toSet()
 
-fun legacyRoPrayers(): Boolean {
-    val raw =
-        System.getenv("LOCKIN_RO_PRAYERS_INTEGRATION_ENABLED")?.trim()?.takeIf { it.isNotBlank() }
-            ?: envFileValue("LOCKIN_RO_PRAYERS_INTEGRATION_ENABLED")
-            ?: (project.findProperty("lockinRoPrayersIntegration") as? String)?.trim()?.takeIf { it.isNotBlank() }
-    return raw != null && raw.lowercase() in setOf("1", "true", "yes", "on")
-}
-
 val explicitPlugins =
     (project.findProperty("lockinPlugins") as? String)
         ?: System.getenv("LOCKIN_PLUGINS")
@@ -59,7 +49,7 @@ val explicitPlugins =
 
 val resolvedPlugins: Set<String> =
     when {
-        explicitPlugins == null -> if (legacyRoPrayers()) setOf("ro-prayers") else emptySet()
+        explicitPlugins == null -> emptySet()
         explicitPlugins.trim().equals("all", ignoreCase = true) -> pluginIds.toSet()
         explicitPlugins.isBlank() || explicitPlugins.trim().equals("none", ignoreCase = true) -> emptySet()
         else -> parsePlugins(explicitPlugins)

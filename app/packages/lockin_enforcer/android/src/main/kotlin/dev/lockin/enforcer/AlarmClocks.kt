@@ -83,7 +83,7 @@ internal object AlarmClocks {
     }
 
     /**
-     * A policy-wake fire asks for one foreground evaluation. Prayer and night
+     * A policy-wake fire asks for one foreground evaluation. Companion and night
      * ids do not. The store bytes are returned as given and are not written.
      */
     fun onQuietFire(planId: String, store: ByteArray, requestEvaluation: () -> Unit): ByteArray {

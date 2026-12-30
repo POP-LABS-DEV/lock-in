@@ -4,8 +4,8 @@ import 'package:lockin_ui/lockin_ui.dart';
 
 ActiveBlockGroupView _evening() => const ActiveBlockGroupView(
   flowId: 'evening',
-  title: 'Evening Prayers',
-  cause: 'Missed evening prayers',
+  title: 'Evening Habits',
+  cause: 'Missed evening habits',
   entries: [
     ActiveBlockEntry(
       id: 'evening\u0000com.discord',
@@ -91,7 +91,7 @@ void main() {
     );
 
     expect(find.text('Blocked'), findsOneWidget);
-    expect(find.text('Missed evening prayers'), findsOneWidget);
+    expect(find.text('Missed evening habits'), findsOneWidget);
     expect(find.text('Discord'), findsOneWidget);
     expect(find.text('Namida'), findsOneWidget);
     expect(

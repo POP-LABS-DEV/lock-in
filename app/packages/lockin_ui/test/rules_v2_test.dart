@@ -45,16 +45,13 @@ void main() {
         startMinute: 23 * 60,
         endMinute: 23 * 60 + 20,
         targets: [
-          BasicTargetItem(
-            id: 'com.chrisalexanderpop.lychnikon',
-            label: 'Lychnikon',
-          ),
+          BasicTargetItem(id: 'com.example.companion', label: 'Companion'),
         ],
       );
 
       expect(
         basic.plainEnglishSummary,
-        'Suspends Every app except Lychnikon during 11:00 pm – 11:20 pm.',
+        'Suspends Every app except Companion during 11:00 pm – 11:20 pm.',
       );
     });
 
@@ -62,10 +59,7 @@ void main() {
       const model = BasicRuleModel(
         everythingMode: true,
         targets: [
-          BasicTargetItem(
-            id: 'com.chrisalexanderpop.lychnikon',
-            label: 'Lychnikon',
-          ),
+          BasicTargetItem(id: 'com.example.companion', label: 'Companion'),
         ],
       );
       await tester.pumpWidget(
@@ -85,7 +79,7 @@ void main() {
 
       expect(
         find.text(
-          'Except Lychnikon. Lock-In and system Settings stay reachable',
+          'Except Companion. Lock-In and system Settings stay reachable',
         ),
         findsOneWidget,
       );
@@ -204,7 +198,7 @@ void main() {
     test('a disconnected condition cannot become active through Basic', () {
       final flow = RuleFlowGraph.fromBasicModel(
         const BasicRuleModel(
-          title: 'Evening Prayers',
+          title: 'Evening Habits',
           whenKind: BasicWhenKind.window,
           targets: [
             BasicTargetItem(id: 'example.com', label: 'Site', kind: 'host'),
@@ -294,13 +288,13 @@ void main() {
           whenKind: BasicWhenKind.window,
           windowSummary: '7:00 am',
           action: BasicActionKind.ringAlarm,
-          alarmClearRule: 'Morning prayers done',
+          alarmClearRule: 'Morning habit done',
         );
 
         expect(alarmRule.targetsOptional, isTrue);
         expect(
           alarmRule.plainEnglishSummary,
-          contains('Rings alarm during 7:00 am until morning prayers done.'),
+          contains('Rings alarm during 7:00 am until morning habit done.'),
         );
       },
     );
@@ -635,7 +629,7 @@ void main() {
         addTearDown(() => tester.binding.setSurfaceSize(null));
         final simple = RuleFlowGraph.fromBasicModel(
           const BasicRuleModel(
-            title: 'Evening Prayers',
+            title: 'Evening Habits',
             targets: [BasicTargetItem(id: 'com.discord', label: 'Discord')],
             whenKind: BasicWhenKind.window,
           ),
@@ -1056,7 +1050,7 @@ void main() {
           const FlowNode(
             id: 'c2',
             category: FlowNodeCategory.condition,
-            kind: FlowNodeKind.lychnikon,
+            kind: FlowNodeKind.extensionSignal,
             title: 'Missed Penalty',
             summary: '1d',
           ),
@@ -1071,47 +1065,6 @@ void main() {
           branched.edges.any((e) => e.fromId == 'c2' && e.toId == 'p1'),
           isTrue,
         );
-      },
-    );
-
-    testWidgets(
-      'LychnikonSection switches between Incomplete, Missed penalty, and Both',
-      (tester) async {
-        LychnikonMatchMode selected = LychnikonMatchMode.incompleteOnly;
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: LockinTheme.dark(),
-            home: Scaffold(
-              body: StatefulBuilder(
-                builder: (context, setState) => SingleChildScrollView(
-                  child: LychnikonSection(
-                    routines: const {'evening'},
-                    penaltyEnabled:
-                        selected != LychnikonMatchMode.incompleteOnly,
-                    penaltyDays: 1,
-                    failClosed: false,
-                    onRoutinesChanged: (_) {},
-                    onPenaltyEnabledChanged: (_) {},
-                    onPenaltyDaysChanged: (_) {},
-                    onFailClosedChanged: (_) {},
-                    matchMode: selected,
-                    onMatchModeChanged: (m) => setState(() => selected = m),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-
-        expect(find.text('Missed penalty'), findsOneWidget);
-        await tester.tap(find.text('Missed penalty'));
-        await tester.pump();
-        expect(selected, LychnikonMatchMode.missedOnly);
-        expect(find.text('Penalty days'), findsOneWidget);
-
-        await tester.tap(find.text('Both'));
-        await tester.pump();
-        expect(selected, LychnikonMatchMode.both);
       },
     );
 
@@ -1145,7 +1098,7 @@ void main() {
     testWidgets(
       'FlowSettingsSheet edits flow title, DNS block, and missing-input policy',
       (tester) async {
-        RuleFlowGraph saved = const RuleFlowGraph(title: 'Evening Prayers');
+        RuleFlowGraph saved = const RuleFlowGraph(title: 'Evening Habits');
         await tester.pumpWidget(
           MaterialApp(
             theme: LockinTheme.dark(),

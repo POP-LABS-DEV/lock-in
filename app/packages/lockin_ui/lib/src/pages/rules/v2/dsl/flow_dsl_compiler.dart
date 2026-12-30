@@ -1,5 +1,4 @@
 import '../../../../components/custom_value_slider.dart';
-import '../../lychnikon_section.dart';
 import '../../minute_label.dart';
 import '../models/basic_rule_model.dart';
 import '../models/rule_flow_graph.dart';
@@ -459,45 +458,6 @@ class _FlowDslCompiler {
             'perApp': perApp,
             'countMedia': countMedia,
             ...countedTargetParams(counted),
-          },
-        );
-
-      case 'lychnikon':
-        final routines = _argStringList(args, 'routines', 0);
-        final active = routines.isEmpty ? ['morning'] : routines;
-        final rawMode = (_argString(args, 'mode', 1) ?? 'incomplete')
-            .toLowerCase();
-        final mode = rawMode == 'completed' ? 'done' : rawMode;
-        final penaltyDays = (_argInt(args, 'penalty_days', 2) ?? 1).clamp(
-          1,
-          14,
-        );
-        final failClosed = _argBool(args, 'fail_closed') ?? false;
-        final names = [
-          for (final cat in lychnikonRoutinesCatalog)
-            if (active.contains(cat.id)) cat.label,
-        ];
-        final label = names.isEmpty ? active.join(', ') : names.join(', ');
-        final summary = switch (mode) {
-          'done' => '$label done',
-          'missed' => '$label · Missed (${penaltyDays}d)',
-          'both' => '$label incomplete or missed (${penaltyDays}d)',
-          _ => '$label incomplete',
-        };
-        return FlowNode(
-          id: _id('cond_lych'),
-          category: FlowNodeCategory.condition,
-          kind: FlowNodeKind.lychnikon,
-          title: 'Lychnikon',
-          summary: summary,
-          extensionId: 'lock-in.extension.chrisalexanderpop.lychnikon',
-          extensionLabel: 'Lychnikon',
-          params: {
-            'routines': active,
-            'matchMode': mode,
-            'penaltyEnabled': mode != 'incomplete' && mode != 'done',
-            'penaltyDays': penaltyDays,
-            'failClosed': failClosed,
           },
         );
 

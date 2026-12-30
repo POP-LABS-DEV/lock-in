@@ -32,10 +32,29 @@ class ScreenPolicyTest {
     }
 
     @Test
-    fun lychnikonAndScreenWatchExceptionsAreExempt() {
-        val nodes = listOf(node("Prayer", ""))
-        assertTrue(ScreenPolicy.exempt(bundle(enabled = true), ScreenPolicy.LYCHNIKON_PACKAGE))
-        assertFalse(ScreenPolicy.shouldCapture(bundle(enabled = true), ScreenPolicy.LYCHNIKON_PACKAGE, nodes))
+    fun exemptCompanionAndScreenWatchExceptionsAreExempt() {
+        val nodes = listOf(node("Habits", ""))
+        val companionPkg = "com.example.companion"
+        val withCompanion = bundle(enabled = true).toBuilder()
+            .addExtensions(
+                dev.lockin.proto.extension.v1.InstalledExtension.newBuilder()
+                    .setEnabled(true)
+                    .setManifest(
+                        dev.lockin.proto.extension.v1.ExtensionManifest.newBuilder()
+                            .setId(companionPkg)
+                            .setConfigType(EXTERNAL_COMPANION_CONFIG_TYPE),
+                    )
+                    .setConfig(
+                        dev.lockin.proto.extension.v1.ExternalCompanionConfig.newBuilder()
+                            .setProviderPackage(companionPkg)
+                            .setExemptFromScreenWatch(true)
+                            .build()
+                            .toByteString(),
+                    ),
+            )
+            .build()
+        assertTrue(ScreenPolicy.exempt(withCompanion, companionPkg))
+        assertFalse(ScreenPolicy.shouldCapture(withCompanion, companionPkg, nodes))
 
         val screenWatchOnly = PolicyBundle.newBuilder()
             .addFlows(

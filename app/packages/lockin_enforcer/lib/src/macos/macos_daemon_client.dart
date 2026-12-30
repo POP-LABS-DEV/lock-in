@@ -168,7 +168,7 @@ class MacDaemonClient {
       return resp.status;
     } on TimeoutException {
       throw StateError(
-        'Sync timed out before rules and prayer facts finished.',
+        'Sync timed out before rules and live signals finished.',
       );
     }
   }

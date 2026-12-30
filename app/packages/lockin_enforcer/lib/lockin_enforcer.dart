@@ -996,7 +996,7 @@ class Enforcer {
   /// Clears the on-device power telemetry ledger.
   Future<void> resetPowerLedger() => _api.resetPowerLedger();
 
-  /// Current live on-device (or synced) extension signals (e.g. Lychnikon prayers,
+  /// Current live on-device (or synced) extension signals (e.g. external companions,
   /// Calendar, Health Connect, Driving).
   Future<List<SignalValue>> currentSignals() async {
     final encoded = await _api.currentSignals();

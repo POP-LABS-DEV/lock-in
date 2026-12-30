@@ -130,7 +130,7 @@ internal class ScreenCapture(
     fun watchPriority(packageName: String): Int {
         if (isHomePackage(packageName) ||
             packageName == "com.android.systemui" ||
-            packageName == ScreenPolicy.LYCHNIKON_PACKAGE
+            packageName in exemptCompanionPackages(bundle)
         ) return -1
         val flow = visionFlow(bundle, packageName) ?: return -1
         return if (flow.selectsList.any { it.kind == "app" }) 2 else 1

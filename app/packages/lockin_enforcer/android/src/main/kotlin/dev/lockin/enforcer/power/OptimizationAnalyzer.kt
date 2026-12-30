@@ -238,12 +238,12 @@ internal object OptimizationAnalyzer {
         // Unused installed companion extensions with 0 referencing rules.
         val signalCompanions = setOf(
             PowerIds.EXT_HEALTH_CONNECT,
-            PowerIds.EXT_LYCHNIKON,
             PowerIds.EXT_CALENDAR,
         )
         for (ext in bundle.extensionsList) {
             val id = ext.manifest.id
-            if (id in signalCompanions && !extensionReferencedByEnabledRule(bundle, id)) {
+            val isExternal = ext.manifest.configType == dev.lockin.enforcer.EXTERNAL_COMPANION_CONFIG_TYPE
+            if ((id in signalCompanions || isExternal) && !extensionReferencedByEnabledRule(bundle, id)) {
                 val label = ext.manifest.displayName.ifBlank { id.substringAfterLast('.') }
                 items.add(
                     OptimizationItem.newBuilder()

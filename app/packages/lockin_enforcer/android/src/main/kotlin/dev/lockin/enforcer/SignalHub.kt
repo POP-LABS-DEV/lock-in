@@ -6,7 +6,7 @@ import dev.lockin.proto.extension.v1.SignalValue
 object SignalHub {
     fun current(): List<SignalValue> {
         val parts = listOf(
-            PrayerWatch.current(),
+            ExternalCompanionWatch.current(),
             ContextWatch.current(),
             HealthConnectWatch.current(),
             WearableWatch.current(),

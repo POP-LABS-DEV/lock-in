@@ -309,9 +309,6 @@ extension RuleEditorControllerDraft on RuleEditorController {
         items.add('keywords $preview$more');
       }
     }
-    if (lychnikonRoutines.isNotEmpty) {
-      items.add('Lychnikon (${lychnikonRoutines.join(', ')})');
-    }
     if (healthCalorieChecks.isNotEmpty || healthMaxDaysSinceWorkout != null) {
       items.add('Health Connect goal unmet');
     }
@@ -544,10 +541,6 @@ extension RuleEditorControllerDraft on RuleEditorController {
       blockAtDns: blockAtDns,
       suspendPackage: suspendPackage,
       lockoutRestOfDay: lockoutRestOfDay,
-      lychnikonRoutines: {...lychnikonRoutines},
-      lychnikonPenaltyEnabled: lychnikonPenaltyEnabled,
-      lychnikonPenaltyDays: lychnikonPenaltyDays,
-      lychnikonFailClosed: lychnikonFailClosed,
       healthCalorieChecks: [...healthCalorieChecks],
       healthMaxDaysSinceWorkout: healthMaxDaysSinceWorkout,
       healthFailClosed: healthFailClosed,

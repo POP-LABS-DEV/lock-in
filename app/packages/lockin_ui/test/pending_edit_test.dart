@@ -12,7 +12,7 @@ void main() {
       tester,
       const RuleCard(
         tag: 'Enforced',
-        title: 'Evening Prayers',
+        title: 'Evening Habits',
         details: [],
         enabled: true,
         pending: true,

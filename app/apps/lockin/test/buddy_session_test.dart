@@ -67,108 +67,96 @@ void main() {
     );
   });
 
-  test('evening without morning does not write morning_done false', () {
-    final snapshot = prayerSnapshotForSignals(
-      signals: [
+  test('a companion signal change posts facts without waiting for the minute timer', () async {
+    final relay = await startRelay();
+    final crypto = await EnvelopeHelper.start();
+    final dir = await Directory.systemTemp.createTemp('lockin-signal-post-');
+    try {
+      final host = _SignalEnforcer([
         SignalValue(
-          extensionId: DeviceLink.lychnikonExtensionId,
+          extensionId: 'com.example.habits',
           signalId: 'evening_done',
           value: Value(boolValue: true),
-          observedAtUnixMs: Int64(1),
+          observedAtUnixMs: Int64(2),
         ),
-      ],
-      extensionId: DeviceLink.lychnikonExtensionId,
-      nowUnixMs: 1_000,
-      sourceDeviceId: 'pixel',
-    );
-    expect(snapshot, isNotNull);
-    expect(snapshot!.hasMorningDone(), isFalse);
-    expect(snapshot.hasEveningDone(), isTrue);
-    expect(snapshot.eveningDone, isTrue);
-    final roundTrip = SyncedPrayerSnapshot.fromBuffer(snapshot.writeToBuffer());
-    expect(roundTrip.hasMorningDone(), isFalse);
-    expect(roundTrip.eveningDone, isTrue);
+      ]);
+      final session = await BuddySession.attach(
+        client: relay,
+        crypto: crypto,
+        directory: dir.path,
+        enforcer: host,
+      );
+      final link = session.deviceLink!;
+      final peer = await DeviceLink.join(
+        client: relay,
+        crypto: crypto,
+        code: await relay.createLinkCode(link.session.token),
+        accountId: link.accountId,
+      );
+      final offer = await link.offerKey(
+        toDeviceId: peer.deviceId,
+        recipientX: peer.session.x25519,
+      );
+      final sender = (await peer.devices()).singleWhere(
+        (device) => device.deviceId == link.deviceId,
+      );
+      await peer.openStaged(
+        await peer.stageKey(sender),
+        expectedSas: offer.sas,
+      );
+
+      final started = DateTime.now();
+      await session.noteCompanionSignalsChanged().timeout(
+        const Duration(seconds: 5),
+      );
+      var posted = await peer.getRuntimeState();
+      expect(
+        posted.state.signals.any(
+          (s) =>
+              s.extensionId == 'com.example.habits' &&
+              s.signalId == 'evening_done' &&
+              s.value.boolValue,
+        ),
+        isTrue,
+      );
+
+      host.signals = [
+        SignalValue(
+          extensionId: 'com.example.habits',
+          signalId: 'morning_done',
+          value: Value(boolValue: true),
+          observedAtUnixMs: Int64(3),
+        ),
+        SignalValue(
+          extensionId: 'com.example.habits',
+          signalId: 'evening_done',
+          value: Value(boolValue: true),
+          observedAtUnixMs: Int64(3),
+        ),
+      ];
+      await session.noteCompanionSignalsChanged().timeout(
+        const Duration(seconds: 5),
+      );
+      posted = await peer.getRuntimeState();
+      expect(
+        posted.state.signals.any(
+          (s) =>
+              s.extensionId == 'com.example.habits' &&
+              s.signalId == 'morning_done' &&
+              s.value.boolValue,
+        ),
+        isTrue,
+      );
+      expect(
+        DateTime.now().difference(started),
+        lessThan(const Duration(seconds: 15)),
+      );
+    } finally {
+      await relay.close();
+      await crypto.close();
+      await dir.delete(recursive: true);
+    }
   });
-
-  test(
-    'a prayer flag change posts facts without waiting for the minute timer',
-    () async {
-      final relay = await startRelay();
-      final crypto = await EnvelopeHelper.start();
-      final dir = await Directory.systemTemp.createTemp('lockin-prayer-post-');
-      try {
-        final host = _SignalEnforcer([
-          SignalValue(
-            extensionId: DeviceLink.lychnikonExtensionId,
-            signalId: 'evening_done',
-            value: Value(boolValue: true),
-            observedAtUnixMs: Int64(2),
-          ),
-        ]);
-        final session = await BuddySession.attach(
-          client: relay,
-          crypto: crypto,
-          directory: dir.path,
-          enforcer: host,
-        );
-        final link = session.deviceLink!;
-        final peer = await DeviceLink.join(
-          client: relay,
-          crypto: crypto,
-          code: await relay.createLinkCode(link.session.token),
-          accountId: link.accountId,
-        );
-        final offer = await link.offerKey(
-          toDeviceId: peer.deviceId,
-          recipientX: peer.session.x25519,
-        );
-        final sender = (await peer.devices()).singleWhere(
-          (device) => device.deviceId == link.deviceId,
-        );
-        await peer.openStaged(
-          await peer.stageKey(sender),
-          expectedSas: offer.sas,
-        );
-
-        final started = DateTime.now();
-        await session.notePrayerFactsChanged().timeout(
-          const Duration(seconds: 5),
-        );
-        var posted = await peer.getRuntimeState();
-        expect(posted.state.hasPrayer(), isTrue);
-        expect(posted.state.prayer.hasMorningDone(), isFalse);
-        expect(posted.state.prayer.eveningDone, isTrue);
-
-        host.signals = [
-          SignalValue(
-            extensionId: DeviceLink.lychnikonExtensionId,
-            signalId: 'morning_done',
-            value: Value(boolValue: true),
-            observedAtUnixMs: Int64(3),
-          ),
-          SignalValue(
-            extensionId: DeviceLink.lychnikonExtensionId,
-            signalId: 'evening_done',
-            value: Value(boolValue: true),
-            observedAtUnixMs: Int64(3),
-          ),
-        ];
-        await session.notePrayerFactsChanged().timeout(
-          const Duration(seconds: 5),
-        );
-        posted = await peer.getRuntimeState();
-        expect(posted.state.prayer.morningDone, isTrue);
-        expect(
-          DateTime.now().difference(started),
-          lessThan(const Duration(seconds: 15)),
-        );
-      } finally {
-        await relay.close();
-        await crypto.close();
-        await dir.delete(recursive: true);
-      }
-    },
-  );
 
   test(
     'an advanced rule reaches the relay while the buddy poll is blocked',
@@ -181,8 +169,8 @@ void main() {
       Future<void>? poll;
       try {
         final flow = Flow(
-          id: 'evening-prayers',
-          title: 'Evening Prayers',
+          id: 'evening-habits',
+          title: 'Evening Habits',
           enabled: true,
           gate: Gate(any: GateList(gates: [Gate(), Gate()])),
           flowLayoutJson: '{"version":2,"nodes":["schedule","next-day"]}',

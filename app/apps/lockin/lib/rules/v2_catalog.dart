@@ -72,7 +72,10 @@ List<RuleTemplate> templatesForBundle(PolicyBundle bundle) {
 /// Full block palette for Advanced Flow dynamically filtered to [bundle].
 List<FlowBlockOption> blockPaletteForBundle(PolicyBundle bundle) {
   final installed = installedExtensionIdsFor(bundle);
-  return filterBlocksForExtensions(_allBlockOptions, installed);
+  return [
+    ...filterBlocksForExtensions(_allBlockOptions, installed),
+    ...externalCompanionBlocks(bundle),
+  ];
 }
 
 /// Companion & context condition options for Basic Mode's `+ Extension` picker.
@@ -82,7 +85,6 @@ List<FlowBlockOption> conditionBlocksForBundle(PolicyBundle bundle) {
   const companionKinds = {
     FlowNodeKind.drivingSpeed,
     FlowNodeKind.downloadProtection,
-    FlowNodeKind.lychnikon,
     FlowNodeKind.calendar,
     FlowNodeKind.healthConnect,
     FlowNodeKind.wearable,
@@ -93,7 +95,41 @@ List<FlowBlockOption> conditionBlocksForBundle(PolicyBundle bundle) {
   return [
     for (final opt in all)
       if (companionKinds.contains(opt.kind)) opt,
+    ...externalCompanionBlocks(bundle),
   ];
+}
+
+/// Dynamically surfaces enabled third-party/user external companions declaring
+/// `manifest.signals` as generic `FlowNodeKind.extensionSignal` condition blocks.
+List<FlowBlockOption> externalCompanionBlocks(PolicyBundle bundle) {
+  const configType = 'lockin.extension.v1.ExternalCompanionConfig';
+  final out = <FlowBlockOption>[];
+  for (final ext in bundle.extensions) {
+    if (!ext.enabled || !ext.hasManifest()) continue;
+    final m = ext.manifest;
+    if (m.id.isEmpty || m.signals.isEmpty) continue;
+    if (m.configType != configType) continue;
+    final title = m.displayName.trim().isNotEmpty ? m.displayName.trim() : m.id;
+    final first = m.signals.first;
+    final signalLabel = first.displayName.trim().isNotEmpty
+        ? first.displayName.trim()
+        : first.id;
+    out.add(
+      FlowBlockOption(
+        category: FlowNodeCategory.condition,
+        kind: FlowNodeKind.extensionSignal,
+        title: title,
+        subtitle: m.description.trim().isNotEmpty
+            ? m.description.trim()
+            : 'Signal condition from $title',
+        icon: Icons.extension_outlined,
+        defaultSummary: signalLabel,
+        extensionId: m.id,
+        extensionLabel: title,
+      ),
+    );
+  }
+  return out;
 }
 
 const _allTemplates = <RuleTemplate>[
@@ -319,72 +355,6 @@ const _allTemplates = <RuleTemplate>[
         FlowEdge(fromId: 'd1', toId: 'p1'),
         FlowEdge(fromId: 'd1', toId: 'p2'),
       ],
-    ),
-  ),
-
-  // ── Lychnikon ────────────────────────────────────────────────────────────
-  RuleTemplate(
-    id: 'ext-lychnikon-alarm',
-    title: 'Wake-Up Prayer Alarm',
-    subtitle: 'Lychnikon · Ring protected alarm until morning prayers done.',
-    mode: RuleTemplateMode.basic,
-    icon: Icons.local_fire_department_outlined,
-    extensionId: 'lock-in.extension.chrisalexanderpop.lychnikon',
-    extensionLabel: 'Lychnikon',
-    tone: LockinTone.ok,
-    basicSeed: BasicRuleModel(
-      title: 'Wake-Up Prayer Alarm',
-      whenKind: BasicWhenKind.window,
-      startMinute: 7 * 60,
-      endMinute: 9 * 60,
-      companionConditions: [
-        FlowNode(
-          id: 'comp_lych',
-          category: FlowNodeCategory.condition,
-          kind: FlowNodeKind.lychnikon,
-          title: 'Lychnikon',
-          summary: 'Morning prayers incomplete',
-          extensionId: 'lock-in.extension.chrisalexanderpop.lychnikon',
-          extensionLabel: 'Lychnikon',
-          params: {
-            'routines': ['morning'],
-          },
-        ),
-      ],
-      action: BasicActionKind.ringAlarm,
-      duration: PunishmentDuration.untilCleared(),
-      alarmConfig: AlarmAudioConfig(isProtected: true),
-      alarmClearRule: 'Morning prayers are completed',
-    ),
-  ),
-  RuleTemplate(
-    id: 'ext-lychnikon-lockout',
-    title: 'Prayers Before Distractions',
-    subtitle: 'Lychnikon · Redirect distracting apps to Lychnikon until done.',
-    mode: RuleTemplateMode.basic,
-    icon: Icons.local_fire_department_outlined,
-    extensionId: 'lock-in.extension.chrisalexanderpop.lychnikon',
-    extensionLabel: 'Lychnikon',
-    tone: LockinTone.ok,
-    basicSeed: BasicRuleModel(
-      title: 'Prayers First',
-      whenKind: BasicWhenKind.always,
-      companionConditions: [
-        FlowNode(
-          id: 'comp_lych',
-          category: FlowNodeCategory.condition,
-          kind: FlowNodeKind.lychnikon,
-          title: 'Lychnikon',
-          summary: 'Morning prayers, Daily readings incomplete',
-          extensionId: 'lock-in.extension.chrisalexanderpop.lychnikon',
-          extensionLabel: 'Lychnikon',
-          params: {
-            'routines': ['morning', 'readings'],
-          },
-        ),
-      ],
-      action: BasicActionKind.blockScreen,
-      duration: PunishmentDuration.whileTriggered(),
     ),
   ),
 
@@ -624,16 +594,6 @@ const _allBlockOptions = <FlowBlockOption>[
   ),
 
   // ── Companion & Context Conditions ───────────────────────────────────────
-  FlowBlockOption(
-    category: FlowNodeCategory.condition,
-    kind: FlowNodeKind.lychnikon,
-    title: 'Lychnikon',
-    subtitle: 'Require daily prayers or readings completion',
-    icon: Icons.local_fire_department_outlined,
-    defaultSummary: 'Morning prayers incomplete',
-    extensionId: 'lock-in.extension.chrisalexanderpop.lychnikon',
-    extensionLabel: 'Lychnikon',
-  ),
   FlowBlockOption(
     category: FlowNodeCategory.condition,
     kind: FlowNodeKind.calendar,

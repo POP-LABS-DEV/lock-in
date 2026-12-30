@@ -151,38 +151,4 @@ void main() {
     expect(flow.gate.all.gates, hasLength(1));
     expect(flow.gate.all.gates.single.whichKind(), Gate_Kind.schedule);
   });
-
-  test('extractLychnikonGate and lychnikonGateFromDraft round-trip a Lychnikon routine gate', () {
-    const draft = RuleDraft(
-      lychnikonRoutines: {'morning'},
-      lychnikonPenaltyEnabled: false,
-      lychnikonFailClosed: false,
-    );
-    final built = lychnikonGateFromDraft(draft)!;
-
-    expect(built.whichKind(), Gate_Kind.all);
-    expect(built.all.gates, hasLength(2));
-    expect(built.all.gates[0].signal.extensionId, lychnikonExtensionId);
-    expect(built.all.gates[0].signal.signalId, 'morning_enabled');
-    expect(built.all.gates[0].signal.comparison.operand.boolValue, isTrue);
-    expect(built.all.gates[1].signal.signalId, 'morning_done');
-    expect(built.all.gates[1].signal.comparison.operand.boolValue, isFalse);
-
-    final match = extractLychnikonGate(built)!;
-    expect(match.routines, {'morning'});
-    expect(match.incompleteEnabled, isTrue);
-    expect(match.penaltyEnabled, isFalse);
-    expect(match.failClosed, isFalse);
-
-    final again = lychnikonGateFromDraft(
-      RuleDraft(
-        lychnikonRoutines: match.routines,
-        lychnikonPenaltyEnabled: match.penaltyEnabled,
-        lychnikonPenaltyDays: match.penaltyDays,
-        lychnikonFailClosed: match.failClosed,
-      ),
-    )!;
-    expect(again.writeToBuffer(), built.writeToBuffer());
-    expect(extractLychnikonGate(again)!.routines, match.routines);
-  });
 }

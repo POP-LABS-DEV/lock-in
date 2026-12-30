@@ -804,7 +804,7 @@ abstract class EnforcerApi {
   void resetPowerLedger();
 
   /// Encoded `SignalValue` list representing live on-device (or synced) extension facts
-  /// such as Lychnikon prayers/readings, Calendar, Health Connect, and Driving.
+  /// such as external companions, Calendar, Health Connect, and Driving.
   @TaskQueue(type: TaskQueueType.serialBackgroundThread)
   List<Uint8List> currentSignals();
 
@@ -838,6 +838,6 @@ abstract class EnforcerEvents {
     double bearingDeg,
   );
 
-  /// Lychnikon done-flags changed. Post the shared prayer facts now.
-  void onPrayerFactsChanged();
+  /// External companion signals changed. Sync shared facts now.
+  void onCompanionSignalsChanged();
 }

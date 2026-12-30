@@ -144,7 +144,7 @@ void main() {
   test(
     'a window and a day count are both required, and a fact can stand alone',
     () {
-      const id = 'lock-in.extension.chrisalexanderpop.lychnikon';
+      const id = 'com.example.habits';
       final combined = flowFromDraft(
         const RuleDraft(
           id: 'morning',

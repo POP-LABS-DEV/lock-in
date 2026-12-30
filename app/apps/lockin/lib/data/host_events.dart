@@ -137,8 +137,8 @@ class _EnforcerBridge extends EnforcerEvents {
   }
 
   @override
-  void onPrayerFactsChanged() {
-    final post = onPrayerFactsPosted;
+  void onCompanionSignalsChanged() {
+    final post = onCompanionSignalsPosted;
     if (post != null) post();
   }
 }

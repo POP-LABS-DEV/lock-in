@@ -5,13 +5,12 @@ import '../calendar_section.dart';
 import '../driving_section.dart';
 import '../health_connect_section.dart';
 import '../wearable_section.dart';
-import '../lychnikon_section.dart';
 import '../rule_editor_screen.dart';
 import '../rule_signal.dart';
 import 'editor_card.dart';
 import 'rule_editor_controller.dart';
 
-/// Lychnikon, context (location/network/bluetooth), and extension signal cards.
+/// Context (location/network/bluetooth), companion, and extension signal cards.
 class ConditionsCard extends StatelessWidget {
   const ConditionsCard({
     super.key,
@@ -47,11 +46,6 @@ class ConditionsCard extends StatelessWidget {
   }
 
   List<Widget> _items() {
-    final showLychnikon =
-        screen.signalChoices.any(
-          (choice) => choice.extensionId == lychnikonExtensionId,
-        ) ||
-        controller.lychnikonRoutines.isNotEmpty;
     final showHealth =
         screen.signalChoices.any(
           (choice) => choice.extensionId == healthConnectExtensionId,
@@ -77,7 +71,6 @@ class ConditionsCard extends StatelessWidget {
         controller.calendarUnloggedMinutes != null ||
         controller.calendarFailClosed;
     const companionIds = {
-      lychnikonExtensionId,
       healthConnectExtensionId,
       drivingExtensionId,
       calendarExtensionId,
@@ -116,24 +109,6 @@ class ConditionsCard extends StatelessWidget {
         signalChoices.isNotEmpty || controller.signals.isNotEmpty;
 
     return <Widget>[
-      if (showLychnikon)
-        LychnikonSection(
-          routines: controller.lychnikonRoutines,
-          penaltyEnabled: controller.lychnikonPenaltyEnabled,
-          penaltyDays: controller.lychnikonPenaltyDays,
-          failClosed: controller.lychnikonFailClosed,
-          editable: screen.whenEditable && screen.signalsStructural,
-          collapsible: true,
-          onRoutinesChanged: (next) =>
-              controller.update(() => controller.lychnikonRoutines = next),
-          onPenaltyEnabledChanged: (value) => controller.update(
-            () => controller.lychnikonPenaltyEnabled = value,
-          ),
-          onPenaltyDaysChanged: (value) =>
-              controller.update(() => controller.lychnikonPenaltyDays = value),
-          onFailClosedChanged: (value) =>
-              controller.update(() => controller.lychnikonFailClosed = value),
-        ),
       if (showHealth)
         HealthConnectSection(
           checks: controller.healthCalorieChecks,

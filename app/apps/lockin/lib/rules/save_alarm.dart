@@ -154,8 +154,7 @@ void _writeRequire(AlarmPlan plan, AlarmDraft draft, AlarmPlan? base) {
   final edited = <Gate>[
     for (final clause in draft.clauses)
       if (clause.role == AlarmRole.ringWhen &&
-          clause.kind == AlarmClauseKind.signalDone &&
-          !_isPrayerSignal(clause.signalExtensionId, clause.signalId))
+          clause.kind == AlarmClauseKind.signalDone)
         _signalGate(clause)
       else if (clause.role == AlarmRole.ringWhen &&
           clause.kind == AlarmClauseKind.quotaReached)
@@ -297,10 +296,6 @@ bool _ownsRequire(Gate gate) {
   return children.isNotEmpty && children.every(_ownsRequire);
 }
 
-bool _isPrayerSignal(String extensionId, String signalId) {
-  return extensionId == 'lockin.builtin.prayer' && signalId == 'morning_done';
-}
-
 bool _isSignalClause(Gate gate) {
   if (gate.whichKind() != Gate_Kind.signal) return false;
   final signal = gate.signal;
@@ -342,9 +337,6 @@ List<AlarmClauseDraft> _requireClauses(
   }
   if (_isSignalClause(gate)) {
     final signal = gate.signal;
-    if (_isPrayerSignal(signal.extensionId, signal.signalId)) {
-      return const [];
-    }
     return [
       AlarmClauseDraft(
         role: AlarmRole.ringWhen,

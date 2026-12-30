@@ -23,9 +23,3 @@ export 'flow_selectors.dart'
         mintRuleId,
         selectorFromTarget,
         writeEverythingScope;
-export 'lychnikon_flow_gate.dart'
-    show
-        LychnikonGateMatch,
-        extractLychnikonGate,
-        lychnikonGate,
-        lychnikonGateFromDraft;
