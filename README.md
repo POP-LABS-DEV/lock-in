@@ -1,8 +1,11 @@
 # Lock-In
 
-**Local-first digital boundary and commitment enforcement across Android, Linux, macOS, iOS, and the browser.**
+**Local-first digital boundary and commitment enforcement across Android, Linux, macOS (WIP), iOS (WIP), and the browser.**
 
 Lock-In helps you keep personal commitments without handing your data to a cloud service. It enforces app, website, network, and visual-distraction boundaries directly on your device—with zero ads, zero trackers, optional end-to-end encrypted multi-device sync, and reversible commitment levels with guaranteed exits.
+
+> [!WARNING]
+> **WIP / Untested Features:** Anything marked **WIP** below or inside the app (including macOS, iOS, non-Hyprland Linux desktops, non-Pixel Android OEM Settings skins, non-adult visual detection categories, in-app social blocking packs, half-baked companion extensions, OpenVPN, and hardware TEE attestation) is incomplete or untested. **These features will most likely not work and can lead to dangerous bugs** (such as broken enforcement, unintended lockouts, or dropped network connectivity). **Do not enable, build, or rely on WIP features unless you know what you are doing.**
 
 ---
 
@@ -20,12 +23,12 @@ Lock-In helps you keep personal commitments without handing your data to a cloud
 
 | Surface | Status | Implementation |
 |---|---|---|
-| **Android** | Active | Flutter app + Device Owner enforcer, Accessibility / Screen Watch, `VpnService`, StrongBox pass vault, Wear OS companion |
-| **Linux Desktop** | Active | `lockind` root daemon, `lockin-netlinux` (TUN + nftables + `/proc/net`), Hyprland / Wayland window hooks, GTK4 layer-shell overlay, tray, Flutter desktop UI |
-| **Browser Extensions** | Active | WXT (Manifest V3) extension for Chromium & Firefox-family browsers with native messaging (desktop) and loopback WebSocket (Android) |
-| **macOS** | In development | `lockind-macos` daemon, `lockin-netmacos`, Flutter macOS app (local socket IPC) |
-| **iOS** | In development | Screen Time / Family Controls, `NEPacketTunnelProvider`, Safari Web Extension (device enforcement awaits Apple signing & entitlements) |
-| **Web Dashboard** | Optional companion | Read-oriented Flutter web client speaking gRPC-web to the relay |
+| **Android (Pixel / AOSP)** | Active *(non-Pixel OEM skins: **WIP**)* | Flutter app + Device Owner enforcer, Accessibility / Screen Watch, `VpnService`, StrongBox pass vault, Wear OS companion (**WIP**). Settings anti-tamper skins are only tested on Pixel 9 + emulator; Samsung/Xiaomi/OnePlus skins are **WIP**. |
+| **Linux Desktop (Hyprland)** | Active *(GNOME / KDE / X11: **WIP**)* | `lockind` root daemon, `lockin-netlinux` (TUN + nftables + `/proc/net`), Hyprland / Wayland window hooks, GTK4 layer-shell overlay, tray, Flutter desktop UI. Non-Hyprland desktops are **WIP**. |
+| **Browser Extensions** | Active *(store publishing: **WIP**)* | WXT (Manifest V3) extension for Chromium & Firefox-family browsers with native messaging (desktop) and loopback WebSocket (Android). Official store submissions are **WIP**. |
+| **macOS** | **WIP** *(untested, unsigned)* | `lockind-macos` daemon, `lockin-netmacos`, Flutter macOS app (local socket IPC). Untested on real hardware; do not rely on it yet. |
+| **iOS** | **WIP** *(untested, unsigned)* | Screen Time / Family Controls, `NEPacketTunnelProvider`, Safari Web Extension. Untested on physical devices; blocked on Apple signing & entitlements. |
+| **Web Dashboard** | **WIP** | Optional read-oriented Flutter web client speaking gRPC-web to the relay. |
 
 ---
 
@@ -63,10 +66,11 @@ Lock-In helps you keep personal commitments without handing your data to a cloud
 ### Core Subsystems
 
 - **Deterministic Policy Engine (`crates/lockin-policy`)**: Pure, IO-free evaluation (`evaluate(PolicyBundle, EvalContext, Event) -> Verdict`) with multi-gate rule trees (`all`, `any`, `negate`, schedules, quotas, cooldowns, typed signals, profiles), escalating response ladders (`Warn`, `Reflect`, `Delay`, `Redirect`, `DisplayFilter`, `Block`), and time-boxed grants.
-- **Networking & VPN Engine (`crates/lockin-netcore`, `crates/lockin-netlinux`, `crates/lockin-netmacos`)**: DNS/SNI/QUIC Initial filtering, per-app attribution, WireGuard upstream encapsulation (BoringTun), Tor integration (Arti), dynamic IP rotation with generation pinning, and multi-hop chaining. Commercial provider catalog parsers cover Surfshark, Proton, IVPN, and Mullvad. *Maturity note:* the OpenVPN data path is implemented, while the live OpenVPN TLS handshake driver is still in progress.
-- **On-Device Visual Classification (`crates/lockin-vision`)**: Configurable, zero-upload visual classification for distraction and habit detection—such as short-form video feeds, infinite-scroll social feeds, gambling interfaces, mobile gaming/gacha UIs, dating swipe interfaces, impulse shopping overlays, and custom user-defined prompt/example categories. Uses ONNX Runtime, SigLIP 2 embeddings (`light`/`standard`/`strong` selected by device RAM with pre-computed prompt caching), perceptual hashing to skip unchanged frames, and optional PP-OCRv6 / MiniLM text confirmation on borderline frames. Zero pixels leave the device.
+- **Networking & VPN Engine (`crates/lockin-netcore`, `crates/lockin-netlinux`, `crates/lockin-netmacos`)**: DNS/SNI/QUIC Initial filtering, per-app attribution, WireGuard upstream encapsulation (BoringTun), Tor integration (Arti), dynamic IP rotation with generation pinning, and multi-hop chaining. Commercial provider catalog parsers cover Surfshark, Proton, IVPN, and Mullvad. *WIP note:* OpenVPN (`P5`) live TLS handshake is **WIP** (incomplete — will likely not work and can break network/VPN state).
+- **On-Device Visual Classification (`crates/lockin-vision`)**: On-device ONNX Runtime classification where zero pixels leave the device. The two-stage **Adult** cascade (`Marqo` + `Freepik` + person detector) is calibrated and tested. *WIP note:* All **non-adult SigLIP 2 categories** (gambling, short-form video, doomscrolling, mobile gaming/gacha, dating, impulse shopping, and custom prompts) plus OCR/MiniLM confirmation are **WIP / uncalibrated** (only tested on synthetic fixtures, not real screens — likely broken or prone to false lockouts).
 - **Hardware-Backed Pass Vault (`crates/lockin-ffi`, `app/packages/lockin_enforcer`)**: Seals temporary pass state using Android Keystore / StrongBox keys with monotonic sequence checks to detect state rollback or replay (`rollback_detected`).
-- **E2EE Sync & Blind Relay (`crates/lockin-crypto`, `crates/lockin-sync`, `server/`)**: Dual-confirmation QR and 6-digit pairing, Ed25519/X25519 device identity keys, and conflict-free policy reconciliation (`PolicyBundle`, buddy vault, runtime state, and usage rollups). *Maturity note:* the relay verifies envelope signatures, counters, and issues author tickets; full AMD SEV-SNP certificate-chain attestation verification is not yet wired, so clients treat empty attestation as development-only and keep key shares on-device.
+- **E2EE Sync & Blind Relay (`crates/lockin-crypto`, `crates/lockin-sync`, `server/`)**: Dual-confirmation QR and 6-digit pairing, Ed25519/X25519 device identity keys, and conflict-free policy reconciliation (`PolicyBundle`, buddy vault, runtime state, and usage rollups). *WIP note:* Hardware AMD SEV-SNP certificate-chain attestation verification (`TEE-ATTEST`) is **WIP** (not yet wired, so clients treat empty attestation as development-only and keep key shares on-device).
+- **In-App Social Blocking & Companion Extensions (`catalog/apps/`, `catalog/extensions.json`)**: *WIP note:* In-app social packs (**Instagram, YouTube, Discord**) have not been live-verified on real Android/Web targets (other social apps are not started), and companion extensions (**Calendar, Driving, Namida, Wearable, Health Connect, Download Protection**) are **WIP / partial** — do not rely on them unless you know what you are doing.
 - **Rule Authoring Assistant (`server/src/author.rs`, `server/src/bin/lockin-author.rs`)**: Optional, allow-listed natural-language-to-rule drafting that compiles prompts into validated protobuf `Flow` and `NightPlan` definitions and previews them locally before saving. Works offline with the built-in `fake` provider during development.
 - **Browser Extensions (`extensions/`)**: Minimal Manifest V3 bridge enforcing the app-authored policy projection, Safe Search, YouTube modes, origin-scoped page cleanup, and mandatory private-browsing readiness checks without becoming a second policy engine.
 

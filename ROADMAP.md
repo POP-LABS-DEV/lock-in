@@ -1,6 +1,9 @@
 # Lock-In — Master Roadmap
 
-Current status and remaining milestones across all Lock-In surfaces: Android, Linux desktop, macOS, iOS, Browser Extensions, and the blind E2EE relay server.
+Current status and remaining milestones across all Lock-In surfaces: Android, Linux desktop, macOS (**WIP**), iOS (**WIP**), Browser Extensions, and the blind E2EE relay server.
+
+> [!WARNING]
+> **WIP / Untested Warning:** Every row or feature marked **WIP** below is incomplete, uncalibrated, or untested on real hardware. **It will most likely not work and can lead to dangerous bugs** (broken enforcement, unintended lockouts, crashes, or network drops). **Do not enable, build, or rely on WIP features unless you know what you are doing.**
 
 ---
 
@@ -13,29 +16,31 @@ Current status and remaining milestones across all Lock-In surfaces: Android, Li
 | **Policy & Rules** | **RB3** | Durable FIFO outbox queue, live block enqueueing, Android/Flutter bridge, buddy relay drain, native night pass engine | **COMPLETE** | `cargo test -p lockin-ffi --lib`, Flutter buddy tests |
 | **Policy & Rules** | **RB-STORE** | Hardware-backed pass storage: Android Keystore / StrongBox sealing with monotonic rollback detection | **COMPLETE** | `cargo test -p lockin-ffi`, Gradle tests |
 | **Policy & Rules** | **RB-PASS** | General daytime passes: app- and site-specific temporary unlock leases feeding `EvalContext::grants` | **COMPLETE** | `cargo test -p lockin-policy -p lockin-ffi` |
-| **Policy & Rules** | **RB-VISION** | Configurable on-device visual classification & distraction/habit detection (SigLIP 2 embeddings, prompt caching, perceptual hashing, PP-OCRv6 / MiniLM confirmation, per-app filters) | **COMPLETE** | `cargo test -p lockin-vision`, Flutter rule tests |
+| **Policy & Rules** | **RB-VISION** | On-device visual classification: Adult cascade (`Marqo` + `Freepik` + person detector) is calibrated; non-adult SigLIP 2 vice categories (`gambling`, `shortform`, `doomscrolling`, `gaming`, `dating`, `impulse_shopping`) & OCR/MiniLM confirmation are **WIP** (uncalibrated on real screens) | **WIP** *(Adult complete)* | `cargo test -p lockin-vision` (synthetic fixtures only for non-adult) |
 | **Policy & Rules** | **RB-ACTION** | Advanced response actions: package redirection and progressive display friction (grayscale / dimming) | **COMPLETE** | `cargo test -p lockin-policy`, `:lockin_enforcer:testDebugUnitTest` |
 | **Policy & Rules** | **RB-LLM** | Optional prompt-to-rule drafting assistant (`lockin-author`) with local simulation previews | **COMPLETE** | `cargo test -p lockin-policy`, `cargo test -p lockin-relay` |
 | **Networking / VPN** | **C01–C10** | Single-owner lifecycle, DoH bootstrap, WireGuard single-hop, server-first TCP connect, DNS correlation tokens, TCP/53 & EDNS, per-flow socket release | **COMPLETE** | `cargo test -p lockin-netcore`, Gradle VPN tests |
 | **Networking / VPN** | **P3** | WireGuard resilience: async endpoint re-resolution on roaming, PMTU clamping, safe `wgquick` parser | **COMPLETE** | `cargo test -p lockin-netcore` |
 | **Networking / VPN** | **P4** | Route engine: generation pinning, per-app UID split tunneling, CIDR precedence, loopback preservation | **COMPLETE** | `cargo test -p lockin-netcore` |
-| **Networking / VPN** | **P5** | OpenVPN adapter: `.ovpn` parser, framing, anti-replay, TLS-Crypt-v2, AEAD data channel, VpnService wiring (live TLS handshake driver remaining) | **PARTIAL** | `cargo test -p lockin-netcore` |
+| **Networking / VPN** | **P5** | OpenVPN adapter: `.ovpn` parser, framing, anti-replay, TLS-Crypt-v2, AEAD data channel, VpnService wiring (live TLS handshake driver incomplete) | **WIP** | `cargo test -p lockin-netcore` |
 | **Networking / VPN** | **P6** | Provider catalog ingestion (Surfshark, Proton, IVPN, Mullvad), credential rotation, private latency probing | **COMPLETE** | `cargo test -p lockin-netcore` |
 | **Networking / VPN** | **P7** | Multi-hop chaining: cascaded encapsulation with make-before-break transitions | **COMPLETE** | `cargo test -p lockin-netcore` |
 | **Networking / VPN** | **P8** | Tor integration: Arti under Tokio, synthetic `.onion` DNS mapping (RFC 2544), UID stream isolation, fail-closed UDP/ICMP drop | **COMPLETE** | `cargo test -p lockin-netcore` |
 | **Networking / VPN** | **P9** | Dynamic IP rotation: generation-pinned server pool rotation with bounded flow draining | **COMPLETE** | `cargo test -p lockin-netcore` |
 | **Networking / VPN** | **P10** | Android lockdown verification under `"Block connections without VPN"`, Doze standby testing, Quick Settings tile | **COMPLETE** | Gradle VPN test suite |
-| **Extensions** | **EXT-WEB** | WXT Manifest V3 browser extension: policy projection, Safe Search, YouTube modes, native messaging & loopback WebSocket | **ACTIVE** | `just ext check` |
-| **Extensions** | **EXT-NAMIDA** | YouTube audio-only companion: Shizuku config pin, DNS toggle, per-app host allow, download guard | **PARTIAL** | Accessibility/vision fallback remaining |
+| **Extensions** | **EXT-WEB** | WXT Manifest V3 browser extension: policy projection, Safe Search, YouTube modes, native messaging & loopback WebSocket *(store publishing **WIP**)* | **ACTIVE** *(stores: **WIP**)* | `just ext check` |
+| **Extensions** | **EXT-SOCIAL** | In-app social blocking packs (Instagram, YouTube, Discord drafted; live Android/Web verification untested; TikTok/X/Reddit/etc. not started) | **WIP** | Stubs/unit tests only |
+| **Extensions** | **EXT-COMPANIONS** | Built-in companion extensions: Calendar (Linux local-only, no cross-device Actuals sync), Driving (distracted driving stubbed), Namida (Shizuku-only), Wearable, Health Connect, Download Protection | **WIP** | Unit tests only; half-baked / untested broadly |
+| **Android OEMs** | **ANDROID-SKINS** | Settings anti-tamper UI skins beyond Pixel 9 + emulator (Samsung One UI, Xiaomi HyperOS/MIUI, OxygenOS/ColorOS) | **WIP** | Pixel 9 + emulator replays only |
 | **Sync / Relay** | **SYNC-1** | Multi-device pairing: QR code, reverse-QR join, and 6-digit dual confirmation pairing | **COMPLETE** | Flutter sync/relay tests |
 | **Sync / Relay** | **SYNC-2** | E2EE sync layer: `PolicyBundle` CRDT merging, `SyncedBuddyVault`, `SyncedRuntimeState`, `SyncedDayUsage`, `WatchAccount` streaming | **COMPLETE** | `lockin-sync` & Flutter tests |
 | **Sync / Relay** | **SYNC-SEC** | Device key hierarchy, key rotation, envelope signatures, replay counters, decommission flows | **COMPLETE** | `server/tests/sync_security_audit.rs` |
-| **Sync / Relay** | **TEE-ATTEST** | Hardware AMD SEV-SNP certificate-chain attestation verification in relay clients | **OPEN** | Track 5 |
-| **Linux Desktop** | **LINUX-1** | `lockind` root daemon, watchdog, Hyprland/Wayland window tracking, cgroupv2 freeze, scoped hardening | **COMPLETE** | `just linux check` |
+| **Sync / Relay** | **TEE-ATTEST** | Hardware AMD SEV-SNP certificate-chain attestation verification in relay clients | **WIP** | Track 3 |
+| **Linux Desktop** | **LINUX-1** | `lockind` root daemon, watchdog, Hyprland/Wayland window tracking, cgroupv2 freeze, scoped hardening *(GNOME/KDE/X11: **WIP**)* | **COMPLETE** *(Hyprland)* / **WIP** *(other DEs)* | `just linux check` |
 | **Linux Desktop** | **LINUX-2** | `lockin-netlinux`: TUN + scoped nftables (DoH/DoT/DoQ + IPv6 leak guard) + `/proc/net` attribution | **COMPLETE** | `just linux check` |
 | **Linux Desktop** | **LINUX-3** | Linux desktop Flutter UI, tray (`lockin-tray`), GTK4 layer-shell overlay, managed browser policy writer, Arch/deb/rpm packaging | **COMPLETE** | `just linux check`, release workflow |
-| **macOS** | **MAC-1** | `lockind-macos` daemon, `lockin-netmacos` filtering backend, Flutter macOS client over local socket | **IN PROGRESS** | Track 4 |
-| **iOS** | **IOS-1** | Family Controls / ManagedSettings shields, DeviceActivity counters, Safari Web Extension, `NEPacketTunnelProvider`, supervised MDM profile | **IN PROGRESS** | Needs Apple signing & entitlements |
+| **macOS** | **MAC-1** | `lockind-macos` daemon, `lockin-netmacos` filtering backend, Flutter macOS client over local socket (untested on hardware, unsigned) | **WIP** | Track 4 |
+| **iOS** | **IOS-1** | Family Controls / ManagedSettings shields, DeviceActivity counters, Safari Web Extension, `NEPacketTunnelProvider`, supervised MDM profile (untested on hardware, unsigned) | **WIP** | Needs Apple signing & entitlements |
 | **Packaging** | **PROD-PKG** | Production package ID `chrisalexanderpop.lockin.app`, keystore signing pipeline, CI release builds (APK, Wear, Arch, deb, rpm) | **COMPLETE** | `.github/workflows/release.yml` |
 
 ---
@@ -76,13 +81,13 @@ Current status and remaining milestones across all Lock-In surfaces: Android, Li
 - Shared Flutter desktop app (`app/apps/lockin`) communicating over `SO_PEERCRED`-verified Unix domain socket gRPC (`lockin.ipc.v1.DaemonService`).
 - Packaging for Arch (`PKGBUILD`), Debian/Ubuntu (`.deb`), and Fedora (`.rpm`) built in CI.
 
-### macOS (In Progress)
+### macOS (WIP — Untested & Unsigned)
 - `crates/lockin-macos` and `crates/lockin-netmacos` provide the daemon and packet-filter foundations; Flutter macOS client communicates over a local socket (`MacEnforcerApi` / `MacDeviceApi`).
-- **Remaining:** Full desktop parity testing, distribution signing/notarization, and daemon lifecycle hardening.
+- **Remaining:** Real-hardware testing, missing desktop block actions, distribution signing/notarization, and daemon lifecycle hardening. **Do not rely on macOS builds unless you know what you are doing.**
 
-### iOS (In Progress)
+### iOS (WIP — Untested & Unsigned)
 - Screen Time / Family Controls shields, DeviceActivity usage counters, Safari Web Extension, `NEPacketTunnelProvider` packet tunnel over `lockin-netcore`, and supervised MDM profile templates are in place.
-- **Remaining:** Apple Developer signing, Family Controls / Network Extension entitlements, and physical-device verification.
+- **Remaining:** Apple Developer signing, Family Controls / Network Extension entitlements, and physical-device verification. **Do not rely on iOS builds unless you know what you are doing.**
 
 ---
 
