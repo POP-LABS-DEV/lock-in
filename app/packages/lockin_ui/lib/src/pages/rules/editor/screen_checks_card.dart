@@ -168,12 +168,21 @@ class ScreenChecksCard extends StatelessWidget {
     );
     return [
       const SizedBox(height: 12),
-      const SectionLabel(text: 'Vice sensitivity cutoff'),
+      const NoticeBanner(
+        tone: NoticeTone.warning,
+        message:
+            'WIP — Non-adult visual categories are uncalibrated and untested '
+            'on real screens. They will most likely not work and can cause '
+            'dangerous bugs (false lockouts or missed blocks). Do not enable '
+            'unless you know what you are doing.',
+      ),
+      const SizedBox(height: 12),
+      const SectionLabel(text: 'Vice sensitivity cutoff (WIP)'),
       const SizedBox(height: 6),
       if (disabled) IgnorePointer(child: field) else field,
       const SizedBox(height: 6),
       Text(
-        'Sensitivity threshold for non-adult vice detection from the detect catalog.',
+        'Experimental sensitivity threshold for uncalibrated non-adult visual detection.',
         style: LockinType.small(palette),
       ),
     ];

@@ -5,6 +5,7 @@ import '../colors.dart';
 import '../components/clock_picker.dart';
 import '../components/disabled_row.dart';
 import '../components/grouped_check_list.dart';
+import '../extension_row.dart';
 import '../lockin_button.dart';
 import '../lockin_group.dart';
 import '../lockin_list.dart';
@@ -183,7 +184,9 @@ class _CalendarSettingsScreenState extends State<CalendarSettingsScreen> {
       body: LockinList(
         children: [
           const NoticeBanner(
-            message: 'This phone logs this calendar now. The Linux app will later write the same Actuals calendar.',
+            tone: NoticeTone.warning,
+            message:
+                '$wipFeatureWarning Calendar logging is half-baked; Linux desktop only writes a local file and does not sync shared Actuals.',
           ),
           if (fault != null)
             NoticeBanner(message: fault, tone: NoticeTone.warning),

@@ -93,6 +93,8 @@ class _ExtensionsPageState extends ConsumerState<ExtensionsPage> {
                 signalNames: _signalNames(entry.manifest.signals),
                 packageCount: entry.pack.packageIds.length,
                 hasSettings: _settingsPath(entry.manifest.id) != null,
+                wip: isWipExtension(entry.manifest.id),
+                wipNote: wipExtensionNote(entry.manifest.id),
               ),
         ];
         _fault = null;
@@ -147,6 +149,8 @@ class _ExtensionsPageState extends ConsumerState<ExtensionsPage> {
       signalNames: _signalNames(signals),
       packageCount: _packageCount(row.config, fallback),
       hasSettings: _settingsPath(manifest.id) != null,
+      wip: isWipExtension(manifest.id),
+      wipNote: wipExtensionNote(manifest.id),
     );
   }
 

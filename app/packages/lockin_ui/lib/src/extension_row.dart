@@ -1,3 +1,9 @@
+/// Standard warning shown on work-in-progress / untested features.
+const wipFeatureWarning =
+    'WIP — Untested feature. Most likely will not work as expected and can '
+    'lead to dangerous bugs (broken enforcement, unintended lockouts, or '
+    'crashes). Do not enable unless you know what you are doing.';
+
 /// One extension on the Installed desk or in the Browse catalog.
 ///
 /// Builtins and the phone skin stay locked: no Remove, no edit, no Install.
@@ -18,6 +24,8 @@ class ExtensionRow {
     this.signalNames = const [],
     this.packageCount = 0,
     this.hasSettings = false,
+    this.wip = false,
+    this.wipNote = '',
   });
 
   final String id;
@@ -49,4 +57,10 @@ class ExtensionRow {
 
   /// True when the extension exposes a dedicated settings screen when installed.
   final bool hasSettings;
+
+  /// True when this extension is work-in-progress / untested and should display a WIP warning.
+  final bool wip;
+
+  /// Optional extra context appended to [wipFeatureWarning].
+  final String wipNote;
 }

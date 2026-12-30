@@ -6,6 +6,7 @@ import '../../../../lockin_button.dart';
 import '../../../../lockin_card.dart';
 import '../../../../lockin_chip.dart';
 import '../../../../lockin_switch.dart';
+import '../../../../notice_banner.dart';
 import '../../../../section_label.dart';
 import '../../../../type.dart';
 import '../../social_app_pack.dart';
@@ -230,7 +231,8 @@ class _BasicTargetsCardState extends State<BasicTargetsCard> {
                       for (final c in [
                         ('adult', 'Adult content'),
                         for (final vc in meta.viceCategories)
-                          (vc.id, vc.displayName),
+                          if (vc.id != 'adult')
+                            (vc.id, '${vc.displayName} (WIP)'),
                       ])
                         LockinChip(
                           label: c.$2,
@@ -250,6 +252,18 @@ class _BasicTargetsCardState extends State<BasicTargetsCard> {
                         ),
                     ],
                   ),
+                  if (model.visionCategories.any((id) => id != 'adult')) ...[
+                    const SizedBox(height: 10),
+                    const NoticeBanner(
+                      tone: NoticeTone.warning,
+                      message:
+                          'WIP — Non-adult visual categories are uncalibrated '
+                          'and untested on real screens. They will most likely '
+                          'not work and can cause dangerous bugs (false '
+                          'lockouts or missed blocks). Do not enable unless '
+                          'you know what you are doing.',
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -95,6 +95,13 @@ class ExtensionCard extends StatelessWidget {
                             ),
                           ),
                         ),
+                        if (row.wip) ...[
+                          const SizedBox(width: 6),
+                          const LockinPill(
+                            label: 'WIP',
+                            tone: LockinTone.danger,
+                          ),
+                        ],
                         if (status != null && weightsLabel == null) ...[
                           const SizedBox(width: 8),
                           LockinPill(

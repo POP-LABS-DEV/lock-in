@@ -9,6 +9,7 @@ import '../../lockin_button.dart';
 import '../../lockin_group.dart';
 import '../../lockin_pill.dart';
 import '../../lockin_switch.dart';
+import '../../notice_banner.dart';
 import '../../section_label.dart';
 import '../../type.dart';
 
@@ -73,6 +74,8 @@ class ExtensionDetailSheet extends StatelessWidget {
                 tone: installed ? LockinTone.ok : LockinTone.neutral,
                 dot: true,
               ),
+              if (row.wip)
+                const LockinPill(label: 'WIP', tone: LockinTone.danger),
               if (weights != null)
                 LockinPill(label: weights.label, tone: LockinTone.accent),
               if (row.walkOn == true)
@@ -86,6 +89,15 @@ class ExtensionDetailSheet extends StatelessWidget {
                 ),
             ],
           ),
+          if (row.wip) ...[
+            const SizedBox(height: 12),
+            NoticeBanner(
+              tone: NoticeTone.warning,
+              message: row.wipNote.trim().isEmpty
+                  ? wipFeatureWarning
+                  : '$wipFeatureWarning ${row.wipNote.trim()}',
+            ),
+          ],
           const SizedBox(height: 14),
           Text(
             description.isEmpty

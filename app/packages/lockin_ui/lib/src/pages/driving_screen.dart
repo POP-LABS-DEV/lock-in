@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../colors.dart';
 import '../components/disabled_row.dart';
 import '../components/segmented_bar.dart';
+import '../extension_row.dart';
 import '../icon_badge.dart';
 import '../lockin_busy.dart';
 import '../lockin_button.dart';
@@ -86,6 +87,12 @@ class DrivingScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
+          const NoticeBanner(
+            tone: NoticeTone.warning,
+            message:
+                '$wipFeatureWarning GPS speed/limit rules are experimental and distracted driving detection is stubbed.',
+          ),
+          const SizedBox(height: 12),
           if (fault != null && fault!.isNotEmpty) ...[
             NoticeBanner(message: fault!, tone: NoticeTone.warning),
             const SizedBox(height: 12),

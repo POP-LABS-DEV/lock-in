@@ -4,6 +4,7 @@ import '../../colors.dart';
 import '../../icon_badge.dart';
 import '../../lockin_button.dart';
 import '../../lockin_text_field.dart';
+import '../../notice_banner.dart';
 import '../../section_label.dart' show SectionLabel; // ignore: unused_import
 import '../../settings_row.dart';
 import '../../type.dart';
@@ -244,6 +245,18 @@ class _UpstreamEditorSheetState extends State<UpstreamEditorSheet> {
                           .copyWith(color: palette.muted),
                     ),
                     const SizedBox(height: 18),
+                  ],
+                  if (_kind == _ProfileKind.openVpn) ...[
+                    const NoticeBanner(
+                      tone: NoticeTone.warning,
+                      message:
+                          'WIP — OpenVPN live TLS handshake is incomplete. '
+                          'It will most likely not work and can cause '
+                          'dangerous bugs (broken VPN lockdown or dropped '
+                          'network). Do not use unless you know what you are '
+                          'doing.',
+                    ),
+                    const SizedBox(height: 16),
                   ],
                   _buildEditor(),
                   if (widget.isAdd) ...[

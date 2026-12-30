@@ -7,6 +7,7 @@ import '../../../../components/custom_value_slider.dart';
 import '../../../../lockin_button.dart';
 import '../../../../lockin_chip.dart';
 import '../../../../lockin_switch.dart';
+import '../../../../notice_banner.dart';
 import '../../../../type.dart';
 import '../../../../weekday_strip.dart';
 import '../../calendar_section.dart';
@@ -690,7 +691,7 @@ class _FlowNodeConditionEditorState extends State<FlowNodeConditionEditor> {
     final choices = [
       ('adult', 'Adult content'),
       for (final vc in meta.viceCategories)
-        if (vc.id != 'adult') (vc.id, vc.displayName),
+        if (vc.id != 'adult') (vc.id, '${vc.displayName} (WIP)'),
     ];
 
     void save({
@@ -750,6 +751,17 @@ class _FlowNodeConditionEditorState extends State<FlowNodeConditionEditor> {
               ),
           ],
         ),
+        if (selected.any((id) => id != 'adult')) ...[
+          const SizedBox(height: 12),
+          const NoticeBanner(
+            tone: NoticeTone.warning,
+            message:
+                'WIP — Non-adult visual categories are uncalibrated and '
+                'untested on real screens. They will most likely not work and '
+                'can cause dangerous bugs (false lockouts or missed blocks). '
+                'Do not enable unless you know what you are doing.',
+          ),
+        ],
         if (selected.contains('adult')) ...[
           const SizedBox(height: 16),
           _FieldLabel('DETECTION THRESHOLDS'),

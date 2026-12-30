@@ -591,6 +591,32 @@ void main() {
 
     expect(find.text('Driving Settings Stub'), findsOneWidget);
   });
+
+  testWidgets(
+    'WIP extensions show a WIP badge and warning banner on inspection',
+    (tester) async {
+      final policies = FakePolicyRepo()
+        ..bundle = PolicyBundle().writeToBuffer();
+      await _pump(tester, policies);
+
+      await _selectTab(tester, 'browse');
+      final igCard = find.byKey(
+        const ValueKey('extension-card-lock-in.extension.social.instagram'),
+      );
+      await _reveal(tester, igCard);
+      expect(
+        find.descendant(of: igCard, matching: find.text('WIP')),
+        findsOneWidget,
+      );
+
+      await tester.tap(igCard);
+      await tester.pump();
+      expect(
+        find.textContaining('Most likely will not work as expected'),
+        findsOneWidget,
+      );
+    },
+  );
 }
 
 class _RefuseAdult extends FakePolicyRepo {

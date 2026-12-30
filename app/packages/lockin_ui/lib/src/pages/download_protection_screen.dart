@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../colors.dart';
 import '../components/segmented_bar.dart';
+import '../extension_row.dart';
 import '../icon_badge.dart';
 import '../lockin_busy.dart';
 import '../lockin_button.dart';
@@ -169,6 +170,12 @@ class DownloadProtectionScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
+          const NoticeBanner(
+            tone: NoticeTone.warning,
+            message:
+                '$wipFeatureWarning Download Protection is experimental and may miss files or trigger false positives.',
+          ),
+          const SizedBox(height: 12),
           LockinCard(
             glow: heroGlow,
             padding: const EdgeInsets.all(16),

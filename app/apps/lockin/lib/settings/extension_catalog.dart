@@ -12,6 +12,25 @@ const namidaPackageId = 'com.msob7y.namida';
 const externalCompanionConfigType =
     'lockin.extension.v1.ExternalCompanionConfig';
 
+/// Extensions that are work-in-progress / untested / partial and must carry a
+/// visible WIP warning in the UI.
+const wipExtensionNotes = <String, String>{
+  'lock-in.extension.social.instagram': 'In-app Instagram blocking has not been live-verified on real Android or Web targets.',
+  'lock-in.extension.social.youtube': 'In-app YouTube blocking and web controls have not been live-verified on real Android or Web targets.',
+  'lock-in.extension.social.discord': 'In-app Discord blocking and voice call signals have not been live-verified on real Android or Web targets.',
+  'lock-in.extension.calendar': 'Half-baked across platforms; Linux desktop only writes a local file and does not sync shared Actuals.',
+  'lock-in.extension.driving': 'GPS speed and limit rules are experimental; distracted driving detection is stubbed.',
+  namidaExtensionId: 'Partial integration requiring Shizuku; accessibility and vision fallbacks are not implemented.',
+  'lock-in.extension.wearable': 'Experimental Wear OS companion; not broadly tested across watch hardware.',
+  'lock-in.extension.download_protection': 'Experimental download and MediaStore scanner; may miss files or false-positive.',
+  'lock-in.extension.health_connect':
+      'Experimental Health Connect signal rules; not broadly verified.',
+};
+
+bool isWipExtension(String id) => wipExtensionNotes.containsKey(id);
+
+String wipExtensionNote(String id) => wipExtensionNotes[id] ?? '';
+
 class CatalogEntry {
   const CatalogEntry({required this.manifest, required this.pack});
 

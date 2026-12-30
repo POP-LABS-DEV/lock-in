@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../colors.dart';
+import '../extension_row.dart';
 import '../icon_badge.dart';
 import '../lockin_group.dart';
 import '../lockin_scaffold.dart';
@@ -45,6 +46,11 @@ class ExtensionSettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
+          const NoticeBanner(
+            tone: NoticeTone.warning,
+            message: wipFeatureWarning,
+          ),
+          const SizedBox(height: 12),
           if (message != null && message.isNotEmpty) ...[
             NoticeBanner(message: message, tone: NoticeTone.warning),
             const SizedBox(height: 16),
