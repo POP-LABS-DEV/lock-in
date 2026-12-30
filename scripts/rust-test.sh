@@ -24,15 +24,9 @@ fi
 out="target/coverage/${suite}.lcov"
 mkdir -p target/coverage
 
-# Offload runs the tests on the builder. The lcov file is written here, so
-# coverage stays on the local switch and is not uploaded.
-if [[ "${CO_MODE:-}" != "local" ]] || ! command -v cargo-llvm-cov >/dev/null 2>&1 \
+if ! command -v cargo-llvm-cov >/dev/null 2>&1 \
   || ! rustup component list --installed 2>/dev/null | grep -q 'llvm-tools'; then
-  if [[ "${CO_MODE:-}" == "local" ]]; then
-    echo "==> cargo test ($suite); no coverage file (install cargo-llvm-cov and llvm-tools-preview)" >&2
-  else
-    echo "==> cargo test ($suite)"
-  fi
+  echo "==> cargo test ($suite); no coverage file (install cargo-llvm-cov and llvm-tools-preview)" >&2
   cargo test "$@"
 else
   echo "==> cargo llvm-cov ($suite) -> $out"

@@ -68,7 +68,7 @@ cmd_init_keys() {
     force_flag=(--force)
   fi
   local pub
-  pub="$(CO_MODE=local cargo run -q -p lockin-crypto --bin lockin-release-sign -- \
+  pub="$(cargo run -q -p lockin-crypto --bin lockin-release-sign -- \
     keygen --out "$key_path" --pubkey-out "$PUBKEY_FILE" "${force_flag[@]}")"
   cat <<EOF
 Generated Ed25519 release signing keypair:

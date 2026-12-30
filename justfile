@@ -10,12 +10,6 @@
 # `just --list` lists domains. Actions are words after the domain.
 # C builds under crates/lockin-linux/native keep their own Makefiles.
 # DRY=1 just app build install prints the command and does not run it.
-#
-# Compile on this machine. CO=cloud sends cargo and go to the builder.
-#   just core build
-#   CO=cloud just core build       compile on the builder
-#   CO=offload just core build     same as CO=cloud
-# cargo run, cargo ndk, and coverage stay on this machine either way.
 
 set shell := ["mise", "exec", "--", "bash", "-eu", "-o", "pipefail", "-c"]
 set script-interpreter := ["mise", "exec", "--", "bash", "-eu", "-o", "pipefail"]
@@ -23,16 +17,6 @@ set positional-arguments
 
 root := justfile_directory()
 export PATH := env_var("HOME") + "/.pub-cache/bin:" + env_var("PATH")
-co := env_var_or_default("CO", "local")
-export CO_MODE := if co == "local" {
-    "local"
-} else if co == "cloud" {
-    "cloud"
-} else if co == "offload" {
-    "remote"
-} else {
-    error("CO must be local, cloud, or offload")
-}
 
 core_crates := "-p lockin-proto -p lockin-policy -p lockin-runtime -p lockin-sync -p lockin-vision -p lockin-netcore -p lockin-netlinux -p lockin-ffi -p lockin-harness -p lockin-phone-ui"
 linux_crates := "-p lockin-runtime -p lockin-sync -p lockin-netlinux -p lockin-linux"
@@ -154,14 +138,14 @@ core *actions:
 core-build:
     . "{{ root }}/scripts/dev.sh"
     cargo build -q -p lockin-ffi
-    CO_MODE=local cargo ndk -t arm64-v8a -t x86_64 -o "$ENFORCER/android/src/main/jniLibs" \
+    cargo ndk -t arm64-v8a -t x86_64 -o "$ENFORCER/android/src/main/jniLibs" \
         build -q --release -p lockin-ffi --features vision
     copy_libcxx_shared
     host_lib="target/debug/liblockin_ffi.so"
     if [[ "$(uname -s)" == Darwin ]]; then
         host_lib="target/debug/liblockin_ffi.dylib"
     fi
-    CO_MODE=local cargo run -q -p uniffi-bindgen -- generate --no-format \
+    cargo run -q -p uniffi-bindgen -- generate --no-format \
         --library "$host_lib" --language kotlin \
         --out-dir "$ENFORCER/android/src/main/gen"
 
@@ -230,10 +214,9 @@ api-release:
 [script]
 api-start:
     set -euo pipefail
-    eval "$(portree env --format shell)"
+    export LOCKIN_RELAY_ADDR="${LOCKIN_RELAY_ADDR:-127.0.0.1:8790}"
     echo "relay ${LOCKIN_RELAY_ADDR}"
-    echo "release with: just ports-down"
-    CO_MODE=local cargo run -q -p lockin-relay
+    cargo run -q -p lockin-relay
 
 [group('api')]
 [private]
@@ -272,7 +255,7 @@ author-build:
 [group('author')]
 [private]
 author-start:
-    LOCKIN_AUTHOR_ALLOW_FILE="${LOCKIN_AUTHOR_ALLOW_FILE:-{{justfile_directory()}}/author-allow.txt}" CO_MODE=local cargo run -q -p lockin-relay --bin lockin-author --features openrouter,tavily
+    LOCKIN_AUTHOR_ALLOW_FILE="${LOCKIN_AUTHOR_ALLOW_FILE:-{{justfile_directory()}}/author-allow.txt}" cargo run -q -p lockin-relay --bin lockin-author --features openrouter,tavily
 
 [group('author')]
 [private]
@@ -366,7 +349,7 @@ app-install:
     echo "app install: $(basename "$target_apk")"
     adb_cmd shell am broadcast \
         -a "$APP_ID.ALLOW_OWN_UPDATE" \
-        -n "$APP_ID/chrisalexanderpop.lockin.app.protections.OwnPackageUpdateReceiver" \
+        -n "$APP_ID/${APP_NAMESPACE}.protections.OwnPackageUpdateReceiver" \
         --el duration_ms 120000 >/dev/null || true
     sleep 0.4
     adb_cmd install -r "$target_apk"
@@ -434,10 +417,10 @@ app-check:
         host_lib="{{ root }}/target/debug/liblockin_ffi.dylib"
     fi
     if [[ ! -f "$host_lib" ]]; then
-        CO_MODE=local cargo build -q -p lockin-ffi
+        cargo build -q -p lockin-ffi
     fi
     if [[ ! -d "{{ root }}/app/packages/lockin_enforcer/android/src/main/gen/uniffi" ]]; then
-        CO_MODE=local cargo run -q -p uniffi-bindgen -- generate --no-format \
+        cargo run -q -p uniffi-bindgen -- generate --no-format \
             --library "$host_lib" --language kotlin \
             --out-dir "{{ root }}/app/packages/lockin_enforcer/android/src/main/gen"
     fi
@@ -746,7 +729,7 @@ linux-test:
 [group('linux')]
 [private]
 linux-vpn-test:
-    CO_MODE=local ./scripts/rust-test.sh linux-vpn -- -q -p lockin-linux --features vpn-netns --test vpn_netns -- --test-threads=1 --nocapture
+    ./scripts/rust-test.sh linux-vpn -- -q -p lockin-linux --features vpn-netns --test vpn_netns -- --test-threads=1 --nocapture
 
 [group('linux')]
 [private]
@@ -860,11 +843,6 @@ ios-clean:
 
 # --- dashboard / gallery ---
 
-[doc('Release relay and dashboard leases')]
-[group('dashboard')]
-ports-down:
-    portree down
-
 [doc('just dashboard build start. Also test, check, clean')]
 [group('dashboard')]
 dashboard *actions:
@@ -882,9 +860,8 @@ dashboard-build:
 [working-directory('app/apps/dashboard')]
 dashboard-start:
     set -euo pipefail
-    eval "$(portree env --format shell)"
-    echo "dashboard https://lock-in.localhost  port ${DASHBOARD_PORT}"
-    echo "release with: just ports-down"
+    DASHBOARD_PORT="${DASHBOARD_PORT:-8080}"
+    echo "dashboard http://127.0.0.1:${DASHBOARD_PORT}"
     flutter run -d web-server --web-port "${DASHBOARD_PORT}"
 
 [group('dashboard')]
@@ -1025,7 +1002,7 @@ harness-provision:
     "{{ root }}/harness/scripts/build-app.sh"
     "{{ root }}/harness/scripts/build-scenarios.sh"
     "{{ root }}/harness/scripts/build-instagram-stub.sh"
-    CO_MODE=local cargo run -q -p lockin-harness -- provision
+    cargo run -q -p lockin-harness -- provision
 
 [group('harness')]
 [private]
@@ -1034,7 +1011,7 @@ harness-run:
     . "{{ root }}/scripts/dev.sh"
     args=(run)
     harness_run_args args
-    CO_MODE=local cargo run -q --release -p lockin-harness -- "${args[@]}"
+    cargo run -q --release -p lockin-harness -- "${args[@]}"
 
 [group('harness')]
 [private]
@@ -1043,32 +1020,32 @@ harness-failing:
     . "{{ root }}/scripts/dev.sh"
     args=(failing)
     harness_run_args args
-    CO_MODE=local cargo run -q --release -p lockin-harness -- "${args[@]}"
+    cargo run -q --release -p lockin-harness -- "${args[@]}"
 
 [group('harness')]
 [private]
 harness-report:
-    CO_MODE=local cargo run -q -p lockin-harness -- report
+    cargo run -q -p lockin-harness -- report
 
 [group('harness')]
 [private]
 harness-models:
-    CO_MODE=local cargo run -q -p lockin-vision --bin fetch-models -- catalog/models.toml .vision-models
+    cargo run -q -p lockin-vision --bin fetch-models -- catalog/models.toml .vision-models
 
 [group('harness')]
 [private]
 harness-eval-init:
-    CO_MODE=local cargo run -q -p lockin-harness -- eval-init
+    cargo run -q -p lockin-harness -- eval-init
 
 [group('harness')]
 [private]
 harness-eval-pass:
-    CO_MODE=local cargo run -q -p lockin-harness -- eval-pass
+    cargo run -q -p lockin-harness -- eval-pass
 
 [group('harness')]
 [private]
 harness-eval-seal:
-    CO_MODE=local cargo run -q -p lockin-harness -- eval-seal
+    cargo run -q -p lockin-harness -- eval-seal
 
 [group('harness')]
 [private]
@@ -1082,12 +1059,12 @@ harness-eval-add:
     if [[ "${SHRED:-}" == 1 ]]; then
         args+=(--shred)
     fi
-    CO_MODE=local cargo run -q -p lockin-harness -- "${args[@]}"
+    cargo run -q -p lockin-harness -- "${args[@]}"
 
 [group('harness')]
 [private]
 harness-eval-open:
-    CO_MODE=local cargo run -q -p lockin-harness -- eval-open
+    cargo run -q -p lockin-harness -- eval-open
 
 [group('harness')]
 [private]
@@ -1105,7 +1082,7 @@ harness-eval-copy:
         echo "keyring passphrase is missing. Run just harness eval-pass first" >&2
         exit 1
     fi
-    CO_MODE=local cargo run -q -p lockin-harness -- eval-copy --id "$ID" --dest "$DEST"
+    cargo run -q -p lockin-harness -- eval-copy --id "$ID" --dest "$DEST"
 
 [group('harness')]
 [private]

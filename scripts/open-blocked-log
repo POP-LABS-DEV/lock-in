@@ -9,4 +9,4 @@ if [[ -z "$sealed" ]]; then
   exit 2
 fi
 cd "$root"
-CO=local cargo run -q -p lockin-ffi --bin lockin-blocked-log -- "$sealed" "$key"
+cargo run -q -p lockin-ffi --bin lockin-blocked-log -- "$sealed" "$key"

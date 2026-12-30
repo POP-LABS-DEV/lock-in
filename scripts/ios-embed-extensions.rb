@@ -12,6 +12,12 @@ ROOT = Pathname.new(__dir__).parent
 IOS = ROOT + 'app/apps/lockin/ios'
 PROJECT_PATH = IOS + 'Runner.xcodeproj'
 PLUGIN = ROOT + 'app/packages/lockin_enforcer/ios'
+raw_bundle_prefix = ENV['LOCKIN_BUNDLE_ID'] || ENV['APP_ID']
+BUNDLE_ID_PREFIX = if raw_bundle_prefix && !raw_bundle_prefix.strip.empty?
+                     raw_bundle_prefix.strip
+                   else
+                     'chrisalexanderpop.lockin.app'
+                   end
 
 project = Xcodeproj::Project.open(PROJECT_PATH.to_s)
 runner = project.targets.find { |t| t.name == 'Runner' }
@@ -94,7 +100,7 @@ end
 EXTENSIONS = [
   {
     name: 'PacketTunnel',
-    bundle: 'chrisalexanderpop.lockin.app.PacketTunnel',
+    bundle: "#{BUNDLE_ID_PREFIX}.PacketTunnel",
     info: 'PacketTunnel/Info.plist',
     entitlements: 'PacketTunnel/PacketTunnel.entitlements',
     sources: [
@@ -142,7 +148,7 @@ EXTENSIONS = [
   },
   {
     name: 'SafariExtension',
-    bundle: 'chrisalexanderpop.lockin.app.SafariExtension',
+    bundle: "#{BUNDLE_ID_PREFIX}.SafariExtension",
     info: 'SafariExtension/Info.plist',
     entitlements: 'SafariExtension/SafariExtension.entitlements',
     sources: ['SafariWebExtensionHandler.swift'],
@@ -151,7 +157,7 @@ EXTENSIONS = [
   },
   {
     name: 'ContentBlocker',
-    bundle: 'chrisalexanderpop.lockin.app.ContentBlocker',
+    bundle: "#{BUNDLE_ID_PREFIX}.ContentBlocker",
     info: 'ContentBlocker/Info.plist',
     entitlements: 'ContentBlocker/ContentBlocker.entitlements',
     sources: ['ContentBlockerRequestHandler.swift'],
@@ -159,7 +165,7 @@ EXTENSIONS = [
   },
   {
     name: 'DeviceActivityMonitor',
-    bundle: 'chrisalexanderpop.lockin.app.DeviceActivityMonitor',
+    bundle: "#{BUNDLE_ID_PREFIX}.DeviceActivityMonitor",
     info: 'DeviceActivityMonitor/Info.plist',
     entitlements: 'DeviceActivityMonitor/DeviceActivityMonitor.entitlements',
     sources: ['DeviceActivityMonitorExtension.swift'],
@@ -171,14 +177,14 @@ EXTENSIONS = [
   },
   {
     name: 'ShieldAction',
-    bundle: 'chrisalexanderpop.lockin.app.ShieldAction',
+    bundle: "#{BUNDLE_ID_PREFIX}.ShieldAction",
     info: 'ShieldAction/Info.plist',
     entitlements: 'ShieldAction/ShieldAction.entitlements',
     sources: ['ShieldActionExtension.swift']
   },
   {
     name: 'ShieldConfiguration',
-    bundle: 'chrisalexanderpop.lockin.app.ShieldConfiguration',
+    bundle: "#{BUNDLE_ID_PREFIX}.ShieldConfiguration",
     info: 'ShieldConfiguration/Info.plist',
     entitlements: 'ShieldConfiguration/ShieldConfiguration.entitlements',
     sources: ['ShieldConfigurationExtension.swift']

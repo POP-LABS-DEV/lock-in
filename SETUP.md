@@ -62,6 +62,10 @@ export PATH="$HOME/.pub-cache/bin:$PATH"
 |---|---|---|---|---|
 | `LOCKIN_RELAY_URL` | App / Client | Required for Sync | `http://127.0.0.1:8790` | Base HTTPS/HTTP URL of the blind E2EE sync relay server. |
 | `LOCKIN_RELAY_ADDR` | Relay Server | Optional | `127.0.0.1:8790` | Bind address read by `lockin-relay` (gRPC and `/health` share this listener). |
+| `DASHBOARD_PORT` | Web Dashboard | Optional | `8080` | Local port used by `just dashboard start` (`http://127.0.0.1:<port>`). |
+| `LOCKIN_APP_ID` / `APP_ID` | Android Scripts / Build | Optional | `chrisalexanderpop.lockin.app` | Overrides the Android package ID for `just app install|start|stop|log`. `LOCKIN_APP_ID` (or `-Pdev.lockin.app=<id>`) also overrides the Gradle `prod` `applicationId`. |
+| `LOCKIN_APP_NAMESPACE` | Android Scripts | Optional | `chrisalexanderpop.lockin.app` | Overrides the receiver class package passed by `just app install` if you rename the Android namespace in a fork. |
+| `LOCKIN_BUNDLE_ID` | iOS Scripts | Optional | `chrisalexanderpop.lockin.app` | Overrides the bundle-ID prefix written by `scripts/ios-embed-extensions.rb` for iOS app extensions. |
 | `LOCKIN_STATE_DIR` | Relay / Author | Optional | `.lockin-state` | State directory holding the relay database, generated keys (`relay.ed25519`, `db.key`), and default `author-allow.txt`. |
 | `LOCKIN_ATTEST` | Relay Server | Optional | Unset (off) | Attestation report source (`fake` for dev/test, or file-backed report). Real AMD SEV-SNP cert-chain verification is not yet implemented. |
 | `LOCKIN_TEST_BUDDY` | Relay Server | Dev only | `false` | Enables deterministic test-buddy invite code `000000`. Never enable in production. |
@@ -162,7 +166,7 @@ Use `just app install` for routine updates. Run `adb uninstall` only when you in
 
 - Keystore-bound secrets (the sealed pass vault and encrypted preferences) are excluded from backups because Android Keystore keys are per-device.
 - Backups restore only when signed with the same key; switching between debug and release keys acts as a fresh install.
-- The production package ID is `chrisalexanderpop.lockin.app` and the emulator harness package ID is `dev.lockin.v2`. Each keeps its own data directory.
+- The default production package ID is `chrisalexanderpop.lockin.app` and the emulator harness package ID is `dev.lockin.v2`. Each keeps its own data directory. Forks can override the package ID with `LOCKIN_APP_ID=com.example.lockin` (or `-Pdev.lockin.app=com.example.lockin` for Gradle) and the iOS extension bundle-ID prefix with `LOCKIN_BUNDLE_ID=com.example.lockin`.
 
 Check which package IDs are installed:
 ```bash

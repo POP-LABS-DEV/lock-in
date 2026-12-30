@@ -176,7 +176,8 @@ android {
                     prop
                 }
             } else {
-                "chrisalexanderpop.lockin.app"
+                System.getenv("LOCKIN_APP_ID")?.takeIf { it.isNotBlank() }
+                    ?: "chrisalexanderpop.lockin.app"
             }
         }
         create("harness") {

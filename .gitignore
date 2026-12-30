@@ -42,7 +42,7 @@ Thumbs.db
 *.jks
 google-services.json
 
-# Personal deploy topology (see .personal-cloud.yaml.example)
+# Personal deploy topology
 .personal-cloud.yaml
 
 # Logs

@@ -6,8 +6,9 @@ LOCKIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP="$LOCKIN_ROOT/app"
 ENFORCER="$APP/packages/lockin_enforcer"
 EXT="$LOCKIN_ROOT/extensions"
-APP_ID=chrisalexanderpop.lockin.app
-ACTIVITY=dev.lockin.v2.MainActivity
+APP_ID="${LOCKIN_APP_ID:-${APP_ID:-chrisalexanderpop.lockin.app}}"
+APP_NAMESPACE="${LOCKIN_APP_NAMESPACE:-chrisalexanderpop.lockin.app}"
+ACTIVITY="${LOCKIN_ACTIVITY:-dev.lockin.v2.MainActivity}"
 APK_DEBUG="$APP/apps/lockin/build/app/outputs/flutter-apk/app-prod-debug.apk"
 APK_RELEASE="$APP/apps/lockin/build/app/outputs/flutter-apk/app-prod-release.apk"
 
@@ -93,10 +94,10 @@ dart_sources() {
 
 flutter_test_all() {
   # Ensure debug Rust helpers expected by Flutter integration/contract tests exist
-  # on fresh checkouts. Keep local so CO=cloud never pulls multi-GB target/debug/.
+  # on fresh checkouts.
   local bin_dir="$LOCKIN_ROOT/target/debug"
   if [[ ! -x "$bin_dir/lockin-envelope" || ! -x "$bin_dir/lockin-relay" || ! -x "$bin_dir/lockin-author" || ! -x "$bin_dir/lockind-macos" ]]; then
-    CO_MODE=local cargo build -q --manifest-path "$LOCKIN_ROOT/Cargo.toml" \
+    cargo build -q --manifest-path "$LOCKIN_ROOT/Cargo.toml" \
       -p lockin-crypto --all-features --bin lockin-envelope \
       -p lockin-relay --bins \
       -p lockin-macos --bin lockind-macos
