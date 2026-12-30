@@ -26,7 +26,7 @@ flow "Title" {
     // quota(mode: limit, limit: 30m, window: day)  // or window: rolling(90m) or mode: goal, limit: 20m, counted: [...]
     // cooldown(use: 20m, rest: 10m)
     // profile("work")
-    // lychnikon([evening], mode: incomplete)   // routines: morning, evening, readings; mode: incomplete (true while NOT done) | done (true once finished) | missed | both; penalty_days: 1
+    // signal("<extension_id>", "<signal_id>", op: eq, value: false)   // any installed built-in or external companion signal
     // driving(use_limit: true, use_cap: true, hold: 15s)
     // downloads(risky: true, unreviewed_min: 1)
     // health(max_days_without_workout: 2)
@@ -42,7 +42,7 @@ flow "Title" {
     //   warn | pause 15s | why_prompt min_chars: 15 | delay 15s (leave: restart) | redirect to app "..." as "..."
     //   alarm sound: "morning_bell", volume: 100%, repeat: 5m for until_cleared
     //   display_filter(grayscale: true, dim: 30, mute_notifications: true) | ping(every: 5m, vibrate: true, sound: false)
-    // Modifiers: stop_media true | disable_notifications true | notify_buddy true | instead "..." | clear_when <expr> (NOTE: clear_when fires when the branch should STOP, e.g. `clear_when lychnikon([evening], mode: done)` or `clear_when not lychnikon([evening], mode: incomplete)`) | escalate { attempt 2: block 1h }
+    // Modifiers: stop_media true | disable_notifications true | notify_buddy true | instead "..." | clear_when <expr> (NOTE: clear_when fires when the branch should STOP, e.g. `clear_when signal("com.example.habits", "evening_done", op: eq, value: true)`) | escalate { attempt 2: block 1h }
   }
   // Multiple `then "Name" { ... }` blocks create parallel punishment branches!
 }

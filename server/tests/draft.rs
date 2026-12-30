@@ -1,6 +1,7 @@
 use lockin_relay::author::{
-    Author, DraftError, DraftKind, DraftRequest, FakeModel, InstalledCapability, ModelPrompt,
-    RuleModel, UnconfiguredModel, builtin_catalog, draft, draft_json,
+    Author, DraftError, DraftKind, DraftRequest, ExtensionCapability, FakeModel,
+    InstalledCapability, ModelPrompt, RuleModel, SignalCapability, UnconfiguredModel,
+    builtin_catalog, draft, draft_json,
 };
 use serde_json::{Value, json};
 
@@ -85,9 +86,9 @@ fn rejects_a_selector_the_installed_extensions_do_not_expose() {
 }
 
 #[test]
-fn morning_prayer_words_are_not_a_signal_gate() {
+fn unconfigured_signal_words_are_not_a_signal_gate() {
     let drafted = draft(DraftRequest {
-        sentence: "Block Reddit until morning prayer is done.".to_owned(),
+        sentence: "Block Reddit until morning habit is done.".to_owned(),
         installed: vec![installed("lockin.builtin.apps", "1")],
         current_json: None,
     })
@@ -98,14 +99,14 @@ fn morning_prayer_words_are_not_a_signal_gate() {
 }
 
 #[test]
-fn lychnikon_stays_in_the_prompt_and_an_unknown_extension_does_not() {
+fn known_extension_stays_in_the_prompt_and_an_unknown_extension_does_not() {
     let seen = std::cell::RefCell::new(String::new());
     let drafted = Author::new(builtin_catalog(), PromptCapture(&seen))
         .draft(DraftRequest {
             sentence: "Block Reddit.".to_owned(),
             installed: vec![
                 installed("lockin.builtin.apps", "1"),
-                installed("lock-in.extension.chrisalexanderpop.lychnikon", "1"),
+                installed("lock-in.extension.calendar", "1"),
                 installed("lockin.not.catalog", "1"),
             ],
             current_json: None,
@@ -113,8 +114,8 @@ fn lychnikon_stays_in_the_prompt_and_an_unknown_extension_does_not() {
         .expect("draft");
     assert_eq!(drafted.id, "reddit");
     let text = seen.borrow();
-    assert!(text.contains("lock-in.extension.chrisalexanderpop.lychnikon"));
-    assert!(text.contains("morning_done"));
+    assert!(text.contains("lock-in.extension.calendar"));
+    assert!(text.contains("unscheduled_gap_minutes"));
     assert!(!text.contains("lockin.not.catalog"));
 }
 
@@ -470,29 +471,42 @@ fn dsl_bridge_accepts_every_app_multibranch_alarm_and_goal_counted() {
     assert_eq!(json["universe"]["domain"], "UNIVERSE_DOMAIN_INSTALLED_APPS");
     assert!(out.dsl.contains("every_app"));
 
-    let multibranch_dsl = r#"flow "Prayer Guard" {
-  id "prayer-guard"
+    let multibranch_dsl = r#"flow "Habit Guard" {
+  id "habit-guard"
   enabled true
   detect { apps [app "com.discord" as "Discord"] }
   when {
     schedule(20:00..06:00, days: mon..sun)
-    and lychnikon([evening], mode: incomplete)
+    and signal("com.example.habits", "evening_done", op: eq, value: false)
   }
   then "Close Discord" {
     close detected for 1h
-    clear_when lychnikon([evening], mode: done)
+    clear_when signal("com.example.habits", "evening_done", op: eq, value: true)
   }
-  then "Prayer Alarm" {
+  then "Habit Alarm" {
     alarm sound: "morning_bell", volume: 100%, repeat: 5m for until_cleared
-    clear_when lychnikon([evening], mode: done)
+    clear_when signal("com.example.habits", "evening_done", op: eq, value: true)
   }
 }"#;
-    let out2 = Author::new(builtin_catalog(), DslStub(multibranch_dsl))
+    let mut catalog = builtin_catalog();
+    catalog.push(ExtensionCapability {
+        id: "com.example.habits".to_owned(),
+        version: "1".to_owned(),
+        selectors: Vec::new(),
+        signals: vec![SignalCapability {
+            id: "evening_done".to_owned(),
+            value_type: "bool".to_owned(),
+            unit: String::new(),
+            keyed: false,
+        }],
+        actuators: Vec::new(),
+    });
+    let out2 = Author::new(catalog, DslStub(multibranch_dsl))
         .draft(DraftRequest {
-            sentence: "close discord and ring alarm if evening prayers incomplete".to_owned(),
+            sentence: "close discord and ring alarm if evening habit incomplete".to_owned(),
             installed: vec![
                 installed("lockin.builtin.apps", "1"),
-                installed("lock-in.extension.chrisalexanderpop.lychnikon", "1"),
+                installed("com.example.habits", "1"),
             ],
             current_json: None,
         })

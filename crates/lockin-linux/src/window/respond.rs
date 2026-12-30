@@ -87,7 +87,7 @@ impl WindowResponse {
 /// The window's own id is included. Catalog aliases (`discord` → `com.discord`) are
 /// added beside it. Alias expansion alone drops the id the rule was saved with when
 /// that id is already the window class, which is how Namida (`com.msob7y.namida`)
-/// missed Evening Prayers.
+/// missed Evening Habits.
 #[must_use]
 pub fn foreground_app_selectors(app_id: &str) -> Vec<SelectorRef> {
     let mut selectors = Vec::new();
@@ -586,8 +586,8 @@ mod tests {
                 ..Commitment::default()
             }),
             flows: vec![Flow {
-                id: "evening-prayers".to_owned(),
-                title: "Evening Prayers".to_owned(),
+                id: "evening-habits".to_owned(),
+                title: "Evening Habits".to_owned(),
                 enabled: true,
                 selects: vec![app("com.msob7y.namida")],
                 gate: Some(Gate {
@@ -614,7 +614,7 @@ mod tests {
                         from_attempt: 1,
                         action: Some(response_step::Action::StopMedia(StopMediaAction::default())),
                         explanation: Some(Explanation {
-                            headline: "Evening Prayers".to_owned(),
+                            headline: "Evening Habits".to_owned(),
                             detail: "close".to_owned(),
                             ..Explanation::default()
                         }),
@@ -650,7 +650,7 @@ mod tests {
         let blocked =
             verdict_for_app(&bundle_bytes, &trusted, "com.msob7y.namida", now_unix_ms).unwrap();
         assert_eq!(blocked.decision(), Decision::Block);
-        assert_eq!(blocked.flow_id, "evening-prayers");
+        assert_eq!(blocked.flow_id, "evening-habits");
         assert_eq!(
             response_for(&blocked, "com.msob7y.namida", now_unix_ms).effect,
             WindowEffect::Close
@@ -726,18 +726,18 @@ mod tests {
         assert!(media_response.stop_media);
         assert!(media_response.abandon_audio_focus);
 
-        let mut prayer_block = verdict(
+        let mut habit_block = verdict(
             Decision::Block,
             response_step::Action::StopMedia(StopMediaAction::default()),
         );
-        prayer_block.explanation = Some(Explanation {
+        habit_block.explanation = Some(Explanation {
             headline: "Discord and Namida are closed after 8:00 pm.".into(),
             detail: "close".into(),
             ..Explanation::default()
         });
-        let prayer = response_for(&prayer_block, "discord", 0);
-        assert_eq!(prayer.effect, WindowEffect::Close);
-        assert!(prayer.stop_media);
+        let habit = response_for(&habit_block, "discord", 0);
+        assert_eq!(habit.effect, WindowEffect::Close);
+        assert!(habit.stop_media);
 
         // Modern BlockAction(dismiss=false) ignores a leftover "close" explanation detail.
         let mut modern_block = verdict(

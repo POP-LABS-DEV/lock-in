@@ -24,7 +24,6 @@ const APPS_EXT: &str = "lockin.builtin.apps";
 const WEB_EXT: &str = "lockin.builtin.web";
 const DETECT_EXT: &str = "lockin.builtin.detect";
 const CONTEXT_EXT: &str = "lockin.builtin.context";
-const LYCHNIKON_EXT: &str = "lock-in.extension.chrisalexanderpop.lychnikon";
 const DRIVING_EXT: &str = "lock-in.extension.driving";
 const DOWNLOAD_EXT: &str = "lock-in.extension.download_protection";
 const CALENDAR_EXT: &str = "lock-in.extension.calendar";
@@ -554,7 +553,6 @@ fn compile_condition_call(
             }))
         }
         "quota" => Ok(Some(compile_quota_call(args, line, col)?)),
-        "lychnikon" => Ok(compile_lychnikon_call(args)),
         "place" => Ok(compile_place_call(args)),
         "network" => Ok(compile_network_call(args)),
         "bluetooth" => Ok(compile_bluetooth_call(args)),
@@ -747,79 +745,6 @@ fn compile_quota(q: &DslQuota) -> Gate {
             pool: pool.into(),
         })),
     }
-}
-
-fn compile_lychnikon_call(args: &[DslArg]) -> Option<Gate> {
-    let routines = arg_string_list(args, "routines", 0);
-    let routines = if routines.is_empty() {
-        vec!["morning".to_owned()]
-    } else {
-        routines
-    };
-    let mode = arg_str(args, "mode", 1)
-        .unwrap_or_else(|| "incomplete".to_owned())
-        .to_ascii_lowercase();
-    let penalty_days = arg_int(args, "penalty_days", 2).unwrap_or(1).clamp(1, 14);
-    let fail_closed = arg_bool(args, "fail_closed").unwrap_or(false);
-    let done = mode == "done" || mode == "completed";
-    let incomplete = !done && mode != "missed";
-    let penalty = mode == "missed" || mode == "both";
-
-    let mut branches = Vec::new();
-    for r in routines {
-        if done {
-            branches.push(bool_signal(
-                LYCHNIKON_EXT,
-                &format!("{r}_done"),
-                "",
-                true,
-                fail_closed,
-            ));
-            continue;
-        }
-        if incomplete {
-            branches.push(Gate {
-                node_id: String::new(),
-                kind: Some(gate::Kind::All(GateList {
-                    gates: vec![
-                        bool_signal(
-                            LYCHNIKON_EXT,
-                            &format!("{r}_enabled"),
-                            "",
-                            true,
-                            fail_closed,
-                        ),
-                        bool_signal(LYCHNIKON_EXT, &format!("{r}_done"), "", false, fail_closed),
-                    ],
-                })),
-            });
-        }
-        if penalty {
-            branches.push(Gate {
-                node_id: String::new(),
-                kind: Some(gate::Kind::All(GateList {
-                    gates: vec![
-                        bool_signal(
-                            LYCHNIKON_EXT,
-                            &format!("{r}_enabled"),
-                            "",
-                            true,
-                            fail_closed,
-                        ),
-                        int_signal(
-                            LYCHNIKON_EXT,
-                            &format!("{r}_days_since_miss"),
-                            "",
-                            ComparisonOp::Lt,
-                            penalty_days,
-                            fail_closed,
-                        ),
-                    ],
-                })),
-            });
-        }
-    }
-    combine_any(branches)
 }
 
 fn compile_place_call(args: &[DslArg]) -> Option<Gate> {

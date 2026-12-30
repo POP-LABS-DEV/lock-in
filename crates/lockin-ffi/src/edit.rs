@@ -1775,7 +1775,7 @@ mod tests {
         let mut proposed = current.clone();
         proposed.selects.clear();
         proposed.enabled = false;
-        proposed.title = "Evening Prayers".into();
+        proposed.title = "Evening Habits".into();
         let queued =
             commit_flow_edit(path.clone(), proposed.encode_to_vec(), false, 20).expect("queue");
         assert_ne!(queued.challenge_id, "");

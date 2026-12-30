@@ -93,7 +93,7 @@ fn code<'a>(flow: &'a CompiledFlow, code: &str) -> Option<&'a str> {
 
 #[test]
 fn an_unknown_fact_stays_unknown_through_not() {
-    let mut flow = rule("prayer", vec![block("block")]);
+    let mut flow = rule("habit", vec![block("block")]);
     flow.gate = Some(Gate {
         node_id: "not".into(),
         kind: Some(gate::Kind::Negate(Box::new(Gate {

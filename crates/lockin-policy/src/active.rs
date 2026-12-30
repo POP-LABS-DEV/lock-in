@@ -19,7 +19,6 @@ use crate::select::Matcher;
 const MINUTE_MS: i64 = 60_000;
 const HOUR_MS: i64 = 60 * MINUTE_MS;
 const UPCOMING_HORIZON_MS: i64 = 12 * HOUR_MS;
-const PRAYER_DAY_START_MINUTE: i32 = 6 * 60;
 
 /// Rows for what is blocked at `ctx`, plus live quotas and upcoming scheduled/night blocks.
 /// An every-app rule and a site list are one row each.
@@ -220,12 +219,6 @@ fn until_and_cause(flow: &Flow, ctx: &EvalContext, gates: &Gates<'_>) -> When {
         end
     } else if let Some((_, until)) = quota {
         until
-    } else if miss.is_some() {
-        next_day_start_unix_ms(
-            ctx.now_unix_ms,
-            ctx.utc_offset_minutes,
-            PRAYER_DAY_START_MINUTE,
-        )
     } else {
         next_day_start_unix_ms(
             ctx.now_unix_ms,
@@ -712,20 +705,18 @@ fn miss_range(list: &GateList) -> Option<String> {
             _ => return None,
         }
     }
-    (ge_zero && lt_positive).then(|| prayer_cause(signal_id.unwrap_or_default()))
+    (ge_zero && lt_positive).then(|| missed_signal_cause(signal_id.unwrap_or_default()))
 }
 
-fn prayer_cause(signal_id: &str) -> String {
-    let name = signal_id.trim_end_matches("_days_since_miss");
-    match name {
-        "evening" => "Missed evening prayers",
-        "morning" => "Missed morning prayers",
-        "readings" => "Missed readings",
-        "weekday_prayers" => "Missed weekday prayers",
-        "evening_plains" => "Missed evening plains",
-        _ => "Missed prayer",
+fn missed_signal_cause(signal_id: &str) -> String {
+    let name = signal_id
+        .trim_end_matches("_days_since_miss")
+        .replace('_', " ");
+    if name.is_empty() {
+        "Missed goal".to_owned()
+    } else {
+        format!("Missed {name}")
     }
-    .to_owned()
 }
 
 fn schedule_end(gate: &Gate, ctx: &EvalContext, gates: &Gates<'_>) -> Option<i64> {

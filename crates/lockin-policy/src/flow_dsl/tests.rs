@@ -52,7 +52,7 @@ fn browser_keyword_option_rejects_ambiguous_or_unknown_modes() {
 }
 
 #[test]
-fn parses_and_compiles_evening_prayer_guard() {
+fn parses_and_compiles_evening_habit_guard() {
     let src = r#"
         flow "Evening Guard" {
           enabled true
@@ -66,7 +66,7 @@ fn parses_and_compiles_evening_prayer_guard() {
 
           when {
             schedule(20:00..06:00, days: mon..sun)
-            and lychnikon([evening], mode: incomplete)
+            and signal("com.example.habits", "evening_done", op: eq, value: false)
           }
 
           then {
@@ -122,7 +122,7 @@ fn round_trips_multi_branch_flow_with_clear_and_escalation() {
             stop_media true
             disable_notifications true
             notify_buddy true
-            instead "Finish prayers first."
+            instead "Finish habits first."
             escalate {
               attempt 2: pause
               attempt 4: suspend 1h
@@ -132,7 +132,7 @@ fn round_trips_multi_branch_flow_with_clear_and_escalation() {
           then "Ring Alarm" {
             when repeat_hits(from: 2, reset: rolling(90m), scope: per_target)
             alarm sound: "classic_siren", volume: 85%, repeat: 3m for until_cleared
-            clear_when signal("lock-in.extension.chrisalexanderpop.lychnikon", "morning_done", op: eq, value: true)
+            clear_when signal("com.example.habits", "morning_done", op: eq, value: true)
           }
         }
     "#;
@@ -206,10 +206,10 @@ fn rejects_excessive_nesting_depth() {
 }
 
 #[test]
-fn round_trips_warn_ladder_goal_counted_and_lychnikon_done() {
+fn round_trips_warn_ladder_goal_counted_and_companion_done() {
     let src = r#"
-        flow "Anki & Prayers" {
-          id "anki-prayers"
+        flow "Anki & Habits" {
+          id "anki-habits"
           enabled true
           detect {
             apps [app("com.google.android.youtube", "YouTube"), app "com.google.android.youtube"]
@@ -221,7 +221,7 @@ fn round_trips_warn_ladder_goal_counted_and_lychnikon_done() {
           then "Warn then Block" {
             warn
             clear_when {
-              lychnikon([evening], mode: done)
+              signal("com.example.habits", "evening_done", op: eq, value: true)
             }
             escalate {
               attempt 2: block detected for 1h
@@ -246,7 +246,7 @@ fn round_trips_warn_ladder_goal_counted_and_lychnikon_done() {
     );
     assert!(
         printed.contains("\"evening_done\", op: eq, value: true"),
-        "expected lychnikon mode: done to compile to evening_done == true:\n{printed}"
+        "expected generic signal gate to compile to evening_done == true:\n{printed}"
     );
 
     let reparsed = compile_flow_dsl(&printed).expect("reparse");

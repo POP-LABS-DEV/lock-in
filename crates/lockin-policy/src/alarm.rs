@@ -99,7 +99,7 @@ pub fn require_unmet(
 ///
 /// A require signal or quota restarts only when that fact was observed and the
 /// gate does not pass. A missing signal is not "the task is open": boot syncs
-/// before Lychnikon publishes, and treating the gap as a new episode was
+/// before a companion extension publishes, and treating the gap as a new episode was
 /// starting the morning alarm. A require with an active window starts again
 /// once that window has closed and the require is not met, including when the
 /// signal is missing. The same window stays quiet. A stop with no require (a

@@ -6,13 +6,13 @@ use std::time::Duration;
 
 use lockin_proto::buddy::v1::PartnershipStatus;
 use lockin_proto::builtin::v1::{CalendarConfig, ContextConfig, SurfacesConfig};
-use lockin_proto::common::v1::Platform;
-use lockin_proto::extension::v1::SelectorRef;
+use lockin_proto::common::v1::{Platform, Value, value};
+use lockin_proto::extension::v1::{SelectorRef, SignalValue};
 use lockin_proto::policy::v1::{Flow, Lockout, UsageCounter};
 use lockin_proto::relay::v1::AccountChangeKind;
 use lockin_proto::sync::v1::{
     DeviceLocalOverrides, DeviceUsageContribution, ItemKind, PolicyBundle, SyncedBuddyLink,
-    SyncedBuddyVault, SyncedPrayerSnapshot,
+    SyncedBuddyVault,
 };
 use lockin_relay::relay::{App, Limits, Off, Open, SystemClock};
 use lockin_runtime::lamport::{stamp_item, tombstone_item};
@@ -170,15 +170,18 @@ async fn reverse_qr_pair_syncs_policy_buddy_vault_passes_usage_and_watch_stream(
     assert_eq!(u16::from_le_bytes([lbs1[4], lbs1[5]]), 1);
     assert_eq!(&lbs1[6..38], &partner_key);
 
-    // 8. Runtime state (night pass budgets + Lychnikon prayer snapshot) syncs across devices!
+    // 8. Runtime state (night pass budgets + external companion signals) syncs across devices!
     let mut pixel_rt = pixel.store().load_runtime_state();
     record_local_night_usage(&mut pixel_rt, 20400, &pixel_meta.device_id, 1, 10, 0);
-    pixel_rt.prayer = Some(SyncedPrayerSnapshot {
-        morning_done: true,
-        evening_done: false,
-        usage_day_epoch: 20400,
-        updated_at_unix_ms: 9999,
-        source_device_id: pixel_meta.device_id.clone(),
+    pixel_rt.signals.push(SignalValue {
+        extension_id: "com.example.habits".into(),
+        signal_id: "daily_done".into(),
+        key: String::new(),
+        value: Some(Value {
+            kind: Some(value::Kind::BoolValue(true)),
+        }),
+        observed_at_unix_ms: 9999,
+        expires_at_unix_ms: 0,
     });
     pixel
         .store()
@@ -193,7 +196,14 @@ async fn reverse_qr_pair_syncs_policy_buddy_vault_passes_usage_and_watch_stream(
         .expect("save cap rt");
     let merged_rt = cap.sync_runtime_state(0).await.expect("sync cap rt");
     assert_eq!(combined_night_pass_totals(&merged_rt, 20400), (2, 15));
-    assert!(merged_rt.prayer.as_ref().unwrap().morning_done);
+    assert!(merged_rt.signals.iter().any(|s| {
+        s.extension_id == "com.example.habits"
+            && s.signal_id == "daily_done"
+            && matches!(
+                s.value.as_ref().and_then(|v| v.kind.as_ref()),
+                Some(value::Kind::BoolValue(true))
+            )
+    }));
 
     // 9. Cross-device daily usage sums Pixel (15m) + Linux (15m) = 30m!
     let mut p_usage = pixel.store().load_day_usage();
@@ -331,7 +341,7 @@ async fn runtime_pull_is_saved_when_the_echo_put_conflicts() {
     let cap_dir = tempdir().expect("cap");
 
     let pixel = SyncEngine::new(pixel_dir.path(), Platform::Android, "Pixel 11 Pro");
-    let pixel_meta = pixel.register_new_account(&relay_addr).await.expect("reg");
+    pixel.register_new_account(&relay_addr).await.expect("reg");
     let started = start_reverse_pair(cap_dir.path(), &relay_addr, Platform::Linux, "cap")
         .await
         .expect("start reverse pair");
@@ -343,18 +353,21 @@ async fn runtime_pull_is_saved_when_the_echo_put_conflicts() {
         .expect("poll");
 
     let mut pixel_rt = pixel.store().load_runtime_state();
-    pixel_rt.prayer = Some(SyncedPrayerSnapshot {
-        morning_done: true,
-        evening_done: false,
-        usage_day_epoch: 20_400,
-        updated_at_unix_ms: 9_999,
-        source_device_id: pixel_meta.device_id.clone(),
+    pixel_rt.signals.push(SignalValue {
+        extension_id: "com.example.habits".into(),
+        signal_id: "daily_done".into(),
+        key: String::new(),
+        value: Some(Value {
+            kind: Some(value::Kind::BoolValue(true)),
+        }),
+        observed_at_unix_ms: 9_999,
+        expires_at_unix_ms: 0,
     });
     pixel
         .store()
         .save_runtime_state(&pixel_rt)
-        .expect("save pixel prayer");
-    pixel.sync_runtime_state(0).await.expect("publish prayer");
+        .expect("save pixel signals");
+    pixel.sync_runtime_state(0).await.expect("publish signals");
 
     let cap = SyncEngine::new(cap_dir.path(), Platform::Linux, "cap");
     let mut cap_rt = cap.store().load_runtime_state();
@@ -388,10 +401,14 @@ async fn runtime_pull_is_saved_when_the_echo_put_conflicts() {
 
     let saved = cap.store().load_runtime_state();
     assert!(
-        saved
-            .prayer
-            .as_ref()
-            .is_some_and(|prayer| prayer.morning_done),
-        "a conflicting echo put must not drop the morning fact just read"
+        saved.signals.iter().any(|s| {
+            s.extension_id == "com.example.habits"
+                && s.signal_id == "daily_done"
+                && matches!(
+                    s.value.as_ref().and_then(|v| v.kind.as_ref()),
+                    Some(value::Kind::BoolValue(true))
+                )
+        }),
+        "a conflicting echo put must not drop the signal just read"
     );
 }

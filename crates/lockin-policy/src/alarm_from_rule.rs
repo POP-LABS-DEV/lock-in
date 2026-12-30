@@ -297,7 +297,7 @@ mod tests {
 
     use super::plans_from_rules;
 
-    const LYCHNIKON: &str = "lock-in.extension.chrisalexanderpop.lychnikon";
+    const COMPANION: &str = "com.example.habits";
 
     fn ctx() -> EvalContext {
         EvalContext::default()
@@ -308,7 +308,7 @@ mod tests {
         use lockin_proto::policy::v1::SignalGate;
         Gate {
             kind: Some(gate::Kind::Signal(SignalGate {
-                extension_id: LYCHNIKON.into(),
+                extension_id: COMPANION.into(),
                 signal_id: signal_id.into(),
                 comparison: Some(Comparison {
                     op: ComparisonOp::Eq.into(),
@@ -388,7 +388,7 @@ mod tests {
     }
 
     #[test]
-    fn a_targetless_morning_alarm_becomes_a_plan_that_stops_when_prayers_are_done() {
+    fn a_targetless_morning_alarm_becomes_a_plan_that_stops_when_habit_is_done() {
         let plans = plans_from_rules(&bundle(morning()), &ctx());
         assert_eq!(plans.len(), 1);
         let plan = &plans[0];
@@ -402,7 +402,7 @@ mod tests {
             Some(gate::Kind::Signal(signal)) => signal,
             other => panic!("expected one signal, got {other:?}"),
         };
-        assert_eq!(signal.extension_id, LYCHNIKON);
+        assert_eq!(signal.extension_id, COMPANION);
         assert_eq!(signal.signal_id, "morning_done");
         assert!(!signal.when_missing);
         let ring = plan.ring.as_ref().expect("ring");

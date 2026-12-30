@@ -610,7 +610,7 @@ flow "Short Title" {
     // quota(mode: limit, limit: 30m, window: day)  // or window: rolling(90m), or mode: goal, limit: 20m, counted: [app "com.ichi2.anki" as "Anki"]
     // cooldown(use: 20m, rest: 10m)
     // profile("work")
-    // lychnikon([evening], mode: incomplete)   // routines: morning, evening, readings; mode: incomplete (true while NOT done) | done (true once finished) | missed | both; penalty_days: 1
+    // signal("<extension_id>", "<signal_id>", op: eq, value: false)   // any installed built-in or external companion signal
     // driving(use_limit: true, use_cap: true, hold: 15s)
     // downloads(risky: true, unreviewed_min: 1)
     // health(max_days_without_workout: 2)
@@ -642,7 +642,7 @@ flow "Short Title" {
     // disable_notifications true
     // notify_buddy true
     // instead "Short reminder"
-    // clear_when lychnikon([evening], mode: done)   // clears/stops when prayers ARE done (or: clear_when not lychnikon([evening], mode: incomplete))
+    // clear_when signal("com.example.habits", "evening_done", op: eq, value: true)   // clears/stops when the condition is satisfied
     // escalate { attempt 2: block 1h }
   }
 }
@@ -653,7 +653,7 @@ Rules:
 - For "warn me first then block for 1h", use `warn` as the action and `escalate { attempt 2: block 1h }` inside `then`.
 - For "every app except X", use `except [app "..." as "X"]` at flow level AND `detect { every_app }` (do NOT put X inside `apps [...]`).
 - For "block A until I do 20m of B", put A in `detect { apps [...] }` and `when { quota(mode: goal, limit: 20m, counted: [app "..." as "B"]) }` (or `detect { quota goal 20m / day targets [...] counted [...] }`).
-- For "if speeding/missed prayers, block X and ring alarm", use TWO separate `then` blocks (one for `block ...`, one for `alarm ... for until_cleared`).
+- For "if speeding/missed goal, block X and ring alarm", use TWO separate `then` blocks (one for `block ...`, one for `alarm ... for until_cleared`).
 - Use real Android package names (com.discord, com.instagram.android, com.zhiliaoapp.musically, com.google.android.youtube, com.reddit.frontpage, com.twitter.android, com.spotify.music, com.google.android.apps.maps, com.ichi2.anki).
 - Only reference extensions/signals listed in `extensions:`.
 
@@ -661,7 +661,7 @@ Example 1 (simple):
 {"dsl":"flow \"Weeknight Social\" {\n  id \"weeknight-social\"\n  enabled true\n  detect { apps [app \"com.zhiliaoapp.musically\" as \"TikTok\", app \"com.instagram.android\" as \"Instagram\"] }\n  when { schedule(22:00..07:00, days: weekdays) }\n  then \"Block Social\" {\n    block detected for while_triggered\n  }\n}"}
 
 Example 2 (advanced multi-branch):
-{"dsl":"flow \"Evening Prayer Guard\" {\n  id \"evening-prayer-guard\"\n  enabled true\n  detect { apps [app \"com.discord\" as \"Discord\"] }\n  when { schedule(20:00..06:00, days: mon..sun) and lychnikon([evening], mode: incomplete) }\n  then \"Close Discord\" {\n    close detected for 1h\n    clear_when not lychnikon([evening], mode: incomplete)\n  }\n  then \"Prayer Alarm\" {\n    alarm sound: \"morning_bell\", volume: 100%, repeat: 5m for until_cleared\n    clear_when not lychnikon([evening], mode: incomplete)\n  }\n}"}"#;
+{"dsl":"flow \"Evening Habit Guard\" {\n  id \"evening-habit-guard\"\n  enabled true\n  detect { apps [app \"com.discord\" as \"Discord\"] }\n  when { schedule(20:00..06:00, days: mon..sun) and signal(\"com.example.habits\", \"evening_done\", op: eq, value: false) }\n  then \"Close Discord\" {\n    close detected for 1h\n    clear_when signal(\"com.example.habits\", \"evening_done\", op: eq, value: true)\n  }\n  then \"Habit Alarm\" {\n    alarm sound: \"morning_bell\", volume: 100%, repeat: 5m for until_cleared\n    clear_when signal(\"com.example.habits\", \"evening_done\", op: eq, value: true)\n  }\n}"}"#;
 
 fn label_system() -> String {
     crate::classify::label_system()

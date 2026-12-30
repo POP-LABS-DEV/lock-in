@@ -369,7 +369,7 @@ impl SyncEngine {
         Ok(merged)
     }
 
-    /// Synchronizes `SyncedRuntimeState` (cross-device pass budgets, active grants, lockouts, strikes, prayers).
+    /// Synchronizes `SyncedRuntimeState` (cross-device pass budgets, active grants, lockouts, strikes, signals).
     ///
     /// # Errors
     /// Returns an error if relay sync or persistence fails.

@@ -125,7 +125,7 @@ async fn an_unknown_extension_is_left_out() {
             sentence: REDDIT.to_owned(),
             installed: vec![
                 InstalledExtension {
-                    id: "lock-in.extension.chrisalexanderpop.lychnikon".to_owned(),
+                    id: "lock-in.extension.health_connect".to_owned(),
                     version: "1".to_owned(),
                 },
                 InstalledExtension {

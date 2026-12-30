@@ -1112,7 +1112,7 @@ mod tests {
 
         let matcher = Matcher::new(&[]);
         let everything = Flow {
-            id: "all-except-lychnikon".into(),
+            id: "all-except-companion".into(),
             enabled: true,
             select_mode: SelectMode::AllExceptListed.into(),
             universe: Some(TargetUniverse {
@@ -1122,8 +1122,8 @@ mod tests {
             selects: vec![SelectorRef {
                 extension_id: "lockin.builtin.apps".into(),
                 kind: "app".into(),
-                key: "com.chrisalexanderpop.lychnikon".into(),
-                label: "Lychnikon".into(),
+                key: "com.example.companion".into(),
+                label: "Companion".into(),
                 ..SelectorRef::default()
             }],
             ..Flow::default()
@@ -1135,7 +1135,7 @@ mod tests {
             ..SelectorRef::default()
         };
         assert!(matcher.flow_matches(&everything, &[app("com.instagram.android")]));
-        assert!(!matcher.flow_matches(&everything, &[app("com.chrisalexanderpop.lychnikon")]));
+        assert!(!matcher.flow_matches(&everything, &[app("com.example.companion")]));
         assert!(!matcher.flow_matches(&everything, &[app("chrisalexanderpop.lockin.app")]));
         assert!(!matcher.flow_matches(&everything, &[app("com.android.settings")]));
     }

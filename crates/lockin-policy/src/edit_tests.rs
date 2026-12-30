@@ -47,7 +47,7 @@ fn signal() -> Gate {
     Gate {
         kind: Some(gate::Kind::Signal(SignalGate {
             extension_id: "lockin.builtin.web".into(),
-            signal_id: "prayer".into(),
+            signal_id: "habit".into(),
             ..SignalGate::default()
         })),
         ..Gate::default()

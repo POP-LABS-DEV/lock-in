@@ -781,11 +781,25 @@ fn adult_screen_install_picks_the_variant_not_a_flow_precision() {
 #[test]
 fn high_score_on_exempt_package_does_not_block() {
     let temp = Temp::new();
-    let mut session = open_late(
-        &temp,
-        &watch_bundle("com.exempt", 200, 800),
-        "adult = 0.9\nclip = 0.1\ntext = 0.0\n",
-    );
+    let mut bundle = watch_bundle("com.exempt", 200, 800);
+    bundle
+        .extensions
+        .push(lockin_proto::extension::v1::InstalledExtension {
+            enabled: true,
+            manifest: Some(lockin_proto::extension::v1::ExtensionManifest {
+                id: "com.example.companion".to_owned(),
+                config_type: "lockin.extension.v1.ExternalCompanionConfig".to_owned(),
+                ..Default::default()
+            }),
+            config: lockin_proto::extension::v1::ExternalCompanionConfig {
+                provider_package: "com.example.companion".to_owned(),
+                exempt_from_screen_watch: true,
+                ..Default::default()
+            }
+            .encode_to_vec(),
+            ..Default::default()
+        });
+    let mut session = open_late(&temp, &bundle, "adult = 0.9\nclip = 0.1\ntext = 0.0\n");
     // Exempt package is allowed despite score 0.9 exceeding cutoff 0.75
     let result = see(&mut session, &frame(10), "com.exempt");
     assert_eq!(result.decision, "allow");
@@ -796,8 +810,8 @@ fn high_score_on_exempt_package_does_not_block() {
     assert_eq!(result2.flow_id, ADULT);
     assert!(result2.explanation.contains("Adult is blocked."));
 
-    // Lychnikon prayer app is never scored or blocked even with no explicit exception
-    let result3 = see(&mut session, &frame(12), "com.chrisalexanderpop.lychnikon");
+    // External companion with exempt_from_screen_watch=true is never scored or blocked.
+    let result3 = see(&mut session, &frame(12), "com.example.companion");
     assert_eq!(result3.decision, "allow");
 }
 
@@ -1330,7 +1344,7 @@ fn a_finished_morning_is_not_a_screen_block() {
         SelectorHit, SignalGate, gate, response_step,
     };
 
-    const PRAYER: &str = "lock-in.extension.chrisalexanderpop.lychnikon";
+    const COMPANION: &str = "com.example.habits";
     let bundle = PolicyBundle {
         flows: vec![Flow {
             id: "morning".into(),
@@ -1343,7 +1357,7 @@ fn a_finished_morning_is_not_a_screen_block() {
             }],
             gate: Some(Gate {
                 kind: Some(gate::Kind::Signal(SignalGate {
-                    extension_id: PRAYER.into(),
+                    extension_id: COMPANION.into(),
                     signal_id: "morning_done".into(),
                     comparison: Some(Comparison {
                         op: i32::from(ComparisonOp::Eq),
@@ -1389,7 +1403,7 @@ fn a_finished_morning_is_not_a_screen_block() {
     assert_eq!(missing.decision(), Decision::Block);
     let done = EvalContext {
         signals: vec![SignalValue {
-            extension_id: PRAYER.into(),
+            extension_id: COMPANION.into(),
             signal_id: "morning_done".into(),
             value: Some(Value {
                 kind: Some(value::Kind::BoolValue(true)),

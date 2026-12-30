@@ -1,5 +1,5 @@
 //! Unified Accountability State CRDTs: Buddy Vault (+ LBS1 writer), Cross-Device Pass/Grant/Lockout
-//! Runtime State, Prayer Snapshots, and Usage Rollups.
+//! Runtime State, Signals, and Usage Rollups.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -8,15 +8,13 @@ use std::path::Path;
 
 use lockin_proto::buddy::v1::PartnershipStatus;
 use lockin_proto::commitment::v1::Grant;
-use lockin_proto::common::v1::{Value, value};
+use lockin_proto::common::v1::value;
 use lockin_proto::extension::v1::SignalValue;
 use lockin_proto::policy::v1::{Lockout, PackageStrike};
 use lockin_proto::sync::v1::{
     BuddyLinkTombstone, DeviceAppInventory, DeviceNightPassUsage, SyncedAccountProfile,
     SyncedAppEntry, SyncedBuddyLink, SyncedBuddyVault, SyncedDeviceApps, SyncedRuntimeState,
 };
-
-use crate::prayer_expiry::{lychnikon_deadline, still_current};
 
 /// Maximum synced avatar size in bytes (48 KiB).
 pub const SYNCED_AVATAR_MAX: usize = 48 * 1024;
@@ -58,8 +56,6 @@ pub fn fit_synced_icons(apps: &mut [SyncedAppEntry]) {
         apps[index].icon.clear();
     }
 }
-
-pub const LYCHNIKON_EXTENSION_ID: &str = "lock-in.extension.chrisalexanderpop.lychnikon";
 
 pub use lockin_runtime::usage_rollup::{combined_usage_counters, merge_day_usage};
 
@@ -231,7 +227,7 @@ pub fn write_buddy_signers_lbs1(dir: &Path, vault: &SyncedBuddyVault) -> io::Res
 }
 
 /// Merges two `SyncedRuntimeState`s (cross-device pass budgets, active grants, lockouts, strikes,
-/// and Lychnikon prayer snapshot).
+/// and live extension signals).
 #[must_use]
 pub fn merge_runtime_state(
     local: &SyncedRuntimeState,
@@ -317,7 +313,8 @@ pub fn merge_runtime_state(
             .or_insert_with(|| st.clone());
     }
 
-    // 6. Lychnikon prayer snapshot: newest updated_at wins.
+    // 6. Deprecated legacy snapshot: preserve wire-compat LWW merge for older peers.
+    #[allow(deprecated)]
     let prayer = match (&local.prayer, &remote.prayer) {
         (Some(l), Some(r)) => Some(if r.updated_at_unix_ms >= l.updated_at_unix_ms {
             r.clone()
@@ -336,6 +333,7 @@ pub fn merge_runtime_state(
         utc_offset_minutes,
     );
 
+    #[allow(deprecated)]
     SyncedRuntimeState {
         night_pass_usage,
         dead_until_unix_ms: local.dead_until_unix_ms.max(remote.dead_until_unix_ms),
@@ -348,15 +346,19 @@ pub fn merge_runtime_state(
     }
 }
 
+fn still_current(expires_at_unix_ms: i64, now_unix_ms: i64) -> bool {
+    expires_at_unix_ms <= 0 || now_unix_ms <= 0 || expires_at_unix_ms > now_unix_ms
+}
+
 fn merge_signals(
     local: &[SignalValue],
     remote: &[SignalValue],
     now_unix_ms: i64,
-    utc_offset_minutes: i32,
+    _utc_offset_minutes: i32,
 ) -> Vec<SignalValue> {
     let mut signals_map: BTreeMap<(String, String, String), SignalValue> = BTreeMap::new();
     for sig in local.iter().chain(remote.iter()) {
-        let Some(sig) = live_signal(sig, now_unix_ms, utc_offset_minutes) else {
+        let Some(sig) = live_signal(sig, now_unix_ms) else {
             continue;
         };
         let k = (
@@ -376,72 +378,33 @@ fn merge_signals(
     signals_map.into_values().collect()
 }
 
-/// Stamps a Lychnikon fact that was stored with no expiry, then drops it once
-/// that 6:00 AM has passed. Other extensions keep a zero expiry.
-fn live_signal(
-    sig: &SignalValue,
-    now_unix_ms: i64,
-    utc_offset_minutes: i32,
-) -> Option<SignalValue> {
+/// Drops signals missing identifiers or past their explicit `expires_at_unix_ms`.
+fn live_signal(sig: &SignalValue, now_unix_ms: i64) -> Option<SignalValue> {
     if sig.extension_id.is_empty() || sig.signal_id.is_empty() {
         return None;
     }
-    let mut sig = sig.clone();
-    if sig.extension_id == LYCHNIKON_EXTENSION_ID {
-        sig.expires_at_unix_ms = lychnikon_deadline(
-            sig.observed_at_unix_ms,
-            sig.expires_at_unix_ms,
-            utc_offset_minutes,
-        );
-    }
     if still_current(sig.expires_at_unix_ms, now_unix_ms) {
-        Some(sig)
+        Some(sig.clone())
     } else {
         None
     }
 }
 
 /// Returns active synced extension signals suitable for `EvalContext.signals`.
-///
-/// Lychnikon facts with no stored expiry lapse at the next 6:00 AM local time.
-/// The prayer snapshot fills `morning_done` / `evening_done` only while that
-/// same deadline is still ahead.
 #[must_use]
 pub fn effective_signals(
     state: &SyncedRuntimeState,
     now_unix_ms: i64,
-    utc_offset_minutes: i32,
+    _utc_offset_minutes: i32,
 ) -> Vec<SignalValue> {
-    let mut out: Vec<SignalValue> = state
+    state
         .signals
         .iter()
-        .filter_map(|sig| live_signal(sig, now_unix_ms, utc_offset_minutes))
-        .collect();
-    let has_lychnikon = out.iter().any(|s| s.extension_id == LYCHNIKON_EXTENSION_ID);
-    if !has_lychnikon && let Some(prayer) = &state.prayer {
-        let deadline = lychnikon_deadline(prayer.updated_at_unix_ms, 0, utc_offset_minutes);
-        if still_current(deadline, now_unix_ms) {
-            for (id, done) in [
-                ("morning_done", prayer.morning_done),
-                ("evening_done", prayer.evening_done),
-            ] {
-                out.push(SignalValue {
-                    extension_id: LYCHNIKON_EXTENSION_ID.to_owned(),
-                    signal_id: id.to_owned(),
-                    key: String::new(),
-                    value: Some(Value {
-                        kind: Some(value::Kind::BoolValue(done)),
-                    }),
-                    observed_at_unix_ms: prayer.updated_at_unix_ms,
-                    expires_at_unix_ms: deadline,
-                });
-            }
-        }
-    }
-    out
+        .filter_map(|sig| live_signal(sig, now_unix_ms))
+        .collect()
 }
 
-/// Formats a concise human-readable summary of live synced facts (e.g. prayer status + count).
+/// Formats a concise human-readable summary of live synced facts.
 #[must_use]
 pub fn summarize_synced_facts(
     state: &SyncedRuntimeState,
@@ -452,45 +415,13 @@ pub fn summarize_synced_facts(
     if signals.is_empty() {
         return String::new();
     }
-    let bool_fact = |ext: &str, id: &str| -> Option<bool> {
-        signals.iter().find_map(|s| {
-            if s.extension_id == ext && s.signal_id == id {
-                match s.value.as_ref().and_then(|v| v.kind.as_ref()) {
-                    Some(value::Kind::BoolValue(b)) => Some(*b),
-                    _ => None,
-                }
-            } else {
-                None
-            }
-        })
-    };
     let mut parts = Vec::new();
-    if bool_fact(LYCHNIKON_EXTENSION_ID, "morning_enabled").unwrap_or(false)
-        && let Some(done) = bool_fact(LYCHNIKON_EXTENSION_ID, "morning_done")
-    {
-        parts.push(if done {
-            "Morning prayers done"
-        } else {
-            "Morning prayers open"
-        });
-    }
-    if bool_fact(LYCHNIKON_EXTENSION_ID, "readings_enabled").unwrap_or(false)
-        && let Some(done) = bool_fact(LYCHNIKON_EXTENSION_ID, "readings_done")
-    {
-        parts.push(if done {
-            "Readings done"
-        } else {
-            "Readings open"
-        });
-    }
-    if bool_fact(LYCHNIKON_EXTENSION_ID, "evening_enabled").unwrap_or(false)
-        && let Some(done) = bool_fact(LYCHNIKON_EXTENSION_ID, "evening_done")
-    {
-        parts.push(if done {
-            "Evening prayers done"
-        } else {
-            "Evening prayers open"
-        });
+    for sig in signals.iter().take(3) {
+        if let Some(value::Kind::BoolValue(done)) = sig.value.as_ref().and_then(|v| v.kind.as_ref())
+        {
+            let label = sig.signal_id.replace('_', " ");
+            parts.push(format!("{label}: {}", if *done { "yes" } else { "no" }));
+        }
     }
     if parts.is_empty() {
         format!("{} live facts synced", signals.len())
@@ -559,7 +490,8 @@ pub fn merge_device_apps(local: &SyncedDeviceApps, remote: &SyncedDeviceApps) ->
 #[cfg(test)]
 mod tests {
     use super::*;
-    use lockin_proto::sync::v1::{SyncedAppEntry, SyncedPrayerSnapshot};
+    use lockin_proto::common::v1::Value;
+    use lockin_proto::sync::v1::SyncedAppEntry;
 
     fn bool_sig(ext: &str, id: &str, v: bool, observed: i64, expires: i64) -> SignalValue {
         SignalValue {
@@ -575,110 +507,54 @@ mod tests {
     }
 
     #[test]
-    fn merges_live_prayer_signals_lww_and_prunes_expired() {
+    fn merges_live_companion_signals_lww_and_prunes_expired() {
+        const EXT: &str = "com.example.habits";
         let local = SyncedRuntimeState {
             signals: vec![
-                bool_sig(LYCHNIKON_EXTENSION_ID, "morning_enabled", true, 1000, 0),
-                bool_sig(LYCHNIKON_EXTENSION_ID, "morning_done", false, 1000, 0),
+                bool_sig(EXT, "daily_enabled", true, 1000, 0),
+                bool_sig(EXT, "daily_done", false, 1000, 0),
                 bool_sig("lock-in.extension.calendar", "in_meeting", true, 500, 1500),
             ],
             ..SyncedRuntimeState::default()
         };
         let remote = SyncedRuntimeState {
             signals: vec![
-                bool_sig(LYCHNIKON_EXTENSION_ID, "morning_done", true, 2000, 0),
-                bool_sig(LYCHNIKON_EXTENSION_ID, "readings_enabled", true, 2000, 0),
-                bool_sig(LYCHNIKON_EXTENSION_ID, "readings_done", false, 2000, 0),
+                bool_sig(EXT, "daily_done", true, 2000, 0),
+                bool_sig(EXT, "reading_enabled", true, 2000, 0),
+                bool_sig(EXT, "reading_done", false, 2000, 0),
             ],
             ..SyncedRuntimeState::default()
         };
         let merged = merge_runtime_state(&local, &remote, 2500, 0);
         let eff = effective_signals(&merged, 2500, 0);
-        // Expired calendar signal (expires=1500 <= 2500) is dropped; 4 Lychnikon signals survive.
+        // Expired calendar signal (expires=1500 <= 2500) is dropped; 4 companion signals survive.
         assert_eq!(eff.len(), 4);
-        let morning = eff
+        let daily = eff
             .iter()
-            .find(|s| s.signal_id == "morning_done")
+            .find(|s| s.signal_id == "daily_done")
             .and_then(|s| s.value.as_ref())
             .and_then(|v| v.kind.as_ref());
-        assert_eq!(morning, Some(&value::Kind::BoolValue(true)));
+        assert_eq!(daily, Some(&value::Kind::BoolValue(true)));
         let summary = summarize_synced_facts(&merged, 2500, 0);
-        assert!(summary.contains("Morning prayers done"), "got: {summary}");
-        assert!(summary.contains("Readings open"), "got: {summary}");
+        assert!(summary.contains("4 facts"), "got: {summary}");
     }
 
     #[test]
-    fn lychnikon_facts_without_an_expiry_lapse_at_the_next_six_am() {
-        const EST: i32 = -5 * 60;
-        const AT_236: i64 = 1_796_715_392_000;
-        const AT_258: i64 = 1_796_716_681_000;
-        const AT_800: i64 = 1_796_734_800_000;
-        const AT_1000: i64 = 1_796_742_000_000;
-        const AFTERNOON: i64 = 1_796_755_560_000;
-        const NEXT_SUNRISE: i64 = 1_796_814_000_000;
-
-        let stale = SyncedRuntimeState {
-            signals: vec![bool_sig(
-                LYCHNIKON_EXTENSION_ID,
-                "morning_done",
-                true,
-                AT_236,
-                0,
-            )],
-            prayer: Some(SyncedPrayerSnapshot {
-                morning_done: true,
-                evening_done: false,
-                usage_day_epoch: 20_795,
-                updated_at_unix_ms: AT_258,
-                source_device_id: "phone".to_owned(),
-            }),
+    fn companion_signals_expire_solely_by_explicit_deadline() {
+        const EXT: &str = "com.example.habits";
+        let state = SyncedRuntimeState {
+            signals: vec![
+                bool_sig(EXT, "expiring_done", true, 1000, 5000),
+                bool_sig(EXT, "sticky_done", true, 1000, 0),
+            ],
             ..SyncedRuntimeState::default()
         };
-        let afternoon = effective_signals(&stale, AFTERNOON, EST);
-        assert!(
-            afternoon
-                .iter()
-                .all(|sig| sig.extension_id != LYCHNIKON_EXTENSION_ID),
-            "yesterday's done flag must not survive 6:00 AM"
-        );
+        let active = effective_signals(&state, 4000, 0);
+        assert_eq!(active.len(), 2);
 
-        let fresh = SyncedRuntimeState {
-            signals: vec![bool_sig(
-                LYCHNIKON_EXTENSION_ID,
-                "morning_done",
-                true,
-                AT_800,
-                0,
-            )],
-            ..SyncedRuntimeState::default()
-        };
-        let morning = effective_signals(&fresh, AT_1000, EST);
-        let done = morning
-            .iter()
-            .find(|sig| sig.signal_id == "morning_done")
-            .expect("same-day completion");
-        assert_eq!(done.expires_at_unix_ms, NEXT_SUNRISE);
-
-        let only_snapshot = SyncedRuntimeState {
-            prayer: Some(SyncedPrayerSnapshot {
-                morning_done: true,
-                evening_done: false,
-                updated_at_unix_ms: AT_800,
-                ..SyncedPrayerSnapshot::default()
-            }),
-            ..SyncedRuntimeState::default()
-        };
-        let held = effective_signals(&only_snapshot, AT_1000, EST);
-        assert_eq!(held.len(), 2);
-        assert!(
-            held.iter()
-                .all(|sig| sig.expires_at_unix_ms == NEXT_SUNRISE)
-        );
-        assert!(
-            effective_signals(&only_snapshot, NEXT_SUNRISE, EST)
-                .iter()
-                .all(|sig| sig.extension_id != LYCHNIKON_EXTENSION_ID)
-        );
+        let after_expiry = effective_signals(&state, 5000, 0);
+        assert_eq!(after_expiry.len(), 1);
+        assert_eq!(after_expiry[0].signal_id, "sticky_done");
     }
 
     #[test]

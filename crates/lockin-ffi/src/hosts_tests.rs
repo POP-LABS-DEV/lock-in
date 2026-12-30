@@ -986,7 +986,7 @@ fn quic_packet(name: &str) -> Vec<u8> {
 }
 
 #[test]
-fn context_aware_bundle_and_packages_respect_prayer_signal_and_local_offset() {
+fn context_aware_bundle_and_packages_respect_companion_signal_and_local_offset() {
     use lockin_proto::common::v1::{
         Comparison, ComparisonOp, DayOfWeek, Value, WeeklyWindow, value,
     };
@@ -1007,17 +1007,17 @@ fn context_aware_bundle_and_packages_respect_prayer_signal_and_local_offset() {
     )
     .expect("session opens");
 
-    // Fail-closed morning prayer rule blocking Discord app and host until morning_done=true.
-    let mut prayer_flow = host_flow("morning_prayers", "discord.com");
-    prayer_flow.selects.push(SelectorRef {
+    // Fail-closed morning habit rule blocking Discord app and host until morning_done=true.
+    let mut habit_flow = host_flow("morning_habits", "discord.com");
+    habit_flow.selects.push(SelectorRef {
         extension_id: APPS_EXTENSION.to_owned(),
         kind: APP_KIND.to_owned(),
         key: "com.discord".to_owned(),
         ..SelectorRef::default()
     });
-    prayer_flow.gate = Some(Gate {
+    habit_flow.gate = Some(Gate {
         kind: Some(gate::Kind::Signal(SignalGate {
-            extension_id: "lock-in.extension.com.lychnikon.app".to_owned(),
+            extension_id: "com.example.habits".to_owned(),
             signal_id: "morning_done".to_owned(),
             key: String::new(),
             comparison: Some(Comparison {
@@ -1032,7 +1032,7 @@ fn context_aware_bundle_and_packages_respect_prayer_signal_and_local_offset() {
     });
 
     let bundle = PolicyBundle {
-        flows: vec![prayer_flow],
+        flows: vec![habit_flow],
         ..with_sink(Vec::new())
     };
     let encoded = bundle.encode_to_vec();
@@ -1054,7 +1054,7 @@ fn context_aware_bundle_and_packages_respect_prayer_signal_and_local_offset() {
     let done_ctx = EvalContext {
         now_unix_ms: 1_700_000_000_000,
         signals: vec![SignalValue {
-            extension_id: "lock-in.extension.com.lychnikon.app".to_owned(),
+            extension_id: "com.example.habits".to_owned(),
             signal_id: "morning_done".to_owned(),
             key: String::new(),
             value: Some(Value {

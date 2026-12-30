@@ -15,6 +15,7 @@ use lockin_policy::{
 use lockin_proto::alarm::v1::{
     AlarmClock, AlarmOutcome, AlarmPlan, AlarmPlans, AlarmPlay, AlarmRuntime, AlarmState, AlarmSync,
 };
+use lockin_proto::extension::v1::{ExternalCompanionConfig, InstalledExtension};
 use lockin_proto::policy::v1::{EvalContext, Gate, gate};
 use lockin_proto::sync::v1::{PolicyBundle, RuntimeState};
 
@@ -291,7 +292,7 @@ fn advance(
     let task_open = require_unmet(plan, ctx, &bundle.extensions, &bundle.profiles);
     let met = condition_met(plan, ctx, &bundle.extensions, &bundle.profiles)
         || require_done(plan, task_open);
-    let pause = prayer_pause(plan, foreground_package);
+    let pause = companion_pause(plan, foreground_package, &bundle.extensions);
     let quiet = quiet_match(plan, foreground_package) || pause;
     let mut state = saved.cloned().unwrap_or(AlarmState {
         plan_id: plan.id.clone(),
@@ -311,14 +312,14 @@ fn advance(
     if state.disarmed {
         return (state, None, None);
     }
-    // Opening Lychnikon pauses a prayer alarm. Clearing the last fire here
+    // Opening a companion app that gates this alarm pauses it. Clearing last_fired
     // makes it ring again as soon as that app is gone and the task is open.
     if pause {
         state.last_fired_unix_ms = 0;
     }
     // Quiet is not a stop. Clearing last_fired here would ring the moment
     // the app closes. A missing require fact is not a new episode either:
-    // boot runs before the prayer signal is published.
+    // boot runs before a companion signal is published.
     if !state.armed
         && !met
         && !quiet
@@ -361,19 +362,44 @@ fn advance(
     (state, clock, ring_now)
 }
 
-const PRAYER_PACKAGE: &str = "com.chrisalexanderpop.lychnikon";
+const EXTERNAL_COMPANION_CONFIG_TYPE: &str = "lockin.extension.v1.ExternalCompanionConfig";
 
-fn prayer_pause(plan: &AlarmPlan, foreground: &str) -> bool {
-    foreground == PRAYER_PACKAGE && plan.require.as_ref().is_some_and(prayer_gate)
+/// Pauses an alarm while the user is inside an external companion app whose signals
+/// gate `plan.require`.
+fn companion_pause(plan: &AlarmPlan, foreground: &str, extensions: &[InstalledExtension]) -> bool {
+    if foreground.is_empty() {
+        return false;
+    }
+    let Some(require) = plan.require.as_ref() else {
+        return false;
+    };
+    let mut matching_ext_ids = Vec::new();
+    for ext in extensions {
+        if !ext.enabled {
+            continue;
+        }
+        let Some(manifest) = ext.manifest.as_ref() else {
+            continue;
+        };
+        if manifest.config_type != EXTERNAL_COMPANION_CONFIG_TYPE {
+            continue;
+        }
+        if let Ok(cfg) = ExternalCompanionConfig::decode(ext.config.as_slice())
+            && cfg.provider_package == foreground
+        {
+            matching_ext_ids.push(manifest.id.as_str());
+        }
+    }
+    !matching_ext_ids.is_empty() && gate_refs_any_extension(require, &matching_ext_ids)
 }
 
-fn prayer_gate(gate: &Gate) -> bool {
+fn gate_refs_any_extension(gate: &Gate, ext_ids: &[&str]) -> bool {
     match gate.kind.as_ref() {
-        Some(gate::Kind::Signal(signal)) => {
-            signal.extension_id == "lock-in.extension.chrisalexanderpop.lychnikon"
-                || signal.extension_id == "lockin.builtin.prayer"
-        }
-        Some(gate::Kind::All(list) | gate::Kind::Any(list)) => list.gates.iter().any(prayer_gate),
+        Some(gate::Kind::Signal(signal)) => ext_ids.contains(&signal.extension_id.as_str()),
+        Some(gate::Kind::All(list) | gate::Kind::Any(list)) => list
+            .gates
+            .iter()
+            .any(|child| gate_refs_any_extension(child, ext_ids)),
         _ => false,
     }
 }

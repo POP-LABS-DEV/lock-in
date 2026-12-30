@@ -40,8 +40,7 @@ use crate::flows::selector_flow;
 
 const DETECT: &str = lockin_policy::DETECT_EXTENSION_ID;
 const CANVAS_APP: &str = "dev.lockin.canvas";
-/// Prayer and confession app: binary completion seam only, never scored or inspected.
-const LYCHNIKON_APP: &str = "com.chrisalexanderpop.lychnikon";
+const EXTERNAL_COMPANION_CONFIG_TYPE: &str = "lockin.extension.v1.ExternalCompanionConfig";
 const ADULT: &str = "adult";
 const FIVE: &str = "five";
 const CLIP: &str = "clip";
@@ -769,7 +768,7 @@ impl ScreenSession {
         if !self.enabled {
             return allow_result(&self.weight_file);
         }
-        if app_id == LYCHNIKON_APP || self.is_exempt(app_id) {
+        if self.is_exempt(app_id) {
             return allow_result(&self.weight_file);
         }
         if self.watch_down || self.eyes.is_none() || self.compiled.is_none() {
@@ -2024,7 +2023,7 @@ fn vision_pace(bundle: &PolicyBundle, app_id: &str) -> Option<VisionPace> {
 }
 
 fn exempt(bundle: &PolicyBundle, app_id: &str) -> bool {
-    if app_id == LYCHNIKON_APP {
+    if !app_id.is_empty() && is_exempt_companion_package(bundle, app_id) {
         return true;
     }
     let mut flows = 0;
@@ -2039,6 +2038,22 @@ fn exempt(bundle: &PolicyBundle, app_id: &str) -> bool {
         }
     }
     flows > 0 && excepted == flows
+}
+
+fn is_exempt_companion_package(bundle: &PolicyBundle, app_id: &str) -> bool {
+    use lockin_proto::extension::v1::ExternalCompanionConfig;
+
+    bundle.extensions.iter().any(|ext| {
+        if !ext.enabled {
+            return false;
+        }
+        let Some(manifest) = ext.manifest.as_ref() else {
+            return false;
+        };
+        manifest.config_type == EXTERNAL_COMPANION_CONFIG_TYPE
+            && ExternalCompanionConfig::decode(ext.config.as_slice())
+                .is_ok_and(|cfg| cfg.exempt_from_screen_watch && cfg.provider_package == app_id)
+    })
 }
 
 fn selects_category(flow: &lockin_proto::policy::v1::Flow) -> bool {

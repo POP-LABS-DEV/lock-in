@@ -311,10 +311,7 @@ fn is_provider(app_id: &str) -> bool {
 
 /// Supported Lock-In companion apps that legitimately embed `WebViews` or query many domains.
 fn is_companion(app_id: &str) -> bool {
-    matches!(
-        app_id,
-        crate::hosts::NAMIDA_PACKAGE | "com.chrisalexanderpop.lychnikon"
-    )
+    matches!(app_id, crate::hosts::NAMIDA_PACKAGE)
 }
 
 fn read_file(dir: &Path) -> UnsupportedBrowsers {
@@ -732,7 +729,7 @@ mod tests {
                     noted_unix_ms: 1,
                 },
                 UnsupportedBrowser {
-                    app_id: "com.chrisalexanderpop.lychnikon".to_owned(),
+                    app_id: "com.example.companion".to_owned(),
                     reason: i32::from(UnsupportedReason::Screen),
                     noted_unix_ms: 2,
                 },

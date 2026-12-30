@@ -122,6 +122,7 @@ pub fn pack_selectors(
             ExtensionClass::SiteList
             | ExtensionClass::FreeMedia
             | ExtensionClass::App
+            | ExtensionClass::ExternalCompanion
             | ExtensionClass::Unspecified => {}
         }
     }

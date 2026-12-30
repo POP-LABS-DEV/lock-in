@@ -1149,7 +1149,7 @@ pub(crate) fn compute_branch_lockout_until(
     until
 }
 
-/// Evaluates background signal-driven flows (e.g. Driving, Downloads, Lychnikon)
+/// Evaluates background signal-driven flows (e.g. Driving, Downloads, external companions)
 /// and returns timed lockouts to persist even when no punished app is currently open.
 #[must_use]
 pub fn evaluate_signal_lockouts(bundle: &PolicyBundle, ctx: &EvalContext) -> Vec<Lockout> {

@@ -336,11 +336,11 @@ fn app_ref(key: &str) -> SelectorRef {
     }
 }
 
-fn prayer_plan() -> AlarmPlan {
+fn companion_plan() -> AlarmPlan {
     AlarmPlan {
         require: Some(Gate {
             kind: Some(gate::Kind::Signal(SignalGate {
-                extension_id: "lockin.builtin.prayer".into(),
+                extension_id: "com.example.habits".into(),
                 signal_id: "morning_done".into(),
                 when_missing: false,
                 comparison: Some(Comparison {
@@ -353,7 +353,7 @@ fn prayer_plan() -> AlarmPlan {
             })),
             ..Gate::default()
         }),
-        ..plan("prayer", INTERVAL, None, None)
+        ..plan("habit", INTERVAL, None, None)
     }
 }
 
@@ -389,7 +389,7 @@ fn usage_bytes(opens_day: i32) -> Vec<u8> {
 fn signal_bytes(signal_id: &str, on: bool) -> Vec<u8> {
     EvalContext {
         signals: vec![SignalValue {
-            extension_id: "lockin.builtin.prayer".into(),
+            extension_id: "com.example.habits".into(),
             signal_id: signal_id.into(),
             value: Some(Value {
                 kind: Some(value::Kind::BoolValue(on)),
@@ -402,10 +402,10 @@ fn signal_bytes(signal_id: &str, on: bool) -> Vec<u8> {
 }
 
 #[test]
-fn a_finished_prayer_alarm_stays_quiet_when_the_signal_is_missing() {
-    let dir = Dir::new("prayer-boot");
+fn a_finished_companion_alarm_stays_quiet_when_the_signal_is_missing() {
+    let dir = Dir::new("habit-boot");
     let now = at_minute(0, 7 * 60);
-    save(dir.path(), vec![prayer_plan()]);
+    save(dir.path(), vec![companion_plan()]);
     assert_eq!(sync(dir.path(), now).plays.len(), 1);
 
     let done = sync_with(
@@ -419,15 +419,15 @@ fn a_finished_prayer_alarm_stays_quiet_when_the_signal_is_missing() {
 
     let boot = sync(dir.path(), now + INTERVAL * 2);
     assert_eq!(boot.plays.len(), 0);
-    assert!(boot.clocks.iter().all(|clock| clock.plan_id != "prayer"));
+    assert!(boot.clocks.iter().all(|clock| clock.plan_id != "habit"));
     assert!(!runtime(dir.path()).states[0].armed);
 }
 
 #[test]
-fn a_finished_prayer_alarm_restarts_when_morning_is_not_done() {
-    let dir = Dir::new("prayer-next");
+fn a_finished_companion_alarm_restarts_when_morning_is_not_done() {
+    let dir = Dir::new("habit-next");
     let now = at_minute(0, 7 * 60);
-    save(dir.path(), vec![prayer_plan()]);
+    save(dir.path(), vec![companion_plan()]);
     assert_eq!(sync(dir.path(), now).plays.len(), 1);
     let done = sync_with(
         dir.path(),
@@ -444,7 +444,7 @@ fn a_finished_prayer_alarm_restarts_when_morning_is_not_done() {
         &signal_bytes("morning_done", false),
     );
     assert_eq!(again.plays.len(), 1);
-    assert_eq!(again.plays[0].plan_id, "prayer");
+    assert_eq!(again.plays[0].plan_id, "habit");
     assert!(runtime(dir.path()).states[0].armed);
 }
 
@@ -470,13 +470,13 @@ fn a_boot_sync_skips_the_ring_and_arms_the_next_clock() {
 }
 
 #[test]
-fn a_prayer_require_rings_until_the_signal_is_true() {
-    let dir = Dir::new("prayer-ignored");
+fn a_companion_require_rings_until_the_signal_is_true() {
+    let dir = Dir::new("habit-ignored");
     let now = at_minute(0, 7 * 60);
-    save(dir.path(), vec![prayer_plan()]);
+    save(dir.path(), vec![companion_plan()]);
     let rung = sync(dir.path(), now);
     assert_eq!(rung.plays.len(), 1);
-    assert_eq!(rung.plays[0].plan_id, "prayer");
+    assert_eq!(rung.plays[0].plan_id, "habit");
     assert_eq!(runtime(dir.path()).states[0].last_fired_unix_ms, now);
 
     let done = sync_with(
@@ -490,20 +490,48 @@ fn a_prayer_require_rings_until_the_signal_is_true() {
 }
 
 #[test]
-fn opening_lychnikon_pauses_a_prayer_alarm_and_leaving_rings() {
-    let dir = Dir::new("prayer-pause");
+fn opening_companion_app_pauses_its_alarm_and_leaving_rings() {
+    use lockin_proto::extension::v1::{
+        ExtensionManifest, ExternalCompanionConfig, InstalledExtension,
+    };
+
+    let dir = Dir::new("habit-pause");
     let now = at_minute(0, 7 * 60);
-    save(dir.path(), vec![prayer_plan()]);
+    let companion_ext = InstalledExtension {
+        enabled: true,
+        manifest: Some(ExtensionManifest {
+            id: "com.example.habits".into(),
+            config_type: "lockin.extension.v1.ExternalCompanionConfig".into(),
+            ..ExtensionManifest::default()
+        }),
+        config: ExternalCompanionConfig {
+            provider_package: "com.example.habits".into(),
+            ..ExternalCompanionConfig::default()
+        }
+        .encode_to_vec(),
+        ..InstalledExtension::default()
+    };
+    let bundle = PolicyBundle {
+        revision: 1,
+        extensions: vec![companion_ext],
+        ..PolicyBundle::default()
+    };
+    let store = PolicyStore {
+        bundle_wire: bundle.encode_to_vec(),
+        ..PolicyStore::default()
+    };
+    crate::policy_store::commit(dir.path(), 0, 0, &store.encode_to_vec()).expect("seed");
+    save(dir.path(), vec![companion_plan()]);
     let rung = sync(dir.path(), now);
     assert_eq!(rung.plays.len(), 1);
 
-    let paused = sync_with(dir.path(), now + 1, "com.chrisalexanderpop.lychnikon", &[]);
+    let paused = sync_with(dir.path(), now + 1, "com.example.habits", &[]);
     assert_eq!(paused.plays, []);
-    assert!(paused.clocks.iter().all(|clock| clock.plan_id != "prayer"));
+    assert!(paused.clocks.iter().all(|clock| clock.plan_id != "habit"));
 
     let back = sync_with(dir.path(), now + 2, "", &[]);
     assert_eq!(back.plays.len(), 1);
-    assert_eq!(back.plays[0].plan_id, "prayer");
+    assert_eq!(back.plays[0].plan_id, "habit");
 }
 
 #[test]
@@ -859,12 +887,12 @@ fn a_route_wait_holds_the_disarm_until_the_minutes_pass() {
     assert_eq!(sync(dir.path(), now + 6 * MINUTE_MS).plays.len(), 1);
 }
 
-const LYCHNIKON: &str = "lock-in.extension.chrisalexanderpop.lychnikon";
+const COMPANION_EXT: &str = "com.example.habits";
 
 fn morning_done(on: bool) -> Vec<u8> {
     EvalContext {
         signals: vec![SignalValue {
-            extension_id: LYCHNIKON.into(),
+            extension_id: COMPANION_EXT.into(),
             signal_id: "morning_done".into(),
             value: Some(Value {
                 kind: Some(value::Kind::BoolValue(on)),
@@ -879,7 +907,7 @@ fn morning_done(on: bool) -> Vec<u8> {
 fn bool_gate(signal_id: &str, on: bool) -> Gate {
     Gate {
         kind: Some(gate::Kind::Signal(SignalGate {
-            extension_id: LYCHNIKON.into(),
+            extension_id: COMPANION_EXT.into(),
             signal_id: signal_id.into(),
             comparison: Some(Comparison {
                 op: ComparisonOp::Eq.into(),
@@ -956,7 +984,7 @@ fn alarm_clock<'a>(sync: &'a AlarmSync, id: &str) -> &'a lockin_proto::alarm::v1
 }
 
 #[test]
-fn a_targetless_alarm_rule_rings_until_prayers_are_done_and_again_the_next_morning() {
+fn a_targetless_alarm_rule_rings_until_habit_is_done_and_again_the_next_morning() {
     let dir = Dir::new("rule-alarm");
     seed_policy(dir.path(), vec![morning_flow()], RuntimeState::default());
 

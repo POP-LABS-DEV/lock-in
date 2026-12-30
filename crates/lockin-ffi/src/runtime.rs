@@ -358,7 +358,7 @@ fn write_lockout(runtime: &mut RuntimeState, flow_id: &str, branch_id: &str, unt
     });
 }
 
-/// Evaluates background signal-driven rules (e.g. Driving, Downloads, Lychnikon)
+/// Evaluates background signal-driven rules (e.g. Driving, Downloads, external companions)
 /// and returns an encoded [`RuntimeState`] containing any newly triggered lockouts.
 ///
 /// # Errors
@@ -1482,7 +1482,7 @@ mod strike_tests {
     fn bare_suspend_ends_when_the_condition_ends() {
         let path = dir("bare-suspend");
         let dir_path = Path::new(&path);
-        let app = "com.chrisalexanderpop.lychnikon";
+        let app = "com.example.app";
         // 2024-01-02 23:10 UTC is inside 23:00–23:20. 23:30 is outside.
         let inside = 1_704_153_600_000 + (23 * 60 + 10) * MINUTE_MS;
         let outside = 1_704_153_600_000 + (23 * 60 + 30) * MINUTE_MS;
@@ -1614,7 +1614,7 @@ mod strike_tests {
 
         let path = dir("every-app-window");
         let dir_path = Path::new(&path);
-        let app = "com.chrisalexanderpop.lychnikon";
+        let app = "com.example.app";
         let inside = 1_704_153_600_000 + (23 * 60 + 10) * MINUTE_MS;
         let outside = 1_704_153_600_000 + (23 * 60 + 30) * MINUTE_MS;
         let bundle = PolicyBundle {
@@ -1736,7 +1736,7 @@ mod strike_tests {
             now_unix_ms,
             trusted_unix_ms: now_unix_ms,
             signals: vec![SignalValue {
-                extension_id: "example.prayer".to_owned(),
+                extension_id: "example.companion".to_owned(),
                 signal_id: "morning_done".to_owned(),
                 value: Some(Value {
                     kind: Some(value::Kind::BoolValue(morning_done)),
@@ -1768,7 +1768,7 @@ mod strike_tests {
                 },
                 Some(Gate {
                     kind: Some(gate::Kind::Signal(SignalGate {
-                        extension_id: "example.prayer".to_owned(),
+                        extension_id: "example.companion".to_owned(),
                         signal_id: "morning_done".to_owned(),
                         comparison: Some(Comparison {
                             op: ComparisonOp::Eq.into(),

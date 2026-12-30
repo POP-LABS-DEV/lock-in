@@ -10,7 +10,6 @@ pub mod device_names;
 pub mod engine;
 pub mod merge;
 pub mod pairing;
-pub mod prayer_expiry;
 pub mod proofs;
 pub mod state_merge;
 pub mod store;

@@ -49,7 +49,7 @@ pub fn sync_merge_buddy_vault(
     Ok(merged.encode_to_vec())
 }
 
-/// Lossless CRDT merge of two encoded `SyncedRuntimeState`s (cross-device passes, grants, lockouts, prayers).
+/// Lossless CRDT merge of two encoded `SyncedRuntimeState`s (cross-device passes, grants, lockouts, signals).
 ///
 /// # Errors
 /// Returns [`CoreError::Decode`] when either input is invalid protobuf.

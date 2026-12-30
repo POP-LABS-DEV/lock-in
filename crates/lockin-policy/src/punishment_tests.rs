@@ -24,7 +24,7 @@ fn app_selector(pkg: &str) -> SelectorRef {
 #[test]
 fn alarm_sound_swap_and_volume_drop_are_edit_gated() {
     let current = AlarmPlan {
-        id: "morning-prayer".to_owned(),
+        id: "morning-habit".to_owned(),
         interval_ms: 300_000,
         enabled: Some(true),
         ring: Some(AlarmRing {
@@ -92,13 +92,13 @@ fn rule_alarm_action_sound_swap_is_edit_gated() {
 #[test]
 fn cross_target_punishment_branch_blocks_target_b_when_companion_triggers() {
     let flow = Flow {
-        id: "lychnikon-punish-social".to_owned(),
-        title: "Morning Prayer Guard".to_owned(),
+        id: "companion-punish-social".to_owned(),
+        title: "Morning Habit Guard".to_owned(),
         enabled: true,
         select_mode: SelectMode::Listed.into(),
         gate: Some(Gate {
             kind: Some(gate::Kind::Signal(SignalGate {
-                extension_id: "lock-in.extension.chrisalexanderpop.lychnikon".to_owned(),
+                extension_id: "com.example.habits".to_owned(),
                 signal_id: "morning_done".to_owned(),
                 comparison: Some(Comparison {
                     op: ComparisonOp::Eq.into(),
@@ -149,7 +149,7 @@ fn cross_target_punishment_branch_blocks_target_b_when_companion_triggers() {
     let ctx = EvalContext {
         now_unix_ms: now,
         signals: vec![SignalValue {
-            extension_id: "lock-in.extension.chrisalexanderpop.lychnikon".to_owned(),
+            extension_id: "com.example.habits".to_owned(),
             signal_id: "morning_done".to_owned(),
             value: Some(Value {
                 kind: Some(value::Kind::BoolValue(false)),
@@ -169,7 +169,7 @@ fn cross_target_punishment_branch_blocks_target_b_when_companion_triggers() {
 
     let verdict = evaluate(&bundle, &ctx, &open_ig);
     assert_eq!(verdict.decision(), Decision::Block);
-    assert_eq!(verdict.flow_id, "lychnikon-punish-social");
+    assert_eq!(verdict.flow_id, "companion-punish-social");
     assert_eq!(verdict.lockout_until_unix_ms, now + 120 * 60_000);
 }
 
@@ -312,12 +312,12 @@ fn signal_lockouts_proactively_latch_cross_target_branch_without_foreground_open
 #[test]
 fn alarm_from_rule_supports_punishment_branch_and_integer_signal() {
     let flow = Flow {
-        id: "missed-prayer-alarm".to_owned(),
+        id: "missed-habit-alarm".to_owned(),
         title: "Missed Evening Alarm".to_owned(),
         enabled: true,
         gate: Some(Gate {
             kind: Some(gate::Kind::Signal(SignalGate {
-                extension_id: "lock-in.extension.chrisalexanderpop.lychnikon".to_owned(),
+                extension_id: "com.example.habits".to_owned(),
                 signal_id: "evening_days_since_miss".to_owned(),
                 comparison: Some(Comparison {
                     op: ComparisonOp::Eq.into(),
@@ -354,7 +354,7 @@ fn alarm_from_rule_supports_punishment_branch_and_integer_signal() {
     };
     let ctx_missed = EvalContext {
         signals: vec![SignalValue {
-            extension_id: "lock-in.extension.chrisalexanderpop.lychnikon".to_owned(),
+            extension_id: "com.example.habits".to_owned(),
             signal_id: "evening_days_since_miss".to_owned(),
             value: Some(Value {
                 kind: Some(value::Kind::IntValue(0)),
@@ -367,7 +367,7 @@ fn alarm_from_rule_supports_punishment_branch_and_integer_signal() {
 
     let ctx_ok = EvalContext {
         signals: vec![SignalValue {
-            extension_id: "lock-in.extension.chrisalexanderpop.lychnikon".to_owned(),
+            extension_id: "com.example.habits".to_owned(),
             signal_id: "evening_days_since_miss".to_owned(),
             value: Some(Value {
                 kind: Some(value::Kind::IntValue(2)),
@@ -422,8 +422,8 @@ fn tightening_existing_punishment_branch_applies_immediately() {
 }
 
 #[test]
-fn evening_prayers_with_next_day_missed_penalty_single_flow_dag() {
-    let ext = "lock-in.extension.chrisalexanderpop.lychnikon";
+fn evening_habits_with_next_day_missed_penalty_single_flow_dag() {
+    let ext = "com.example.habits";
     let sig = |id: &str, op: ComparisonOp, val: value::Kind| Gate {
         kind: Some(gate::Kind::Signal(SignalGate {
             extension_id: ext.to_owned(),
@@ -492,8 +492,8 @@ fn evening_prayers_with_next_day_missed_penalty_single_flow_dag() {
         ..Gate::default()
     };
     let flow = Flow {
-        id: "evening-prayers".to_owned(),
-        title: "Evening Prayers".to_owned(),
+        id: "evening-habits".to_owned(),
+        title: "Evening Habits".to_owned(),
         enabled: true,
         selects: vec![
             app_selector("com.discord"),
@@ -571,12 +571,12 @@ fn evening_prayers_with_next_day_missed_penalty_single_flow_dag() {
         ..EvalContext::default()
     };
 
-    // 1. 9 PM, evening prayers not done yet -> BLOCK
+    // 1. 9 PM, evening habit not done yet -> BLOCK
     assert_eq!(
         evaluate(&bundle, &make_ctx(21, false, -1), &hit_discord).decision(),
         Decision::Block
     );
-    // 2. 9 PM, evening prayers completed -> ALLOW
+    // 2. 9 PM, evening habit completed -> ALLOW
     assert_eq!(
         evaluate(&bundle, &make_ctx(21, true, -1), &hit_discord).decision(),
         Decision::Allow
@@ -599,7 +599,7 @@ fn evening_prayers_with_next_day_missed_penalty_single_flow_dag() {
 
 #[test]
 fn adding_or_branch_and_raising_missed_penalty_days_tighten_without_challenge() {
-    let ext = "lock-in.extension.chrisalexanderpop.lychnikon";
+    let ext = "com.example.habits";
     let sig = |id: &str, op: ComparisonOp, val: value::Kind| Gate {
         kind: Some(gate::Kind::Signal(SignalGate {
             extension_id: ext.to_owned(),
@@ -666,7 +666,7 @@ fn adding_or_branch_and_raising_missed_penalty_days_tighten_without_challenge() 
         ..Gate::default()
     };
     let base = Flow {
-        id: "evening-prayers".to_owned(),
+        id: "evening-habits".to_owned(),
         enabled: true,
         selects: vec![app_selector("com.discord")],
         gate: Some(night_and_incomplete.clone()),

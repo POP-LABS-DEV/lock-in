@@ -16,8 +16,6 @@ const DOWNLOADS: &str = "lock-in.extension.download_protection";
 const DRIVING: &str = "lock-in.extension.driving";
 const HEALTH: &str = "lock-in.extension.health_connect";
 const INSTAGRAM: &str = "lock-in.extension.social.instagram";
-const LYCHNIKON: &str = "lock-in.extension.chrisalexanderpop.lychnikon";
-const PRAYER: &str = "lockin.builtin.prayer";
 const WEARABLE: &str = "lock-in.extension.wearable";
 const WEB: &str = "lockin.builtin.web";
 
@@ -373,7 +371,6 @@ pub fn builtin_catalog() -> Vec<ExtensionCapability> {
         ),
         capability(WEB, &[("host", "domain_suffix")], &[], &["network_drop"]),
         capability(DETECT, &[("category", "exact")], &[], &[]),
-        capability(PRAYER, &[], &[("morning_done", "bool", "", false)], &[]),
         capability(
             CONTEXT,
             &[],
@@ -387,7 +384,6 @@ pub fn builtin_catalog() -> Vec<ExtensionCapability> {
             ],
             &[],
         ),
-        lychnikon(),
         capability(
             DRIVING,
             &[],
@@ -432,32 +428,6 @@ pub fn builtin_catalog() -> Vec<ExtensionCapability> {
         ),
         capability(INSTAGRAM, &[("surface", "exact")], &[], &["hide_surface"]),
     ]
-}
-
-fn lychnikon() -> ExtensionCapability {
-    capability(
-        LYCHNIKON,
-        &[],
-        &[
-            ("morning_done", "bool", "", false),
-            ("morning_enabled", "bool", "", false),
-            ("morning_days_since_miss", "int", "", false),
-            ("evening_done", "bool", "", false),
-            ("previous_evening_done", "bool", "", false),
-            ("evening_enabled", "bool", "", false),
-            ("evening_days_since_miss", "int", "", false),
-            ("readings_done", "bool", "", false),
-            ("readings_enabled", "bool", "", false),
-            ("readings_days_since_miss", "int", "", false),
-            ("weekday_prayers_done", "bool", "", false),
-            ("weekday_prayers_enabled", "bool", "", false),
-            ("weekday_prayers_days_since_miss", "int", "", false),
-            ("evening_plains_done", "bool", "", false),
-            ("evening_plains_enabled", "bool", "", false),
-            ("evening_plains_days_since_miss", "int", "", false),
-        ],
-        &[],
-    )
 }
 
 fn capability(

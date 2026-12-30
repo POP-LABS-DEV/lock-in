@@ -2,7 +2,7 @@
 //! using `OpenRouter` free models (e.g. `nvidia/nemotron-3-ultra-550b-a55b:free`).
 //!
 //! Run with:
-//! `set -a; source .env; set +a; LOCKIN_LLM_PROVIDER=openrouter OPENROUTER_MODEL=nvidia/nemotron-3-ultra-550b-a55b:free CO_MODE=local cargo test -p lockin-relay --features openrouter --test author_advanced_live -- --ignored --nocapture --test-threads=1`
+//! `set -a; source .env; set +a; LOCKIN_LLM_PROVIDER=openrouter OPENROUTER_MODEL=nvidia/nemotron-3-ultra-550b-a55b:free cargo test -p lockin-relay --features openrouter --test author_advanced_live -- --ignored --nocapture --test-threads=1`
 
 use lockin_crypto::{AuthorTicket, RelayKey, sign_ticket};
 use lockin_policy::flow_dsl::compile_flow_dsl;
@@ -40,12 +40,12 @@ const DRAFT_CASES: &[(&str, &str)] = &[
         "block youtube until i do 20 minutes of anki today",
     ),
     (
-        "6_lychnikon_alarm_multibranch",
-        "if i haven't done evening prayers after 8pm, close discord and ring an alarm until i finish them",
+        "6_companion_alarm_multibranch",
+        "if i haven't logged a workout in 2 days after 8pm, close discord and ring an alarm until i do",
     ),
     (
         "7_boolean_and_exception",
-        "block twitter and reddit during weekdays 9 to 5 or whenever i miss morning prayers, except allow old.reddit.com",
+        "block twitter and reddit during weekdays 9 to 5 or whenever i have unlogged calendar gaps over 30 minutes, except allow old.reddit.com",
     ),
     (
         "8_driving_multibranch",
@@ -58,8 +58,6 @@ fn all_extensions() -> Vec<InstalledExtension> {
         "lockin.builtin.apps",
         "lockin.builtin.web",
         "lockin.builtin.context",
-        "lockin.builtin.prayer",
-        "lock-in.extension.chrisalexanderpop.lychnikon",
         "lock-in.extension.driving",
         "lock-in.extension.download_protection",
         "lock-in.extension.health_connect",
@@ -158,7 +156,7 @@ fn verify_draft_semantics(name: &str, flow: &Flow) -> Result<(), String> {
         "3_reddit_cooldown" => check_reddit_cooldown(flow),
         "4_every_app_except" => check_every_app_except(flow),
         "5_anki_goal_youtube" => check_anki_goal(flow),
-        "6_lychnikon_alarm_multibranch" => check_lychnikon_alarm(flow),
+        "6_companion_alarm_multibranch" => check_companion_alarm(flow),
         "7_boolean_and_exception" => check_boolean_exception(flow),
         "8_driving_multibranch" => check_driving_multibranch(flow),
         _ => Ok(()),
@@ -254,13 +252,13 @@ fn check_anki_goal(flow: &Flow) -> Result<(), String> {
     Ok(())
 }
 
-fn check_lychnikon_alarm(flow: &Flow) -> Result<(), String> {
+fn check_companion_alarm(flow: &Flow) -> Result<(), String> {
     let steps = all_steps(flow);
     if !flow_has_gate(
         flow,
-        |k| matches!(k, gate::Kind::Signal(s) if s.extension_id.contains("lychnikon")),
+        |k| matches!(k, gate::Kind::Signal(s) if s.extension_id.contains("health_connect")),
     ) {
-        return Err("missing lychnikon signal gate".to_owned());
+        return Err("missing health_connect signal gate".to_owned());
     }
     if !flow_has_gate(flow, |k| matches!(k, gate::Kind::Schedule(_))) {
         return Err("missing after-8pm schedule gate".to_owned());
@@ -296,11 +294,10 @@ fn check_boolean_exception(flow: &Flow) -> Result<(), String> {
     if !flow_has_gate(flow, |k| {
         matches!(
             k,
-            gate::Kind::Signal(s)
-                if s.extension_id.contains("lychnikon") || s.extension_id.contains("prayer")
+            gate::Kind::Signal(s) if s.extension_id.contains("calendar")
         )
     }) {
-        return Err("missing prayer/lychnikon signal gate inside OR".to_owned());
+        return Err("missing calendar signal gate inside OR".to_owned());
     }
     if !selector_text_contains(&flow.exceptions, "old.reddit.com") {
         return Err("missing old.reddit.com in exceptions".to_owned());
@@ -568,13 +565,13 @@ async fn live_assist_complex_flow_edits() {
         explain.proposed_dsl
     );
 
-    eprintln!("\n--- ASSIST 2: complex multi-branch + lychnikon + alarm ---");
+    eprintln!("\n--- ASSIST 2: complex multi-branch + companion signal + alarm ---");
     let complex = call_assist(
         &mut client,
         &ticket,
         &installed,
         base_dsl,
-        "only fire if i also haven't done evening prayers on lychnikon, add a second branch that rings a protected alarm until prayers are done, and keep the flow id",
+        "only fire if i also haven't worked out in 2 days, add a second branch that rings a protected alarm until my workout is logged, and keep the flow id",
     )
     .await;
     assert_ne!(complex.proposed_dsl.trim(), "");
@@ -583,9 +580,9 @@ async fn live_assist_complex_flow_edits() {
     assert!(
         flow_has_gate(
             &compiled,
-            |k| matches!(k, gate::Kind::Signal(s) if s.extension_id.contains("lychnikon"))
+            |k| matches!(k, gate::Kind::Signal(s) if s.extension_id.contains("health_connect"))
         ),
-        "expected lychnikon signal gate in assist output"
+        "expected health_connect signal gate in assist output"
     );
     assert!(compiled.punishments.len() >= 2, "expected >=2 branches");
     assert!(
@@ -596,7 +593,7 @@ async fn live_assist_complex_flow_edits() {
     );
     assert!(
         has_alarm_clear_when_done(&compiled),
-        "expected alarm clear_when to clear when prayers are DONE, got:\n{}",
+        "expected alarm clear_when to clear when workout is logged, got:\n{}",
         complex.proposed_dsl
     );
 

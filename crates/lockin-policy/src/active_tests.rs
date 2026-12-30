@@ -11,7 +11,7 @@ use lockin_proto::sync::v1::PolicyBundle;
 use super::*;
 use crate::evaluate;
 
-const EXT: &str = "lock-in.extension.chrisalexanderpop.lychnikon";
+const EXT: &str = "com.example.habits";
 const NOW: i64 = 600 * 60_000;
 
 fn app(key: &str) -> SelectorRef {
@@ -62,8 +62,8 @@ fn evening() -> Flow {
         ..Gate::default()
     };
     Flow {
-        id: "evening-prayers".into(),
-        title: "Evening Prayers".into(),
+        id: "evening-habits".into(),
+        title: "Evening Habits".into(),
         enabled: true,
         selects: vec![app("com.discord"), app("com.msob7y.namida")],
         gate: Some(Gate {
@@ -102,7 +102,7 @@ fn ctx(days: i64, lockout_until: i64, release_discord: bool) -> EvalContext {
             ends_at_unix_ms: NOW + 2 * 60 * 60_000,
             scope: Some(GrantScope {
                 kind: Some(grant_scope::Kind::BlockRelease(BlockReleaseGrant {
-                    flow_id: "evening-prayers".into(),
+                    flow_id: "evening-habits".into(),
                     target_key: "com.discord".into(),
                 })),
             }),
@@ -112,7 +112,7 @@ fn ctx(days: i64, lockout_until: i64, release_discord: bool) -> EvalContext {
     let mut lockouts = Vec::new();
     if lockout_until > 0 {
         lockouts.push(Lockout {
-            flow_id: "evening-prayers".into(),
+            flow_id: "evening-habits".into(),
             until_unix_ms: lockout_until,
             ..Lockout::default()
         });
@@ -145,17 +145,17 @@ fn hit(package: &str) -> Event {
 }
 
 #[test]
-fn a_missed_prayer_lists_discord_and_namida_until_6am() {
+fn a_missed_companion_goal_lists_discord_and_namida_until_day_start() {
     let bundle = PolicyBundle {
         flows: vec![evening()],
         ..PolicyBundle::default()
     };
     let listed = active_blocks(&bundle, &ctx(0, 0, false));
     assert_eq!(listed.blocks.len(), 2);
-    let until = next_day_start_unix_ms(NOW, 0, PRAYER_DAY_START_MINUTE);
+    let until = next_day_start_unix_ms(NOW, 0, 0);
     for block in &listed.blocks {
-        assert_eq!(block.reason, "Evening Prayers");
-        assert_eq!(block.cause, "Missed evening prayers");
+        assert_eq!(block.reason, "Evening Habits");
+        assert_eq!(block.cause, "Missed evening");
         assert_eq!(block.until_unix_ms, until);
     }
     let keys: Vec<&str> = listed

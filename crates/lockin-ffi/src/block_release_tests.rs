@@ -33,13 +33,13 @@ fn batch() -> Vec<u8> {
     BlockReleaseBatch {
         releases: vec![
             BlockRelease {
-                flow_id: "evening-prayers".into(),
+                flow_id: "evening-habits".into(),
                 target_key: "com.discord".into(),
                 until_unix_ms: until,
                 label: "Discord".into(),
             },
             BlockRelease {
-                flow_id: "evening-prayers".into(),
+                flow_id: "evening-habits".into(),
                 target_key: "com.msob7y.namida".into(),
                 until_unix_ms: until,
                 label: "Namida".into(),

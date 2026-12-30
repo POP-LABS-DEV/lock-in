@@ -322,7 +322,7 @@ impl DaemonState {
         (bytes, decoded)
     }
 
-    /// A rules success must not wipe a prayer-facts failure.
+    /// A rules success must not wipe a companion-signals failure.
     fn record_sync_result(
         status: &mut SyncStatusEvent,
         rules: &Result<(), String>,
@@ -346,7 +346,7 @@ impl DaemonState {
 
     /// Runs one multi-device sync cycle.
     ///
-    /// A manual sync returns after rules and prayer facts. Buddy, profile, usage,
+    /// A manual sync returns after rules and live signals. Buddy, profile, usage,
     /// and the desktop app list continue on the background pass. `sync_lock` covers
     /// only the front, so that button is not stuck behind the app list.
     ///
@@ -373,7 +373,7 @@ impl DaemonState {
         status
     }
 
-    /// Pulls rules, then prayer facts, and records a facts failure on the status.
+    /// Pulls rules, then live signals, and records a facts failure on the status.
     ///
     /// Returns `ready = false` when this device is not on an account yet.
     async fn sync_rules_and_facts(&self, explicit_trigger: bool) -> (SyncStatusEvent, bool) {
@@ -948,12 +948,12 @@ mod tests {
         super::DaemonState::record_sync_result(
             &mut status,
             &Ok(()),
-            &Err("prayer facts were not saved".into()),
+            &Err("companion signals were not saved".into()),
             10,
         );
         assert!(status.connected);
         assert_eq!(status.last_synced_unix_ms, 10);
-        assert_eq!(status.last_error, "prayer facts were not saved");
+        assert_eq!(status.last_error, "companion signals were not saved");
     }
 
     #[test]
