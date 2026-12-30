@@ -1,0 +1,284 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTUP_TOOLCHAIN: '1.99'
+  BUF_VERSION: '1.50.0'
+  BUF_SHA256: '154ea883ce098eac4fa106ff9ee4e4964bb97f809dd8ec9c34a432b466ce1494'
+
+jobs:
+  layout-and-proto:
+    name: Layout, Catalog & Proto
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Install buf
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSfL \
+            "https://github.com/bufbuild/buf/releases/download/v${BUF_VERSION}/buf-Linux-x86_64" \
+            -o /tmp/buf
+          echo "${BUF_SHA256}  /tmp/buf" | sha256sum -c
+          sudo install -m 755 /tmp/buf /usr/local/bin/buf
+
+      - name: Layout and docs ceiling
+        run: ./scripts/check.sh
+
+      - name: Catalog check
+        run: python3 scripts/app-mapper/compile-catalog.py check
+
+      - name: Buf lint, format, and breaking checks
+        run: |
+          cd proto
+          buf lint
+          buf format --diff --exit-code
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            git -C "$GITHUB_WORKSPACE" fetch --no-tags origin "${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+            buf breaking --against "$GITHUB_WORKSPACE/.git#ref=refs/remotes/origin/${{ github.base_ref }},subdir=proto"
+          elif git -C "$GITHUB_WORKSPACE" cat-file -e main:proto/buf.yaml 2>/dev/null; then
+            buf breaking --against "$GITHUB_WORKSPACE/.git#branch=main,subdir=proto"
+          fi
+
+  rust-core:
+    name: Rust Core & Harness
+    runs-on: ubuntu-latest
+    env:
+      CORE_CRATES: -p lockin-proto -p lockin-policy -p lockin-runtime -p lockin-sync -p lockin-vision -p lockin-netcore -p lockin-netlinux -p lockin-ffi -p lockin-harness -p lockin-phone-ui
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            build-essential clang cmake ninja-build pkg-config protobuf-compiler libssl-dev
+
+      - name: Install Rust 1.99
+        run: |
+          rustup toolchain install "${RUSTUP_TOOLCHAIN}" --profile minimal --component rustfmt,clippy
+          rustc --version
+          cargo --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: rust-core
+
+      - name: Rust format check
+        run: cargo fmt --all --check
+
+      - name: Clippy (core crates)
+        run: cargo clippy --locked ${CORE_CRATES} --all-targets -- -D warnings
+
+      - name: Test (core crates)
+        run: cargo test --locked ${CORE_CRATES} --features lockin-ffi/harness,lockin-ffi/vision
+
+      - name: Harness check
+        run: |
+          cargo build --locked --release -p lockin-harness
+          ./target/release/lockin-harness check
+
+  rust-api:
+    name: Rust Relay & Crypto
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            build-essential pkg-config protobuf-compiler libssl-dev
+
+      - name: Install Rust 1.99
+        run: |
+          rustup toolchain install "${RUSTUP_TOOLCHAIN}" --profile minimal --component clippy
+          rustc --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: rust-api
+
+      - name: Clippy (crypto & relay)
+        run: |
+          cargo clippy --locked -p lockin-crypto --all-features --all-targets -- -D warnings
+          cargo clippy --locked -p lockin-relay --all-targets --all-features -- -D warnings
+
+      - name: Test (crypto, relay, test-buddy)
+        run: |
+          cargo test --locked -p lockin-crypto --all-features
+          cargo test --locked -p lockin-relay -p lockin-test-buddy
+
+  rust-linux:
+    name: Rust Linux Daemon & Helpers
+    runs-on: ubuntu-latest
+    env:
+      LINUX_CRATES: -p lockin-runtime -p lockin-sync -p lockin-netlinux -p lockin-linux
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            build-essential clang cmake ninja-build pkg-config protobuf-compiler libssl-dev \
+            libgtk-3-dev libgtk-4-dev libgtk4-layer-shell-dev libwayland-dev wayland-protocols
+
+      - name: Install Rust 1.99
+        run: |
+          rustup toolchain install "${RUSTUP_TOOLCHAIN}" --profile minimal --component clippy
+          rustc --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: rust-linux
+
+      - name: Clippy (linux crates)
+        run: cargo clippy --locked --no-deps ${LINUX_CRATES} --features lockin-linux/vision --all-targets -- -D warnings
+
+      - name: Test (linux crates)
+        run: cargo test --locked ${LINUX_CRATES} --features lockin-linux/vision
+
+      - name: Build native Wayland helpers
+        run: |
+          make -C crates/lockin-linux/native/overlay
+          make -C crates/lockin-linux/native/grab
+
+  extensions:
+    name: Browser Extensions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Install buf and pnpm
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSfL \
+            "https://github.com/bufbuild/buf/releases/download/v${BUF_VERSION}/buf-Linux-x86_64" \
+            -o /tmp/buf
+          echo "${BUF_SHA256}  /tmp/buf" | sha256sum -c
+          sudo install -m 755 /tmp/buf /usr/local/bin/buf
+          npm install -g pnpm@12
+
+      - name: Install extension dependencies
+        working-directory: extensions
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Generate TypeScript protos
+        run: |
+          cat > /tmp/buf.gen.ts.yaml <<'EOF'
+          version: v2
+          clean: true
+          plugins:
+            - local: ../extensions/node_modules/.bin/protoc-gen-es
+              out: ../extensions/src/gen
+              opt: target=ts
+          EOF
+          (cd proto && buf generate --template /tmp/buf.gen.ts.yaml)
+
+      - name: Prepare, lint, typecheck, test, and build extensions
+        working-directory: extensions
+        run: |
+          pnpm exec wxt prepare
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+          pnpm build
+
+  flutter:
+    name: Flutter Analyze, Format & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+
+      - name: Install protoc, buf, pnpm, and protoc_plugin
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            build-essential pkg-config protobuf-compiler libssl-dev
+          curl --proto '=https' --tlsv1.2 -sSfL \
+            "https://github.com/bufbuild/buf/releases/download/v${BUF_VERSION}/buf-Linux-x86_64" \
+            -o /tmp/buf
+          echo "${BUF_SHA256}  /tmp/buf" | sha256sum -c
+          sudo install -m 755 /tmp/buf /usr/local/bin/buf
+          npm install -g pnpm@12
+          dart pub global activate protoc_plugin
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+
+      - name: Install Rust 1.99 (for contract-test helper binaries)
+        run: rustup toolchain install "${RUSTUP_TOOLCHAIN}" --profile minimal
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: rust-flutter-helpers
+
+      - name: Hydrate Flutter and extension codegen deps
+        run: |
+          (cd app && flutter pub get)
+          (cd extensions && pnpm install --frozen-lockfile --ignore-scripts)
+
+      - name: Generate protos and Pigeon bindings
+        run: |
+          (cd proto && buf generate)
+          bash -euo pipefail -c '. scripts/dev.sh && pigeon_generate'
+
+      - name: Flutter analyze
+        working-directory: app
+        run: flutter analyze --no-pub
+
+      - name: Dart format check
+        run: bash -euo pipefail -c '. scripts/dev.sh && dart_sources | xargs dart format --output=none --set-exit-if-changed'
+
+      - name: Flutter & Dart tests
+        run: bash -euo pipefail -c '. scripts/dev.sh && flutter_test_all'
+
+  macos:
+    name: macOS (lockin-macos & lockin-netmacos)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Install protobuf
+        run: brew install protobuf
+
+      - name: Install Rust 1.99
+        run: |
+          rustup toolchain install "${RUSTUP_TOOLCHAIN}" --profile minimal --component clippy
+          rustc --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: rust-macos
+
+      - name: Clippy (lockin-netmacos, lockin-macos)
+        run: cargo clippy --locked -p lockin-netmacos -p lockin-macos --all-targets -- -D warnings
+
+      - name: Test (lockin-netmacos, lockin-macos)
+        run: cargo test --locked -p lockin-netmacos -p lockin-macos
