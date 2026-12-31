@@ -415,20 +415,25 @@ fn tick_canaries_with_pacman(
         .is_none_or(|at| now.saturating_duration_since(at) >= FULL_HASH_SWEEP_INTERVAL);
     let force_hash = inotify_dirty || sweep_due;
 
-    if pacman_installed
-        && (!paths.pacman_hook_file.exists() || (prod && !is_immutable(&paths.pacman_hook_file)))
-    {
-        tampered.push(format!(
-            "Pacman overwrite guard altered: {}",
-            paths.pacman_hook_file.display()
-        ));
-        let _ = write_protected(
-            &paths.pacman_hook_file,
-            render_pacman_hook().as_bytes(),
-            0o644,
-            true,
-            prod,
-        );
+    if pacman_installed {
+        let expected_hook = render_pacman_hook();
+        let hook_altered = match fs::read_to_string(&paths.pacman_hook_file) {
+            Ok(actual) => actual != expected_hook,
+            Err(_) => true,
+        };
+        if hook_altered || (prod && !chattr_denied() && !is_immutable(&paths.pacman_hook_file)) {
+            tampered.push(format!(
+                "Pacman overwrite guard altered: {}",
+                paths.pacman_hook_file.display()
+            ));
+            let _ = write_protected(
+                &paths.pacman_hook_file,
+                expected_hook.as_bytes(),
+                0o644,
+                true,
+                prod,
+            );
+        }
     }
 
     for shadow_name in ["lockind.service", "lockind-watchdog.service"] {
@@ -832,6 +837,26 @@ mod tests {
             "expected shadow hit, got {hits:?}"
         );
         assert!(!shadow.exists(), "shadow unit should be removed");
+
+        // Restore the binary, then verify altering the pacman hook content is detected
+        // and restored cleanly without firing again on the next tick.
+        fs::write(&fake_daemon, b"original-lockind").expect("restore bin");
+        fs::write(&paths.pacman_hook_file, "tampered hook").expect("tamper hook");
+        let hook_hits = tick_canaries_with_pacman(&paths, true, true);
+        assert!(
+            hook_hits
+                .iter()
+                .any(|h| h.contains("Pacman overwrite guard")),
+            "expected pacman hook tamper hit, got {hook_hits:?}"
+        );
+        assert_eq!(
+            fs::read_to_string(&paths.pacman_hook_file).expect("restored hook"),
+            render_pacman_hook()
+        );
+        assert_eq!(
+            tick_canaries_with_pacman(&paths, true, true),
+            Vec::<String>::new()
+        );
 
         release(&paths).expect("release");
         assert!(!paths.pacman_hook_file.exists());

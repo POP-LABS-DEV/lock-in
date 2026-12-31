@@ -134,6 +134,9 @@ async fn async_main() {
         let mut tick = tokio::time::interval(Duration::from_secs(2));
         let mut counter = 0u64;
         let mut last_night_recheck = None;
+        let mut tamper_limiter = lockin_linux::hardening::TamperRateLimiter::new(
+            lockin_linux::hardening::TAMPER_COOLDOWN_MS,
+        );
         loop {
             tokio::select! {
                 _ = maint_shutdown.changed() => {
@@ -203,11 +206,16 @@ async fn async_main() {
                         now,
                     );
                     for p in tampered {
+                        let kind = i32::from(TamperKind::SourceRootChange);
+                        let detail = format!("Source root thawed without lease: {}", p.display());
+                        if !tamper_limiter.should_record(kind, &detail, now) {
+                            continue;
+                        }
                         let rec = TamperRecord {
                             id: format!("src-thaw-{now}"),
                             at_unix_ms: now,
-                            kind: i32::from(TamperKind::SourceRootChange),
-                            detail: format!("Source root thawed without lease: {}", p.display()),
+                            kind,
+                            detail,
                             ..TamperRecord::default()
                         };
                         let _ = lockin_ffi::append_tamper(
@@ -219,10 +227,14 @@ async fn async_main() {
                     let overwrite_tampered =
                         app_overwrite::tick_canaries(&maint_state.paths, protect_overwrite);
                     for detail in overwrite_tampered {
+                        let kind = i32::from(TamperKind::AppOverwrite);
+                        if !tamper_limiter.should_record(kind, &detail, now) {
+                            continue;
+                        }
                         let rec = TamperRecord {
                             id: format!("app-overwrite-{now}"),
                             at_unix_ms: now,
-                            kind: i32::from(TamperKind::AppOverwrite),
+                            kind,
                             detail,
                             ..TamperRecord::default()
                         };
