@@ -83,6 +83,15 @@ pub fn is_usage_shell(app_id: &str) -> bool {
     USAGE_SHELL.contains(&norm.as_str())
 }
 
+/// One buffered browser foreground sample ready to be coalesced into `activity.pb`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BrowserUsageSample {
+    pub app_id: String,
+    pub host: String,
+    pub foreground_ms: i64,
+    pub at_unix_ms: i64,
+}
+
 /// Appends one focus stretch and rebuilds rollups. Shell stretches are ignored.
 ///
 /// # Errors
@@ -90,6 +99,22 @@ pub fn is_usage_shell(app_id: &str) -> bool {
 pub fn record_focus_sample(
     state_dir: &Path,
     slice: &FocusSlice,
+    now_unix_ms: i64,
+    utc_offset_minutes: i32,
+) -> io::Result<()> {
+    let bundle = read_policy_bundle(state_dir);
+    record_focus_sample_with_bundle(state_dir, slice, &bundle, now_unix_ms, utc_offset_minutes)
+}
+
+/// Appends one focus stretch using an already-decoded [`PolicyBundle`] to avoid
+/// re-reading `policy_store.pb` on every flush.
+///
+/// # Errors
+/// Returns an IO error when the activity file cannot be written.
+pub fn record_focus_sample_with_bundle(
+    state_dir: &Path,
+    slice: &FocusSlice,
+    bundle: &PolicyBundle,
     now_unix_ms: i64,
     utc_offset_minutes: i32,
 ) -> io::Result<()> {
@@ -111,7 +136,7 @@ pub fn record_focus_sample(
         opens: slice.opens,
         ..UsageSample::default()
     });
-    store_activity(state_dir, &log, now_unix_ms, utc_offset_minutes)
+    store_activity_with_bundle(state_dir, &log, bundle, now_unix_ms, utc_offset_minutes)
 }
 
 /// Records one foreground browser tick into `activity.pb`.
@@ -129,38 +154,83 @@ pub fn record_browser_sample(
     now_unix_ms: i64,
     utc_offset_minutes: i32,
 ) -> io::Result<()> {
-    if foreground_ms <= 0 {
+    let entry = BrowserUsageSample {
+        app_id: app_id.to_owned(),
+        host: host.to_owned(),
+        foreground_ms,
+        at_unix_ms: now_unix_ms,
+    };
+    let bundle = read_policy_bundle(state_dir);
+    record_browser_samples_with_bundle(
+        state_dir,
+        &[entry],
+        &bundle,
+        now_unix_ms,
+        utc_offset_minutes,
+    )
+}
+
+/// Records a batch of foreground browser ticks in a single `activity.pb` rewrite
+/// using an already-decoded [`PolicyBundle`].
+///
+/// # Errors
+/// Returns an IO error when the activity file cannot be written.
+pub fn record_browser_samples_with_bundle(
+    state_dir: &Path,
+    entries: &[BrowserUsageSample],
+    bundle: &PolicyBundle,
+    now_unix_ms: i64,
+    utc_offset_minutes: i32,
+) -> io::Result<()> {
+    let normalized: Vec<(&str, String, i64, i64)> = entries
+        .iter()
+        .filter(|entry| entry.foreground_ms > 0)
+        .filter_map(|entry| {
+            let host = browser_host(&entry.host)?;
+            Some((
+                entry.app_id.trim(),
+                host,
+                entry.foreground_ms,
+                entry.at_unix_ms,
+            ))
+        })
+        .collect();
+    if normalized.is_empty() {
         return Ok(());
     }
-    let Some(host) = browser_host(host) else {
-        return Ok(());
-    };
-    let app_id = app_id.trim();
     let _guard = USAGE_LOG
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let path = state_dir.join("activity.pb");
     let mut log = read_activity(&path);
-    let hour = local_hour_bucket(now_unix_ms, utc_offset_minutes);
-    let matched = log
-        .samples
-        .iter()
-        .rposition(|sample| sample.host == host && sample.app_id.eq_ignore_ascii_case(app_id));
-    if let Some(index) = matched
-        && local_hour_bucket(log.samples[index].start_unix_ms, utc_offset_minutes) == hour
-    {
-        let sample = &mut log.samples[index];
-        sample.foreground_ms = sample.foreground_ms.saturating_add(foreground_ms);
-    } else {
-        log.samples.push(UsageSample {
-            app_id: app_id.to_owned(),
-            host,
-            start_unix_ms: now_unix_ms.saturating_sub(foreground_ms),
-            foreground_ms,
-            opens: 0,
-        });
+    for (app_id, host, foreground_ms, at_unix_ms) in normalized {
+        let hour = local_hour_bucket(at_unix_ms, utc_offset_minutes);
+        let matched = log
+            .samples
+            .iter()
+            .rposition(|sample| sample.host == host && sample.app_id.eq_ignore_ascii_case(app_id));
+        if let Some(index) = matched
+            && local_hour_bucket(log.samples[index].start_unix_ms, utc_offset_minutes) == hour
+        {
+            let sample = &mut log.samples[index];
+            sample.foreground_ms = sample.foreground_ms.saturating_add(foreground_ms);
+        } else {
+            log.samples.push(UsageSample {
+                app_id: app_id.to_owned(),
+                host,
+                start_unix_ms: at_unix_ms.saturating_sub(foreground_ms),
+                foreground_ms,
+                opens: 0,
+            });
+        }
     }
-    store_activity(state_dir, &log, now_unix_ms, utc_offset_minutes)
+    store_activity_with_bundle(state_dir, &log, bundle, now_unix_ms, utc_offset_minutes)
+}
+
+/// Normalizes a browser hostname for usage aggregation, returning `None` for local/internal hosts.
+#[must_use]
+pub fn normalize_browser_host(raw: &str) -> Option<String> {
+    browser_host(raw)
 }
 
 fn browser_host(raw: &str) -> Option<String> {
@@ -198,13 +268,14 @@ fn local_hour_bucket(unix_ms: i64, utc_offset_minutes: i32) -> i64 {
     local.div_euclid(HOUR_MS)
 }
 
-fn store_activity(
+fn store_activity_with_bundle(
     state_dir: &Path,
     log: &ActivityLog,
+    bundle: &PolicyBundle,
     now_unix_ms: i64,
     utc_offset_minutes: i32,
 ) -> io::Result<()> {
-    let rebuilt = rebuild_log(state_dir, log, now_unix_ms, utc_offset_minutes);
+    let rebuilt = rebuild_log_with_bundle(state_dir, log, bundle, now_unix_ms, utc_offset_minutes);
     fs::create_dir_all(state_dir)?;
     let path = state_dir.join("activity.pb");
     let tmp = state_dir.join("activity.pb.tmp");
@@ -251,12 +322,15 @@ fn read_activity(path: &Path) -> ActivityLog {
         .unwrap_or_default()
 }
 
-fn bundle_day_starts(state_dir: &Path) -> i32 {
+fn read_policy_bundle(state_dir: &Path) -> PolicyBundle {
     let bytes = lockin_ffi::bundle_store::read_bundle(state_dir.to_string_lossy().into_owned())
         .unwrap_or_default();
-    PolicyBundle::decode(bytes.as_slice())
-        .ok()
-        .and_then(|bundle| bundle.settings)
+    PolicyBundle::decode(bytes.as_slice()).unwrap_or_default()
+}
+
+fn bundle_day_starts(state_dir: &Path) -> i32 {
+    read_policy_bundle(state_dir)
+        .settings
         .map_or(0, |settings| settings.day_starts_minute)
 }
 
@@ -273,16 +347,14 @@ fn tamper_retention_cutoff(bundle: &PolicyBundle, now_unix_ms: i64) -> i64 {
     now_unix_ms.saturating_sub(span_ms).max(0)
 }
 
-fn rebuild_log(
+fn rebuild_log_with_bundle(
     state_dir: &Path,
     log: &ActivityLog,
+    bundle: &PolicyBundle,
     now_unix_ms: i64,
     utc_offset_minutes: i32,
 ) -> ActivityLog {
-    let bytes = lockin_ffi::bundle_store::read_bundle(state_dir.to_string_lossy().into_owned())
-        .unwrap_or_default();
-    let bundle = PolicyBundle::decode(bytes.as_slice()).unwrap_or_default();
-    let since_unix_ms = tamper_retention_cutoff(&bundle, now_unix_ms);
+    let since_unix_ms = tamper_retention_cutoff(bundle, now_unix_ms);
     let tampers = lockin_ffi::tamper_log(state_dir.to_string_lossy().into_owned(), since_unix_ms)
         .ok()
         .and_then(|bytes| TamperLog::decode(bytes.as_slice()).ok())
@@ -300,7 +372,7 @@ fn rebuild_log(
         grant_offsets: &grant_offsets,
         tampers: &tampers,
         tamper_offsets: &tamper_offsets,
-        bundle: &bundle,
+        bundle,
         labels: &labels,
         now_unix_ms,
         now_offset_minutes: utc_offset_minutes,
@@ -447,5 +519,54 @@ mod tests {
             .filter(|sample| sample.app_id == "firefox")
             .collect();
         assert_eq!(firefox.len(), 2);
+    }
+
+    #[test]
+    fn batched_browser_samples_coalesce_in_one_write() {
+        let dir = tempfile::tempdir().expect("temp");
+        let now = 1_700_000_000_000_i64;
+        let bundle = PolicyBundle::default();
+        let batch = vec![
+            BrowserUsageSample {
+                app_id: "zen".into(),
+                host: "www.example.com".into(),
+                foreground_ms: 5_000,
+                at_unix_ms: now,
+            },
+            BrowserUsageSample {
+                app_id: "Zen".into(),
+                host: "EXAMPLE.com:443".into(),
+                foreground_ms: 5_000,
+                at_unix_ms: now + 5_000,
+            },
+            BrowserUsageSample {
+                app_id: "zen".into(),
+                host: "localhost:3000".into(),
+                foreground_ms: 5_000,
+                at_unix_ms: now + 10_000,
+            },
+            BrowserUsageSample {
+                app_id: "zen".into(),
+                host: "news.example".into(),
+                foreground_ms: 5_000,
+                at_unix_ms: now + 15_000,
+            },
+        ];
+        record_browser_samples_with_bundle(dir.path(), &batch, &bundle, now + 15_000, 0)
+            .expect("batch");
+        let log = saved_log(dir.path());
+        assert_eq!(log.samples.len(), 2);
+        let example = log
+            .samples
+            .iter()
+            .find(|sample| sample.host == "example.com")
+            .expect("example");
+        assert_eq!(example.foreground_ms, 10_000);
+        let news = log
+            .samples
+            .iter()
+            .find(|sample| sample.host == "news.example")
+            .expect("news");
+        assert_eq!(news.foreground_ms, 5_000);
     }
 }

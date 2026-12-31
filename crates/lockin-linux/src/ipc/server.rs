@@ -457,6 +457,12 @@ impl DaemonService for DaemonServiceImpl {
             }
             if !active_app_id.is_empty() {
                 state.browsers.unregister_sender(&active_app_id, &push_tx);
+                let flush_state = Arc::clone(&state);
+                let (_, bundle) = state.read_bundle_cached();
+                let now = DaemonState::now_unix_ms();
+                tokio::task::spawn_blocking(move || {
+                    flush_state.browsers.flush_pending_usage(&bundle, now);
+                });
             }
         });
 

@@ -30,7 +30,7 @@ use lockin_linux::window::respond::{
     WindowEffect, foreground_app_selectors, holds_differ, next_holds, response_for,
 };
 use lockin_linux::window::session_lock::session_is_locked;
-use lockin_linux::window::usage_log::record_focus_sample;
+use lockin_linux::window::usage_log::record_focus_sample_with_bundle;
 use lockin_linux::window::wayland_fallback::watch_wayland_fallback;
 use lockin_proto::activity::v1::{BlockRecord, TamperKind, TamperRecord};
 use lockin_proto::common::v1::Platform;
@@ -298,12 +298,19 @@ async fn async_main() {
                             );
                         }
                     }
-                    // Sample process CPU and sysfs battery every 60 seconds (30 * 2s).
+                    // Sample process CPU, sysfs battery, and flush buffered browser usage every 60s.
                     if counter.is_multiple_of(30) {
-                        lockin_linux::companions::power::tick_system_sample(
-                            &maint_state.paths.state_dir,
-                            now,
-                        );
+                        let flush_state = maint_state.clone();
+                        let flush_bundle = std::sync::Arc::clone(&bundle);
+                        tokio::task::spawn_blocking(move || {
+                            flush_state
+                                .browsers
+                                .flush_pending_usage(&flush_bundle, now);
+                            lockin_linux::companions::power::tick_system_sample(
+                                &flush_state.paths.state_dir,
+                                now,
+                            );
+                        });
                     }
                 }
             }
@@ -525,6 +532,10 @@ async fn async_main() {
 
     wait_for_shutdown_signal().await;
     tracing::info!("lockind shutting down");
+    let (_, shutdown_bundle) = state.read_bundle_cached();
+    state
+        .browsers
+        .flush_pending_usage(&shutdown_bundle, DaemonState::now_unix_ms());
     state.vpn.shutdown_teardown();
     let _ = shutdown_tx.send(true);
     let _ = tokio::time::timeout(Duration::from_secs(2), server_handle).await;
@@ -633,11 +644,16 @@ fn note_desktop_usage(state: &DaemonState, slice: Option<FocusSlice>) {
     let Some(slice) = slice else {
         return;
     };
+    let state_dir = state.paths.state_dir.clone();
+    let (_, bundle) = state.read_bundle_cached();
     let now = DaemonState::now_unix_ms();
     let offset = DaemonState::local_utc_offset_minutes();
-    if let Err(err) = record_focus_sample(&state.paths.state_dir, &slice, now, offset) {
-        tracing::warn!(error = %err, "usage sample was not saved");
-    }
+    tokio::task::spawn_blocking(move || {
+        if let Err(err) = record_focus_sample_with_bundle(&state_dir, &slice, &bundle, now, offset)
+        {
+            tracing::warn!(error = %err, "usage sample was not saved");
+        }
+    });
 }
 
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)]

@@ -78,6 +78,8 @@ struct BrowserHubInner {
     proxy_reports: HashMap<String, BrowserProxyReport>,
     senders: HashMap<String, mpsc::Sender<HostToExtension>>,
     pending_captures: HashMap<String, oneshot::Sender<ViewportCaptureResult>>,
+    /// Buffered 5s browser foreground ticks keyed by `(app_id, normalized_host, local_hour)`.
+    pending_usage: HashMap<(String, String, i64), (i64, i64)>,
     capture_seq: u64,
     latched_dirty: bool,
 }
@@ -290,14 +292,11 @@ impl BrowserHub {
             extension_to_host::Kind::Usage(usage) => {
                 if !usage.is_private {
                     if usage.foreground_ms > 0 {
-                        let state_dir = self.state_dir();
-                        let _ = crate::window::usage_log::record_browser_sample(
-                            &state_dir,
+                        self.buffer_usage(
                             resolved_app_id,
                             &usage.host,
                             usage.foreground_ms,
                             now_unix_ms,
-                            crate::ipc::DaemonState::local_utc_offset_minutes(),
                         );
                     }
                     let _ = lockin_ffi::browsing::enqueue_buddy_browsing(
@@ -329,6 +328,74 @@ impl BrowserHub {
             | extension_to_host::Kind::ActionStatus(_)
             | extension_to_host::Kind::ScreenBlockResult(_)
             | extension_to_host::Kind::PageBlockResult(_) => None,
+        }
+    }
+
+    fn buffer_usage(&self, app_id: &str, host: &str, foreground_ms: i64, now_unix_ms: i64) {
+        if foreground_ms <= 0 {
+            return;
+        }
+        let Some(host) = crate::window::usage_log::normalize_browser_host(host) else {
+            return;
+        };
+        let app_id = app_id.trim().to_ascii_lowercase();
+        let offset = crate::ipc::DaemonState::local_utc_offset_minutes();
+        let local = now_unix_ms.saturating_add(i64::from(offset).saturating_mul(60_000));
+        let hour = local.div_euclid(3_600_000);
+        let mut guard = self
+            .inner
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let entry = guard
+            .pending_usage
+            .entry((app_id, host, hour))
+            .or_insert((0, now_unix_ms));
+        entry.0 = entry.0.saturating_add(foreground_ms);
+        entry.1 = entry.1.max(now_unix_ms);
+    }
+
+    /// Drains all buffered browser foreground ticks for batched persistence.
+    #[must_use]
+    pub fn drain_pending_usage(&self) -> Vec<crate::window::usage_log::BrowserUsageSample> {
+        let mut guard = self
+            .inner
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if guard.pending_usage.is_empty() {
+            return Vec::new();
+        }
+        let mut drained: Vec<_> = guard
+            .pending_usage
+            .drain()
+            .map(|((app_id, host, _), (foreground_ms, at_unix_ms))| {
+                crate::window::usage_log::BrowserUsageSample {
+                    app_id,
+                    host,
+                    foreground_ms,
+                    at_unix_ms,
+                }
+            })
+            .collect();
+        drained.sort_by_key(|sample| sample.at_unix_ms);
+        drained
+    }
+
+    /// Flushes any buffered browser foreground ticks to `activity.pb` using `bundle`.
+    pub fn flush_pending_usage(&self, bundle: &PolicyBundle, now_unix_ms: i64) {
+        let batch = self.drain_pending_usage();
+        if batch.is_empty() {
+            return;
+        }
+        let state_dir = self.state_dir();
+        let offset = crate::ipc::DaemonState::local_utc_offset_minutes();
+        if let Err(err) = crate::window::usage_log::record_browser_samples_with_bundle(
+            &state_dir,
+            &batch,
+            bundle,
+            now_unix_ms,
+            offset,
+        ) {
+            tracing::warn!(error = %err, "batched browser usage samples were not saved");
         }
     }
 
@@ -1296,5 +1363,48 @@ mod tests {
                 .iter()
                 .any(|h| h == "unlisted-inv.example.org")
         );
+    }
+
+    #[test]
+    fn usage_ticks_buffer_in_memory_until_flushed() {
+        use lockin_proto::activity::v1::ActivityLog;
+        use lockin_proto::browser::v1::PageUsage;
+
+        let dir = tempfile::tempdir().expect("tempdir");
+        let hub = BrowserHub::open(dir.path());
+        let bundle = PolicyBundle::default();
+        let bundle_bytes = bundle.encode_to_vec();
+        let now = 1_700_000_000_000_i64;
+
+        for step in 0..3 {
+            hub.handle_message(
+                "zen",
+                "dev1",
+                &bundle_bytes,
+                ExtensionToHost {
+                    request_id: format!("u-{step}"),
+                    kind: Some(extension_to_host::Kind::Usage(PageUsage {
+                        host: "www.example.com".to_owned(),
+                        path: "/".to_owned(),
+                        foreground_ms: 5_000,
+                        at_unix_ms: now + step * 5_000,
+                        is_private: false,
+                    })),
+                },
+                now + step * 5_000,
+                false,
+            );
+        }
+        assert!(
+            !dir.path().join("activity.pb").exists(),
+            "5s usage ticks must buffer in memory rather than rewriting activity.pb"
+        );
+
+        hub.flush_pending_usage(&bundle, now + 15_000);
+        let bytes = fs::read(dir.path().join("activity.pb")).expect("activity.pb");
+        let log = ActivityLog::decode(bytes.as_slice()).expect("decode");
+        assert_eq!(log.samples.len(), 1);
+        assert_eq!(log.samples[0].host, "example.com");
+        assert_eq!(log.samples[0].foreground_ms, 15_000);
     }
 }
