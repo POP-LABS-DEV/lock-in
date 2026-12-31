@@ -53,6 +53,8 @@ const USAGE_SHELL: &[&str] = &[
 static USAGE_LOG: Mutex<()> = Mutex::new(());
 
 const HOUR_MS: i64 = 3_600_000;
+const DAY_MS: i64 = 86_400_000;
+const DEFAULT_RETENTION_DAYS: i32 = 14;
 
 /// Hosts that are not a page the review should keep.
 const IGNORED_BROWSER_HOSTS: &[&str] = &[
@@ -258,6 +260,19 @@ fn bundle_day_starts(state_dir: &Path) -> i32 {
         .map_or(0, |settings| settings.day_starts_minute)
 }
 
+fn tamper_retention_cutoff(bundle: &PolicyBundle, now_unix_ms: i64) -> i64 {
+    let keep_days = bundle
+        .settings
+        .as_ref()
+        .map(|settings| settings.retention_days)
+        .filter(|days| *days > 0)
+        .unwrap_or(DEFAULT_RETENTION_DAYS);
+    // Leave a 2-day buffer so timezone offsets and custom day-start boundaries
+    // never exclude a tamper record that `rebuild_activity` would keep.
+    let span_ms = i64::from(keep_days.saturating_add(2)).saturating_mul(DAY_MS);
+    now_unix_ms.saturating_sub(span_ms).max(0)
+}
+
 fn rebuild_log(
     state_dir: &Path,
     log: &ActivityLog,
@@ -267,7 +282,8 @@ fn rebuild_log(
     let bytes = lockin_ffi::bundle_store::read_bundle(state_dir.to_string_lossy().into_owned())
         .unwrap_or_default();
     let bundle = PolicyBundle::decode(bytes.as_slice()).unwrap_or_default();
-    let tampers = lockin_ffi::tamper_log(state_dir.to_string_lossy().into_owned(), 0)
+    let since_unix_ms = tamper_retention_cutoff(&bundle, now_unix_ms);
+    let tampers = lockin_ffi::tamper_log(state_dir.to_string_lossy().into_owned(), since_unix_ms)
         .ok()
         .and_then(|bytes| TamperLog::decode(bytes.as_slice()).ok())
         .map(|log| log.records)

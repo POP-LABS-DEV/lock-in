@@ -125,3 +125,61 @@ fn sealed_seed_file_is_not_replaced_and_uses_the_memory_seed() {
     assert_eq!(log.records.len(), 1);
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn repeated_reads_and_appends_reuse_verified_cache_without_re_verifying() {
+    let _seed = SeedGuard::isolate();
+    let dir = scratch("cache");
+    let path = path_of(&dir);
+
+    append_tamper(path.clone(), record("first", 1_000).encode_to_vec()).expect("first");
+    append_tamper(path.clone(), record("second", 2_000).encode_to_vec()).expect("second");
+
+    // Cold read after clearing the cache verifies once; subsequent reads and appends hit cache.
+    let runs_for = |target: &Path| {
+        gate()
+            .verify_runs
+            .iter()
+            .find(|(cached_dir, _)| cached_dir == target)
+            .map_or(0, |(_, count)| *count)
+    };
+    {
+        let mut state = gate();
+        evict_cache(&mut state.cache, &dir);
+        state
+            .verify_runs
+            .retain(|(cached_dir, _)| cached_dir != &dir);
+    }
+    let first_read = TamperLog::decode(tamper_log(path.clone(), 0).expect("cold read").as_slice())
+        .expect("decode");
+    assert_eq!(first_read.records.len(), 2);
+    let after_cold = runs_for(&dir);
+    assert_eq!(after_cold, 1);
+
+    let second_read = TamperLog::decode(
+        tamper_log(path.clone(), 1_500)
+            .expect("hot read")
+            .as_slice(),
+    )
+    .expect("decode");
+    assert_eq!(second_read.records.len(), 1);
+    assert_eq!(second_read.records[0].id, "second");
+    assert_eq!(runs_for(&dir), after_cold);
+
+    append_tamper(path.clone(), record("third", 3_000).encode_to_vec()).expect("third");
+    let third_read =
+        TamperLog::decode(tamper_log(path.clone(), 0).expect("post-append").as_slice())
+            .expect("decode");
+    assert_eq!(third_read.records.len(), 3);
+    assert_eq!(runs_for(&dir), after_cold);
+
+    // Flipping a byte on disk invalidates the cache and fails chain verification.
+    let file = dir.join(LOG_NAME);
+    let mut raw = fs::read(&file).expect("raw");
+    let last = raw.len() - 1;
+    raw[last] ^= 0xff;
+    fs::write(&file, &raw).expect("corrupt");
+    let err = tamper_log(path, 0).expect_err("corrupted file must fail");
+    assert!(matches!(err, CoreError::Store { reason } if reason == "tamper_chain"));
+    let _ = fs::remove_dir_all(&dir);
+}
