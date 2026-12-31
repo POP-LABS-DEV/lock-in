@@ -309,11 +309,17 @@ impl DaemonState {
             }
         }
         let bytes = lockin_ffi::bundle_store::read_bundle(self.files_dir()).unwrap_or_default();
-        let decoded = Arc::new(PolicyBundle::decode(bytes.as_slice()).unwrap_or_default());
         let mut guard = self
             .bundle_cache
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(cached) = guard.as_mut()
+            && cached.bytes == bytes
+        {
+            cached.stamp = stamp;
+            return (cached.bytes.clone(), Arc::clone(&cached.decoded));
+        }
+        let decoded = Arc::new(PolicyBundle::decode(bytes.as_slice()).unwrap_or_default());
         *guard = Some(CachedBundle {
             stamp,
             bytes: bytes.clone(),
@@ -1026,6 +1032,33 @@ mod tests {
                 .filter(|flow| flow.id == "rule-1")
                 .count(),
             1
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn bundle_cache_reuses_decoded_arc_across_runtime_only_commits() {
+        let dir = temp_dir("bundle-cache");
+        let paths = crate::paths::LinuxPaths::sandbox(&dir);
+        let state = super::DaemonState::open(paths).expect("daemon state");
+        let (_, first_arc) = state.read_bundle_cached();
+
+        // A runtime-only commit rewrites policy_store.pb (changing its inode/mtime)
+        // without altering bundle_wire.
+        let id = lockin_ffi::browsing::enqueue_buddy_browsing(
+            dir.to_string_lossy().into_owned(),
+            "zen".to_owned(),
+            "https://example.com/path".to_owned(),
+            i32::from(lockin_proto::activity::v1::BrowsingEntryKind::PageVisit),
+            1_700_000_000_000,
+        )
+        .expect("runtime commit");
+        assert_ne!(id, "");
+
+        let (_, second_arc) = state.read_bundle_cached();
+        assert!(
+            std::sync::Arc::ptr_eq(&first_arc, &second_arc),
+            "runtime-only policy_store.pb commits must not re-decode unchanged PolicyBundle"
         );
         let _ = std::fs::remove_dir_all(&dir);
     }

@@ -4,6 +4,7 @@
 
 use std::collections::HashMap;
 use std::fs;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
@@ -13,6 +14,7 @@ use lockin_proto::browser::v1::{
     ScreenBlockRequest, ViewportCaptureRequest, ViewportCaptureResult, extension_to_host,
     host_to_extension,
 };
+use lockin_proto::buddy::v1::PartnershipStatus;
 use lockin_proto::common::v1::Platform;
 use lockin_proto::policy::v1::{
     EvalContext, Event, HitSource, SelectorHit, Verdict, event as event_kind,
@@ -22,7 +24,36 @@ use prost::Message;
 use tokio::sync::{mpsc, oneshot};
 
 const REGISTRATIONS_FILE: &str = "browser-registrations.pb";
+const BUDDY_VAULT_FILE: &str = "synced-buddy-vault.pb";
+const BUDDY_SIGNERS_FILE: &str = "buddy-signers";
+const BUDDY_BROWSING_DEDUP_MS: i64 = 15_000;
 const HEARTBEAT_SECONDS: i32 = 15;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct FileStamp {
+    dev: u64,
+    ino: u64,
+    len: u64,
+    mtime: i64,
+    mtime_nsec: i64,
+    ctime: i64,
+    ctime_nsec: i64,
+}
+
+impl FileStamp {
+    fn of(path: &Path) -> Option<Self> {
+        let meta = fs::metadata(path).ok()?;
+        Some(Self {
+            dev: meta.dev(),
+            ino: meta.ino(),
+            len: meta.len(),
+            mtime: meta.mtime(),
+            mtime_nsec: meta.mtime_nsec(),
+            ctime: meta.ctime(),
+            ctime_nsec: meta.ctime_nsec(),
+        })
+    }
+}
 
 /// Authoritatively maps a parent browser executable path & cgroup to a canonical Linux `app_id`.
 #[must_use]
@@ -80,6 +111,10 @@ struct BrowserHubInner {
     pending_captures: HashMap<String, oneshot::Sender<ViewportCaptureResult>>,
     /// Buffered 5s browser foreground ticks keyed by `(app_id, normalized_host, local_hour)`.
     pending_usage: HashMap<(String, String, i64), (i64, i64)>,
+    /// Cached buddy browsing visibility check keyed by `(vault_stamp, signers_stamp)`.
+    browsing_visibility_cache: Option<(Option<FileStamp>, Option<FileStamp>, bool)>,
+    /// Last `(app_id, url, timestamp)` enqueued into the buddy browsing outbox.
+    last_buddy_browsing: Option<(String, String, i64)>,
     capture_seq: u64,
     latched_dirty: bool,
 }
@@ -299,13 +334,17 @@ impl BrowserHub {
                             now_unix_ms,
                         );
                     }
-                    let _ = lockin_ffi::browsing::enqueue_buddy_browsing(
-                        self.state_dir().to_string_lossy().into_owned(),
-                        resolved_app_id.to_owned(),
-                        format!("https://{}{}", usage.host, usage.path),
-                        i32::from(lockin_proto::activity::v1::BrowsingEntryKind::PageVisit),
-                        usage.at_unix_ms.max(now_unix_ms),
-                    );
+                    let url = format!("https://{}{}", usage.host, usage.path);
+                    let at_unix_ms = usage.at_unix_ms.max(now_unix_ms);
+                    if self.should_enqueue_buddy_browsing(resolved_app_id, &url, at_unix_ms) {
+                        let _ = lockin_ffi::browsing::enqueue_buddy_browsing(
+                            self.state_dir().to_string_lossy().into_owned(),
+                            resolved_app_id.to_owned(),
+                            url,
+                            i32::from(lockin_proto::activity::v1::BrowsingEntryKind::PageVisit),
+                            at_unix_ms,
+                        );
+                    }
                 }
                 None
             }
@@ -329,6 +368,51 @@ impl BrowserHub {
             | extension_to_host::Kind::ScreenBlockResult(_)
             | extension_to_host::Kind::PageBlockResult(_) => None,
         }
+    }
+
+    fn buddy_browsing_visibility_active(&self) -> bool {
+        let state_dir = self.state_dir();
+        let vault_stamp = FileStamp::of(&state_dir.join(BUDDY_VAULT_FILE));
+        let signers_stamp = FileStamp::of(&state_dir.join(BUDDY_SIGNERS_FILE));
+        {
+            let guard = self
+                .inner
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if let Some((cached_vault, cached_signers, active)) = guard.browsing_visibility_cache
+                && cached_vault == vault_stamp
+                && cached_signers == signers_stamp
+            {
+                return active;
+            }
+        }
+        let active = compute_buddy_browsing_visibility(&state_dir, vault_stamp, signers_stamp);
+        let mut guard = self
+            .inner
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        guard.browsing_visibility_cache = Some((vault_stamp, signers_stamp, active));
+        active
+    }
+
+    fn should_enqueue_buddy_browsing(&self, app_id: &str, url: &str, at_unix_ms: i64) -> bool {
+        if !self.buddy_browsing_visibility_active() {
+            return false;
+        }
+        let mut guard = self
+            .inner
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some((last_app, last_url, last_at)) = guard.last_buddy_browsing.as_ref()
+            && last_app == app_id
+            && last_url == url
+            && at_unix_ms >= *last_at
+            && at_unix_ms.saturating_sub(*last_at) <= BUDDY_BROWSING_DEDUP_MS
+        {
+            return false;
+        }
+        guard.last_buddy_browsing = Some((app_id.to_owned(), url.to_owned(), at_unix_ms));
+        true
     }
 
     fn buffer_usage(&self, app_id: &str, host: &str, foreground_ms: i64, now_unix_ms: i64) {
@@ -992,6 +1076,33 @@ fn page_host_and_path(url: &str) -> Option<(String, &str)> {
     Some((host, path))
 }
 
+fn compute_buddy_browsing_visibility(
+    state_dir: &Path,
+    vault_stamp: Option<FileStamp>,
+    signers_stamp: Option<FileStamp>,
+) -> bool {
+    if vault_stamp.is_some() {
+        let vault = lockin_sync::store::SyncStore::new(state_dir).load_buddy_vault();
+        if !vault.links.is_empty() {
+            return vault.links.iter().any(|link| {
+                link.status() != PartnershipStatus::Unlinked
+                    && link
+                        .sharing
+                        .as_ref()
+                        .is_some_and(|policy| policy.browsing_and_searches)
+            });
+        }
+    }
+    if signers_stamp.is_some()
+        && let Ok(bytes) = fs::read(state_dir.join(BUDDY_SIGNERS_FILE))
+        && bytes.len() >= 6
+        && &bytes[..4] == b"LBS1"
+    {
+        return u16::from_le_bytes([bytes[4], bytes[5]]) > 0;
+    }
+    false
+}
+
 fn browser_vpn_block_on(bundle_bytes: &[u8]) -> bool {
     let bundle = PolicyBundle::decode(bundle_bytes).unwrap_or_default();
     let Some(commitment) = bundle.commitment.as_ref() else {
@@ -1406,5 +1517,102 @@ mod tests {
         assert_eq!(log.samples.len(), 1);
         assert_eq!(log.samples[0].host, "example.com");
         assert_eq!(log.samples[0].foreground_ms, 15_000);
+        assert!(
+            !dir.path().join("policy_store.pb").exists(),
+            "usage ticks without an active buddy must not write policy_store.pb"
+        );
+    }
+
+    #[test]
+    fn buddy_browsing_outbox_gates_on_active_browsing_visibility() {
+        use lockin_proto::browser::v1::PageUsage;
+        use lockin_proto::buddy::v1::SharingPolicy;
+        use lockin_proto::sync::v1::{SyncedBuddyLink, SyncedBuddyVault};
+
+        let dir = tempfile::tempdir().expect("tempdir");
+        let hub = BrowserHub::open(dir.path());
+        let store = lockin_sync::store::SyncStore::new(dir.path());
+        let bundle_bytes = PolicyBundle::default().encode_to_vec();
+        let now = 1_700_000_000_000_i64;
+
+        let make_link = |browsing_and_searches: bool| SyncedBuddyVault {
+            links: vec![SyncedBuddyLink {
+                partnership_id: "partner-1".to_owned(),
+                status: i32::from(PartnershipStatus::Active),
+                partner_ed25519_public_key: vec![1u8; 32],
+                sharing: Some(SharingPolicy {
+                    browsing_and_searches,
+                    ..SharingPolicy::default()
+                }),
+                ..SyncedBuddyLink::default()
+            }],
+            ..SyncedBuddyVault::default()
+        };
+
+        // Active buddy with browsing_and_searches = false skips policy_store.pb commits.
+        store.save_buddy_vault(&make_link(false)).expect("save off");
+        hub.handle_message(
+            "zen",
+            "dev1",
+            &bundle_bytes,
+            ExtensionToHost {
+                request_id: "b-off".to_owned(),
+                kind: Some(extension_to_host::Kind::Usage(PageUsage {
+                    host: "example.com".to_owned(),
+                    path: "/page".to_owned(),
+                    foreground_ms: 5_000,
+                    at_unix_ms: now,
+                    is_private: false,
+                })),
+            },
+            now,
+            false,
+        );
+        assert!(!dir.path().join("policy_store.pb").exists());
+
+        // Enabling browsing_and_searches invalidates the stamp cache and enqueues the visit.
+        store.save_buddy_vault(&make_link(true)).expect("save on");
+        hub.handle_message(
+            "zen",
+            "dev1",
+            &bundle_bytes,
+            ExtensionToHost {
+                request_id: "b-on-1".to_owned(),
+                kind: Some(extension_to_host::Kind::Usage(PageUsage {
+                    host: "example.com".to_owned(),
+                    path: "/page".to_owned(),
+                    foreground_ms: 5_000,
+                    at_unix_ms: now + 5_000,
+                    is_private: false,
+                })),
+            },
+            now + 5_000,
+            false,
+        );
+        // Same URL within 15s is deduplicated in memory without a second outbox row.
+        hub.handle_message(
+            "zen",
+            "dev1",
+            &bundle_bytes,
+            ExtensionToHost {
+                request_id: "b-on-dup".to_owned(),
+                kind: Some(extension_to_host::Kind::Usage(PageUsage {
+                    host: "example.com".to_owned(),
+                    path: "/page".to_owned(),
+                    foreground_ms: 5_000,
+                    at_unix_ms: now + 10_000,
+                    is_private: false,
+                })),
+            },
+            now + 10_000,
+            false,
+        );
+        let rows = lockin_ffi::runtime::read_buddy_outbox(
+            dir.path().to_string_lossy().into_owned(),
+            "partner-1".to_owned(),
+            10,
+        )
+        .expect("outbox");
+        assert_eq!(rows.len(), 1);
     }
 }
