@@ -332,7 +332,8 @@ fn write_bundle_refuses_a_restore_that_would_disarm_protection() {
             )),
         }],
     );
-    assert_eq!(resp.error_code, "EDIT_CHALLENGE");
+    assert_eq!(resp.error_code, "refused");
+    assert_eq!(resp.error_message, "restore_disarms_protection");
     let after =
         PolicyBundle::decode(bytes_result(dispatch_enforcer(&state, "readBundle", &[])).as_slice())
             .expect("bundle");
